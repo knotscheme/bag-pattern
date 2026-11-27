@@ -1,0 +1,139 @@
+{
+  "id": "tote01",
+  "name": "スクエアトート（サイドファスナー）",
+  "template": "tote_panels_edge_turned",
+  "source_photos": [
+    "photos/tote01/1.jpg",
+    "photos/tote01/2.jpg",
+    "photos/tote01/3.jpg",
+    "photos/tote01/4.jpg",
+    "photos/tote01/5.jpg"
+  ],
+  "dimensions_cm": {
+    "width": 18,
+    "height": 22,
+    "gusset": 9,
+    "handle_length": 24.5,
+    "weight_g": 200
+  },
+  "dimension_notes": "寸法表の表記は 幅22・高さ18 だが、写真の実測比（正面 高さ/幅≈1.15〜1.29、真横 高さ/マチ≈2.48）と合わないため、幅18・高さ22 に入れ替えて使用（ユーザー指摘：写真は正方形ではない）。",
+  "settings": {
+    "edge_turn_mm": 5,
+    "corner_relief_mm": 1.5,
+    "stitch_inset_mm": 2,
+    "skive_width_mm": 10,
+    "leather_thickness_mm": 1.0,
+    "leather_density_g_cm3": 0.85,
+    "lining_gsm": 120,
+    "bottom_seam_allowance_mm": 10,
+    "gusset_bottom_flap_mm": 15,
+    "facing_depth_mm": 15,
+    "facing_seam_mm": 5,
+    "lining_seam_allowance_mm": 10
+  },
+  "observations": [
+    {
+      "item": "本体は一枚革風（前面・底・背面）で、実際は底中心で縫い合わせる。左右のマチとはヘリ返しで外表に合わせて縫う",
+      "evidence": "マチの拡大写真：底とマチ、前面とマチの境に立ち上がった合わせ目。ユーザー指定",
+      "confidence": "高"
+    },
+    {
+      "item": "片側マチは一枚もの。中央に上端から高さの約70%までファスナーの窓があり、窓の下端は小さな下止め革で覆う",
+      "evidence": "マチの拡大写真2枚：ファスナーの下に下止め革があり、その下はマチが途切れずに続く",
+      "confidence": "高"
+    },
+    {
+      "item": "持ち手は芯入りの丸手で、両端は平たいままタブに通す",
+      "evidence": "写真2・3・4",
+      "confidence": "高"
+    },
+    {
+      "item": "持ち手タブは前後に2本ずつ、幅の約24%と76%の位置",
+      "evidence": "写真5で計測",
+      "confidence": "中"
+    },
+    {
+      "item": "黒の布の裏地。背面側にファスナー付き内ポケットとブランドタグ",
+      "evidence": "写真3",
+      "confidence": "高"
+    },
+    {
+      "item": "クロシェット（キーベル型の革チャーム）を細ひもで持ち手の付け根から下げ、下部に金のカシメ",
+      "evidence": "写真2",
+      "confidence": "高"
+    },
+    {
+      "item": "底板なし（柔らかい仕立て）",
+      "evidence": "写真1・4",
+      "confidence": "低"
+    },
+    {
+      "item": "持ち手タブは1本の帯を持ち手の端で二つ折りにした2枚重ね。口から上へ約29mm出て、本体には約51mmをU字ステッチで縫い付け",
+      "evidence": "持ち手付け根の拡大写真3枚（タブ幅18mmを基準に比率で算出）",
+      "confidence": "中"
+    },
+    {
+      "item": "口は表革を内側へ約15mm折り返した見返し。内ポケットのファスナーは見返しの下端に付き、その下から裏地（ユーザー指摘）",
+      "evidence": "内側の拡大写真3枚：ファスナーの上の革の帯が口の表革と一続き",
+      "confidence": "中"
+    },
+    {
+      "item": "裏地は表革に貼らず、布だけで縫った内袋。上端だけ見返しの端に縫い付けて吊るす（ユーザー指摘）",
+      "evidence": "内側の写真：裏地のしわ・たるみ、角に裏地どうしの縫い目",
+      "confidence": "中"
+    }
+  ],
+  "parts": {
+    "body": {},
+    "gusset_left": {},
+    "gusset_zip": {
+      "zipper_gap_mm": 8,
+      "zipper": {
+        "type": "金属ファスナー",
+        "size": "5号",
+        "color": "シルバー",
+        "teeth_length_mm": 155,
+        "buy_length_cm": 18
+      },
+      "stop_tab": {
+        "width_mm": 14,
+        "length_mm": 28
+      }
+    },
+    "handle": {
+      "width_mm": 36,
+      "core_diameter_mm": 10,
+      "flat_end_mm": 25,
+      "tab_centers_ratio": [
+        0.245,
+        0.755
+      ]
+    },
+    "handle_tab": {
+      "width_mm": 18,
+      "above_rim_mm": 29,
+      "sewn_length_mm": 51,
+      "wrap_mm": 8
+    },
+    "lining": {
+      "material": "綿ツイル 黒"
+    },
+    "inner_pocket": {
+      "opening_mm": 140,
+      "depth_mm": 150,
+      "from_top_mm": 15,
+      "zipper": {
+        "size": "3号",
+        "length_cm": 16
+      }
+    },
+    "clochette": {
+      "width_mm": 32,
+      "height_mm": 50,
+      "rivet_from_bottom_mm": 12,
+      "strap_width_mm": 8,
+      "strap_length_mm": 220
+    }
+  },
+  "construction_notes": "ユーザー指定：一枚取りの本体を底中心でカットし、カット部分に縫い代（ぬりたし）を付けて縫い合わせ、一枚革風に見せる。口・左右はヘリ返し、マチとは外表で合わせる。 マチは下端に底への回り込み代があり、底線で折って本体の底に重ねて縫う（ユーザー指摘・マチ底の拡大写真で確認）。"
+}

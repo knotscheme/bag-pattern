@@ -1,0 +1,6 @@
+# 参考写真（他社の商品写真）は公開しない
+photos/
+__pycache__/
+*.pyc
+# 中間ファイル
+output/*/_tmp.pdf
