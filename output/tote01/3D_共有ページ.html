@@ -3975,7 +3975,10 @@ three/build/three.module.js:
   wrap.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  function syncBg() { scene.background = new THREE.Color(getComputedStyle(document.body).backgroundColor || '#eceef0'); }
+  function syncBg() {   // 3D の背景：枠に色があればそれ、なければページの背景
+    const own = getComputedStyle(wrap).backgroundColor, body = getComputedStyle(document.body).backgroundColor;
+    scene.background = new THREE.Color(own && own !== 'rgba(0, 0, 0, 0)' && own !== 'transparent' ? own : (body || '#eceef0'));
+  }
   syncBg();
   try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syncBg); } catch (e) {}
   new MutationObserver(syncBg).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });

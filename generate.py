@@ -6,6 +6,7 @@ from pathlib import Path
 from engine.templates import build
 from engine.render import write_svg, write_pdf, write_mini_pdf, bom
 from engine.viewer3d.build import write_viewer, export_glb
+from engine.portal import write_portal
 
 
 def _write_pages_index(docs: Path):
@@ -45,12 +46,12 @@ def main(spec_path):
     print("  資材表.md")
     write_viewer(spec, out / "3D_ビューア.html")
     write_viewer(spec, out / "3D_共有ページ.html", artifact=True)   # claude.ai 公開用（保存ボタンなし・ダーク対応）
-    pages = Path(__file__).parent / "docs" / spec["id"]                 # GitHub Pages 公開用
-    pages.mkdir(parents=True, exist_ok=True)
-    write_viewer(spec, pages / "index.html")
-    _write_pages_index(Path(__file__).parent / "docs")
     ok = export_glb(out / "3D_ビューア.html", out / "3D_モデル.glb", out / "3D_プレビュー.png")
     print("  3D_ビューア.html" + ("  / 3D_モデル.glb / 3D_プレビュー.png" if ok else "（GLB はビューアの保存ボタンから）"))
+    docs = Path(__file__).parent / "docs"                                # GitHub Pages：資料と3Dを1ページに
+    page = write_portal(pattern, out, docs, "https://github.com/knotscheme/bag-pattern")
+    _write_pages_index(docs)
+    print("  公開ページ:", page.relative_to(Path(__file__).parent))
     for name, ok, detail in pattern.checks:
         print("  [%s] %s: %s" % ("OK" if ok else "要確認", name, detail))
 
