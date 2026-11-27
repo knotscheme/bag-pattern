@@ -26,6 +26,8 @@ def spec3d(spec: dict) -> dict:
         "tabSewn": P["handle_tab"]["sewn_length_mm"], "tabRatio": P["handle"]["tab_centers_ratio"],
         "handleLen": d["handle_length"] * 10, "flatEnd": P["handle"]["flat_end_mm"],
         "handleR": P["handle"]["core_diameter_mm"] / 2 + 1.2,
+        "handleLean": P["handle"].get("lean_deg", 0),
+        "gussetFlare": spec.get("look3d", {}).get("gusset_flare_mm", 2.4),
         "bellW": P["clochette"]["width_mm"], "bellH": P["clochette"]["height_mm"],
         "rivetFromBottom": P["clochette"]["rivet_from_bottom_mm"],
     }

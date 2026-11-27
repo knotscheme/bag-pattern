@@ -27,3 +27,8 @@
 - `engine/viewer3d/`：3D ビューア（three.js を同梱、オフラインで動く）
 
 3D の形は仕様書の寸法から作り、ふくらみ・しわ・革の質感は見た目のための演出です。
+
+## 写真との比較（再現度の測り方）
+- `python3 tools/compare.py specs/<型名>.json`：仕様書の `compare` に書いた写真と、同じ向きから描いた3Dのシルエットを重ね、一致度（IoU）と比率のずれを出す。結果は `output/<型名>/比較/`
+- `python3 tools/search.py specs/<型名>.json '{"parts.handle.lean_deg":[30,40,50]}'`：数値を振って一致度が最も高い組み合わせを探す
+- 持ち手の倒れ方など写真ごとに違う「姿勢」は、`compare` の各項目の `pose` で上書きして比べる

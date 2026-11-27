@@ -51,6 +51,24 @@ def write_portal(pattern: Pattern, out_dir: Path, docs_dir: Path, repo_url: str 
             shutil.copyfile(out_dir / src, files / dst)
             size = (files / dst).stat().st_size
             dl.append((dst, label, note, size))
+    cmp_json = out_dir / "比較" / "比較.json"
+    compare_html = ""
+    if cmp_json.exists():
+        cj = json.loads(cmp_json.read_text(encoding="utf-8"))
+        cards = []
+        for r in cj["結果"]:
+            src = out_dir / "比較" / ("重ね_%s.png" % r["向き"])
+            if src.exists():
+                shutil.copyfile(src, files / ("compare_%s.png" % r["向き"]))
+            label = {"back": "背面", "front": "正面", "right": "側面（ファスナー）", "left": "側面"}.get(r["向き"], r["向き"])
+            rows_ = "".join('<li><span>%s</span><b>写真 %s ／ 3D %s（%s）</b></li>' % (escape(k), r[k]["写真"], r[k]["3D"], r[k]["差"])
+                            for k in ("本体 高さ/幅", "持ち手の高さ（本体高さ比）", "持ち手の外幅（本体幅比）"))
+            cards.append('<figure><img src="files/compare_%s.png" alt="%sの写真と3Dの重ね合わせ" loading="lazy"><figcaption><h3>%s　全体 %.1f%%</h3>'
+                         '<ul class="kv"><li><span>本体の重なり</span><b>%.1f%%</b></li><li><span>持ち手の重なり</span><b>%.1f%%</b></li>%s</ul></figcaption></figure>'
+                         % (r["向き"], label, label, r["全体の重なり（IoU）"] * 100, r["本体の重なり（IoU）"] * 100, r["持ち手の重なり（IoU）"] * 100, rows_))
+        compare_html = ('<section id="compare"><h2>写真との比較 <small>シルエット一致度 %.1f%%（青＝写真だけ、赤＝3Dだけ）</small></h2>'
+                        '<div class="cmp">%s</div><p class="hint">持ち手の倒れ方は写真ごとに違うため、側面は写真に合わせた姿勢（55°）で比べています。</p></section>'
+                        % (cj["シルエット一致度（%）"], "".join(cards)))
     preview = out_dir / "3D_プレビュー.png"
     if preview.exists():
         shutil.copyfile(preview, files / "preview.png")
@@ -95,7 +113,7 @@ def write_portal(pattern: Pattern, out_dir: Path, docs_dir: Path, repo_url: str 
 
     html = PAGE.format(
         name=e(spec["name"]), chips=chips, parts=parts, hw=hw, areas=areas, checks=checks, steps=steps, obs=obs, notes=notes,
-        research=research, downloads=downloads, settings=settings,
+        research=research, downloads=downloads, settings=settings, compare=compare_html,
         weight="革 %.0f g ＋ 裏地 %.0f g ＋ 副資材 約 %d g ＝ <b>約 %.0f g</b>（公称 %g g、差 %+.0f g）" % (leather_g, lining_g, hw_g, total, d.get("weight_g", 0), total - d.get("weight_g", 0)),
         spec3d=json.dumps(spec3d(spec), ensure_ascii=False),
         repo=('<a href="%s">%s</a>' % (repo_url, e(repo_url))) if repo_url else "",
@@ -190,11 +208,15 @@ ol.steps li::marker {{ font-family:var(--f-num); color:var(--accent); }}
 .research {{ list-style:none; margin:0; padding:0; display:grid; gap:12px; }}
 .research p {{ margin:2px 0 0; font-size:13px; }} .research .src {{ font-size:12px; }}
 footer {{ font-size:12px; color:var(--muted); }}
+.cmp {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); gap:16px; }}
+.cmp figure {{ margin:0; display:grid; gap:8px; min-width:0; }}
+.cmp img {{ width:100%; height:auto; border-radius:8px; border:1px solid var(--line); background:#fff; }}
+.cmp figcaption {{ display:grid; gap:6px; }}
 @media (prefers-reduced-motion: reduce) {{ * {{ scroll-behavior:auto !important; }} }}
 </style></head><body>
 <div class="wrap">
 <header><div class="eyebrow">革小物の型紙・試作・3D</div><h1>{name}</h1></header>
-<nav aria-label="目次"><a href="#d3">3D</a><a href="#pattern">型紙</a><a href="#bom">資材表</a><a href="#checks">チェック・手順</a><a href="#obs">読み取った構造</a><a href="#files">ダウンロード</a><a href="#next">再現度を上げるには</a></nav>
+<nav aria-label="目次"><a href="#d3">3D</a><a href="#compare">写真との比較</a><a href="#pattern">型紙</a><a href="#bom">資材表</a><a href="#checks">チェック・手順</a><a href="#obs">読み取った構造</a><a href="#files">ダウンロード</a><a href="#next">再現度を上げるには</a></nav>
 <ul class="chips">{chips}</ul>
 
 <section id="d3"><h2>3D <small>ドラッグで回転・ピンチ／ホイールで拡大</small></h2>
@@ -202,6 +224,8 @@ footer {{ font-size:12px; color:var(--muted); }}
 <div class="bar"><span id="views" style="display:contents"></span><span class="sp"></span>
 <button id="toggle-rotate" aria-pressed="false">自動回転</button></div>
 <p class="hint">寸法は仕様書どおり。ふくらみ・しわ・革の質感は見た目のための演出です。</p></section>
+
+{compare}
 
 <section id="pattern"><h2>型紙 <small>原寸 SVG のプレビュー（Illustrator 用ファイルはダウンロードから）</small></h2>
 <div class="zoom"><label for="z">拡大</label><input id="z" type="range" min="100" max="500" value="100" step="10"><output id="zo" for="z">100%</output></div>

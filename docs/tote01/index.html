@@ -84,11 +84,15 @@ ol.steps li::marker { font-family:var(--f-num); color:var(--accent); }
 .research { list-style:none; margin:0; padding:0; display:grid; gap:12px; }
 .research p { margin:2px 0 0; font-size:13px; } .research .src { font-size:12px; }
 footer { font-size:12px; color:var(--muted); }
+.cmp { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); gap:16px; }
+.cmp figure { margin:0; display:grid; gap:8px; min-width:0; }
+.cmp img { width:100%; height:auto; border-radius:8px; border:1px solid var(--line); background:#fff; }
+.cmp figcaption { display:grid; gap:6px; }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior:auto !important; } }
 </style></head><body>
 <div class="wrap">
 <header><div class="eyebrow">革小物の型紙・試作・3D</div><h1>スクエアトート（サイドファスナー）</h1></header>
-<nav aria-label="目次"><a href="#d3">3D</a><a href="#pattern">型紙</a><a href="#bom">資材表</a><a href="#checks">チェック・手順</a><a href="#obs">読み取った構造</a><a href="#files">ダウンロード</a><a href="#next">再現度を上げるには</a></nav>
+<nav aria-label="目次"><a href="#d3">3D</a><a href="#compare">写真との比較</a><a href="#pattern">型紙</a><a href="#bom">資材表</a><a href="#checks">チェック・手順</a><a href="#obs">読み取った構造</a><a href="#files">ダウンロード</a><a href="#next">再現度を上げるには</a></nav>
 <ul class="chips"><li><span>幅</span><b>180 mm</b></li><li><span>高さ</span><b>220 mm</b></li><li><span>マチ</span><b>90 mm</b></li><li><span>持ち手</span><b>245 mm</b></li><li><span>重量（公称）</span><b>200 g</b></li><li><span>整合チェック</span><b>14 / 14 OK</b></li></ul>
 
 <section id="d3"><h2>3D <small>ドラッグで回転・ピンチ／ホイールで拡大</small></h2>
@@ -96,6 +100,8 @@ footer { font-size:12px; color:var(--muted); }
 <div class="bar"><span id="views" style="display:contents"></span><span class="sp"></span>
 <button id="toggle-rotate" aria-pressed="false">自動回転</button></div>
 <p class="hint">寸法は仕様書どおり。ふくらみ・しわ・革の質感は見た目のための演出です。</p></section>
+
+<section id="compare"><h2>写真との比較 <small>シルエット一致度 84.1%（青＝写真だけ、赤＝3Dだけ）</small></h2><div class="cmp"><figure><img src="files/compare_back.png" alt="背面の写真と3Dの重ね合わせ" loading="lazy"><figcaption><h3>背面　全体 95.6%</h3><ul class="kv"><li><span>本体の重なり</span><b>96.2%</b></li><li><span>持ち手の重なり</span><b>94.3%</b></li><li><span>本体 高さ/幅</span><b>写真 1.245 ／ 3D 1.206（-3%）</b></li><li><span>持ち手の高さ（本体高さ比）</span><b>写真 0.377 ／ 3D 0.387（+3%）</b></li><li><span>持ち手の外幅（本体幅比）</span><b>写真 0.647 ／ 3D 0.602（-7%）</b></li></ul></figcaption></figure><figure><img src="files/compare_right.png" alt="側面（ファスナー）の写真と3Dの重ね合わせ" loading="lazy"><figcaption><h3>側面（ファスナー）　全体 72.6%</h3><ul class="kv"><li><span>本体の重なり</span><b>81.2%</b></li><li><span>持ち手の重なり</span><b>18.8%</b></li><li><span>本体 高さ/幅</span><b>写真 2.353 ／ 3D 2.333（-1%）</b></li><li><span>持ち手の高さ（本体高さ比）</span><b>写真 0.161 ／ 3D 0.309（+91%）</b></li><li><span>持ち手の外幅（本体幅比）</span><b>写真 1.573 ／ 3D 2.579（+64%）</b></li></ul></figcaption></figure></div><p class="hint">持ち手の倒れ方は写真ごとに違うため、側面は写真に合わせた姿勢（55°）で比べています。</p></section>
 
 <section id="pattern"><h2>型紙 <small>原寸 SVG のプレビュー（Illustrator 用ファイルはダウンロードから）</small></h2>
 <div class="zoom"><label for="z">拡大</label><input id="z" type="range" min="100" max="500" value="100" step="10"><output id="zo" for="z">100%</output></div>
@@ -123,7 +129,7 @@ footer { font-size:12px; color:var(--muted); }
 <section id="next"><h2>再現度を上げるには <small>調査メモ</small></h2><ul class="research"><li><h3>写真と3Dを重ねて、ずれを数値で測る</h3><p>商品写真と同じ角度から3Dを描いて輪郭を重ね、再現度を％で出す。どこがずれているかも見える。</p></li><li><h3>写真の中の金具を物差しにして採寸する</h3><p>単一画像計測（Single View Metrology）。大きさの決まった物が同じ面に写っていれば実寸を推定できる（参照物を使う計測アプリで ±5mm 程度の報告）。</p><p class="src"><a href="https://www.doi.org/10.1023/A:1026598000963" target="_blank" rel="noopener">Criminisi ほか</a> ・ <a href="https://par.nsf.gov/servlets/purl/10280013" target="_blank" rel="noopener">Single View Metrology in the Wild</a> ・ <a href="https://arxiv.org/pdf/1609.07597.pdf" target="_blank" rel="noopener">arXiv 1609.07597</a></p></li><li><h3>型紙を物理シミュレーションで縫い合わせて3Dにする</h3><p>Blender の縫製スプリング（無料）や CLO3D / Marvelous Designer。3D が型紙の結果になり、型紙の検証に使える。</p><p class="src"><a href="https://docs.blender.org/manual/en/5.2/physics/cloth/introduction.html" target="_blank" rel="noopener">Blender マニュアル</a> ・ <a href="https://80.lv/articles/making-a-dress-and-a-leather-jacket-in-marvelous-designer/" target="_blank" rel="noopener">80.lv 作例</a></p></li><li><h3>実物の革をスマホで撮って質感を作る</h3><p>フラッシュ撮影とフォトメトリックステレオで、色と凹凸のテクスチャを作る。</p><p class="src"><a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12808603/" target="_blank" rel="noopener">低コストの材質スキャナー</a> ・ <a href="https://export.arxiv.org/pdf/2104.06397" target="_blank" rel="noopener">弱校正フォトメトリックステレオ</a></p></li><li><h3>紙の試作で確かめて直す</h3><p>紙で組み、実物と比べて寸法と形を直してから革を裁つ。</p><p class="src"><a href="https://www.ne.jp/asahi/tuzie/craft/27kiso/27-11katagami.html" target="_blank" rel="noopener">型紙の作り方</a></p></li></ul></section>
 <footer><a href="https://github.com/knotscheme/bag-pattern">https://github.com/knotscheme/bag-pattern</a></footer>
 </div>
-<script>window.SPEC3D = {"id": "tote01", "name": "スクエアトート（サイドファスナー）", "W": 180, "H": 220, "G": 90, "thickness": 1.0, "stitch": 2, "flap": 15, "facing": 15, "zipLen": 155, "zipGap": 8, "stopW": 14, "stopL": 28, "pocketW": 140, "pocketFromTop": 15, "tabW": 18, "tabAbove": 29, "tabSewn": 51, "tabRatio": [0.245, 0.755], "handleLen": 245.0, "flatEnd": 25, "handleR": 6.2, "bellW": 32, "bellH": 50, "rivetFromBottom": 12};</script>
+<script>window.SPEC3D = {"id": "tote01", "name": "スクエアトート（サイドファスナー）", "W": 180, "H": 220, "G": 90, "thickness": 1.0, "stitch": 2, "flap": 15, "facing": 15, "zipLen": 155, "zipGap": 8, "stopW": 14, "stopL": 28, "pocketW": 140, "pocketFromTop": 15, "tabW": 18, "tabAbove": 29, "tabSewn": 51, "tabRatio": [0.245, 0.755], "handleLen": 245.0, "flatEnd": 25, "handleR": 6.2, "handleLean": 40, "gussetFlare": 2.4, "bellW": 32, "bellH": 50, "rivetFromBottom": 12};</script>
 <script src="../assets/three_bundle.js"></script>
 <script src="../assets/viewer.js"></script>
 <script>

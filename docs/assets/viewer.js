@@ -204,7 +204,7 @@
     } else if (p.face === 'left' || p.face === 'right') {
       const pinch = p.face === 'left' ? 7 : 2.5;   // マチは口に向かって内側へ入る（ファスナー側は控えめ）
       d = -pinch * Math.sin(Math.PI * p.u) * Math.pow(v, 1.6) + 1.2 * Math.sin(Math.PI * p.u) * Math.sin(Math.PI * v)
-        + 2.4 * Math.sin(Math.PI * p.u) * Math.exp(-Math.pow((v - 0.07) / 0.08, 2));   // 底の少し上で外へふくらんでから底へ回り込む
+        + (S.gussetFlare ?? 2.4) * Math.sin(Math.PI * p.u) * Math.exp(-Math.pow((v - 0.07) / 0.08, 2));   // 底の少し上で外へふくらんでから底へ回り込む
     }
     const s = p.x * 0.9 + p.z * 1.1;               // 革のたわみ（大きめのうねり）
     const fade = Math.min(1, y / 6);
@@ -335,7 +335,8 @@
     const sg = side === 'front' ? 1 : -1, s = sAtX(side, x);
     const y0 = H - Sw, yTop = H + A, N = 56, K = 28;
     const zr = surf(s, H, td / 2 + 0.2).z;
-    const centre = (y) => y <= H ? surf(s, y, td / 2 + 0.2) : new THREE.Vector3(x, y, zr - sg * 5 * Math.pow((y - H) / A, 1.4));
+    const tl = Math.tan((S.handleLean || 0) * Math.PI / 180 * 0.5);   // 口より上のタブも持ち手につられて少し外へ
+    const centre = (y) => y <= H ? surf(s, y, td / 2 + 0.2) : new THREE.Vector3(x, y, zr + sg * (y - H) * tl - sg * 2 * Math.pow((y - H) / A, 1.4));
     const width = (y) => {
       let w = tw;
       if (y > H + 3) w = tw - (tw * 0.24) * Math.min(1, (y - H - 3) / (A - 9));
@@ -388,10 +389,10 @@
   for (const side of ['front', 'back']) {
     const sg = side === 'front' ? 1 : -1;
     const tabTop = xs.map(x => tabStrip(side, x));
-    const tilt = 0.16, pts = [];                                 // 半楕円、前後で少し内側へ傾ける
+    const lean = (S.handleLean || 0) * Math.PI / 180, pts = [];   // 半楕円。持ち手は前後へ外向きに倒れる（写真の重ね合わせで決めた角度）
     for (let k = 0; k <= 48; k++) {
       const t = Math.PI * k / 48, yy = b * Math.sin(t);
-      pts.push(new THREE.Vector3((xs[0] + xs[1]) / 2 - a * Math.cos(t), tabTop[0].y + yy, tabTop[0].z - sg * yy * Math.sin(tilt)));
+      pts.push(new THREE.Vector3((xs[0] + xs[1]) / 2 - a * Math.cos(t), tabTop[0].y + yy * Math.cos(lean), tabTop[0].z + sg * yy * Math.sin(lean)));
     }
     pts.unshift(pts[0].clone().add(new THREE.Vector3(0, -9, sg * 1.2)));                // 端はタブの中へ差し込む
     pts.push(pts[pts.length - 1].clone().add(new THREE.Vector3(0, -9, sg * 1.2)));
@@ -468,6 +469,16 @@
   resize();
   renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
   finishStitches();
+  // 比較用：ほぼ正投影（遠くから狭い画角）で、白背景に真っ黒なシルエットを描く
+  window.__silhouette = (dir) => {
+    const black = new THREE.MeshBasicMaterial({ color: 0x000000 });
+    bag.traverse(o => { if (o.isMesh && o.parent && o.parent.name !== '裏地（内袋）') { o.userData.m = o.material; o.material = black; } });
+    scene.background = new THREE.Color(0xffffff); ground.visible = false; renderer.toneMapping = THREE.NoToneMapping;
+    camera.fov = 3; camera.near = 100; camera.far = 20000; camera.updateProjectionMatrix();
+    const D = 9000, cyy = (H + A + b) / 2;
+    const pos = { front: [0, cyy, D], back: [0, cyy, -D], right: [D, cyy, 0], left: [-D, cyy, 0] }[dir];
+    camera.position.set(...pos); controls.target.set(0, cyy, 0); controls.enableDamping = false; controls.update();
+  };
   window.__view = (pos, tgt) => { camera.position.set(...pos); controls.target.set(...tgt); controls.update(); };
   window.__ready = true;
 })();
