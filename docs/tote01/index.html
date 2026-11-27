@@ -3904,45 +3904,44 @@ three/build/three.module.js:
   function noise3(x, y, z) { return vnoise(x + z * 17.3, y - z * 23.1, 1 << 20) * 2 - 1; }
 
   // ---------- 革のテクスチャ（色・凹凸・ツヤ）をその場で生成 ----------
-  function leatherMaps(N, base, light) {
-    const hgt = new Float32Array(N * N);
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-      let v = 0, amp = 1, f = 40, sum = 0;
-      for (let o = 0; o < 4; o++) { v += vnoise(x / N * f, y / N * f, f) * amp; sum += amp; amp *= 0.5; f *= 2; }
-      v /= sum;
-      const g = vnoise(x / N * 170, y / N * 170, 170);        // シボ：粒の境目を谷に（約1.2mmの粒）
-      hgt[y * N + x] = v * 0.78 + Math.pow(Math.abs(g - 0.5) * 2, 0.6) * 0.22;   // なめらかなオイルレザー：シボは控えめ
+  // 細かいマットなシボ（シュリンクレザー風）：ランダムなセルの境目を谷にした粒状の凹凸
+  function leatherMaps(N, base, light, cells) {
+    const pts = new Float32Array(cells * cells * 3);                 // 各セルの種点と粒の高さ
+    for (let j = 0; j < cells; j++) for (let i = 0; i < cells; i++) {
+      const k = (j * cells + i) * 3; pts[k] = i + hash2(i, j, cells); pts[k + 1] = j + hash2(i + 97, j + 31, cells); pts[k + 2] = hash2(i + 7, j + 213, cells);
     }
-    for (let k = 0; k < 12; k++) {                              // シワ：細く長い谷（少なめ・浅め・幅広）
-      let cx = rnd() * N, cy = rnd() * N, ang = rnd() * Math.PI;
-      const len = 80 + rnd() * 240, depth = 0.08 + rnd() * 0.1;
-      for (let t = 0; t < len; t++) {
-        ang += (rnd() - 0.5) * 0.12; cx += Math.cos(ang); cy += Math.sin(ang);
-        for (let dy = -5; dy <= 5; dy++) for (let dx = -5; dx <= 5; dx++) {
-          const px = ((Math.round(cx) + dx) % N + N) % N, py = ((Math.round(cy) + dy) % N + N) % N;
-          hgt[py * N + px] -= depth * Math.exp(-(dx * dx + dy * dy) / 9) * Math.sin(Math.PI * t / len);
-        }
+    const hgt = new Float32Array(N * N), sc = cells / N;
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const fx = x * sc, fy = y * sc, ci = Math.floor(fx), cj = Math.floor(fy);
+      let d1 = 1e9, d2 = 1e9, hv = 0;
+      for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+        const ii = ci + di, jj = cj + dj, wi = ((ii % cells) + cells) % cells, wj = ((jj % cells) + cells) % cells, k = (wj * cells + wi) * 3;
+        const px = pts[k] + (ii - wi), py = pts[k + 1] + (jj - wj);
+        const d = (px - fx) * (px - fx) + (py - fy) * (py - fy);
+        if (d < d1) { d2 = d1; d1 = d; hv = pts[k + 2]; } else if (d < d2) d2 = d;
       }
+      const edge = Math.sqrt(d2) - Math.sqrt(d1);                     // 粒の境目ほど 0
+      const bump = Math.min(1, edge / 0.22);
+      hgt[y * N + x] = Math.pow(bump, 0.55) * (0.75 + 0.25 * hv)       // 丸みのある粒
+        + 0.12 * vnoise(x / N * 6, y / N * 6, 6);                      // ごくゆるいうねり
     }
     const col = document.createElement('canvas'), nor = document.createElement('canvas'), rgh = document.createElement('canvas');
     for (const c of [col, nor, rgh]) { c.width = c.height = N; }
-    const ci = col.getContext('2d').createImageData(N, N), ni = nor.getContext('2d').createImageData(N, N), ri = rgh.getContext('2d').createImageData(N, N);
+    const ci_ = col.getContext('2d').createImageData(N, N), ni = nor.getContext('2d').createImageData(N, N), ri = rgh.getContext('2d').createImageData(N, N);
     const at = (x, y) => hgt[((y + N) % N) * N + ((x + N) % N)];
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
       const i = (y * N + x) * 4, h = at(x, y);
-      const dx = (at(x + 1, y) - at(x - 1, y)) * 2.2, dy = (at(x, y + 1) - at(x, y - 1)) * 2.2;
+      const dx = (at(x + 1, y) - at(x - 1, y)) * 2.0, dy = (at(x, y + 1) - at(x, y - 1)) * 2.0;
       const l = Math.hypot(dx, dy, 1);
       ni.data[i] = (-dx / l * 0.5 + 0.5) * 255; ni.data[i + 1] = (dy / l * 0.5 + 0.5) * 255; ni.data[i + 2] = (1 / l * 0.5 + 0.5) * 255; ni.data[i + 3] = 255;
-      // 色：大きなムラ＋シワ部分の白っぽい擦れ（使い込んだ革）
-      const m = vnoise(x / N * 5, y / N * 5, 5) * 0.6 + vnoise(x / N * 13, y / N * 13, 13) * 0.4;
-      const crease = Math.max(0, 0.4 - h) * 0.3;
-      const k = Math.min(1, m * 0.4 + crease);
-      for (let c = 0; c < 3; c++) ci.data[i + c] = base[c] + (light[c] - base[c]) * k;
-      ci.data[i + 3] = 255;
-      const r = 0.5 + (h - 0.5) * 0.35 - crease * 0.25;
-      ri.data[i] = ri.data[i + 1] = ri.data[i + 2] = Math.max(0, Math.min(1, r)) * 255; ri.data[i + 3] = 255;
+      const m = vnoise(x / N * 4, y / N * 4, 4);                       // ごく弱い色ムラ
+      const k = Math.min(1, 0.25 * m + 0.35 * h);                      // 谷は暗く、粒の頂は少し明るく
+      for (let c = 0; c < 3; c++) ci_.data[i + c] = base[c] + (light[c] - base[c]) * k;
+      ci_.data[i + 3] = 255;
+      const r = 0.86 - 0.06 * h;                                       // マット（谷ほど粗い）
+      ri.data[i] = ri.data[i + 1] = ri.data[i + 2] = r * 255; ri.data[i + 3] = 255;
     }
-    col.getContext('2d').putImageData(ci, 0, 0); nor.getContext('2d').putImageData(ni, 0, 0); rgh.getContext('2d').putImageData(ri, 0, 0);
+    col.getContext('2d').putImageData(ci_, 0, 0); nor.getContext('2d').putImageData(ni, 0, 0); rgh.getContext('2d').putImageData(ri, 0, 0);
     const tex = (c, srgb) => { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
     return { map: tex(col, true), normalMap: tex(nor), roughnessMap: tex(rgh) };
   }
@@ -3995,18 +3994,18 @@ three/build/three.module.js:
   scene.add(ground);
 
   // ---------- 材質 ----------
-  const lm = leatherMaps(512, [19, 19, 21], [44, 45, 48]);
-  const TEX_MM = 200;                       // テクスチャ1枚が覆う長さ（mm）
+  const TEX_MM = 110;                       // テクスチャ1枚が覆う長さ（mm）
+  const lm = leatherMaps(1024, [20, 20, 22], [40, 41, 44], Math.round(TEX_MM / 1.0));   // 粒 約1mm
   const leather = (name, extra = {}) => new THREE.MeshPhysicalMaterial(Object.assign({
-    name, map: lm.map, normalMap: lm.normalMap, normalScale: new THREE.Vector2(0.25, 0.25), roughnessMap: lm.roughnessMap,
-    roughness: 0.72, metalness: 0, clearcoat: 0.42, clearcoatRoughness: 0.32, sheen: 0.2, sheenRoughness: 0.5,
+    name, map: lm.map, normalMap: lm.normalMap, normalScale: new THREE.Vector2(0.75, 0.75), roughnessMap: lm.roughnessMap,
+    roughness: 1, metalness: 0, clearcoat: 0, sheen: 0.18, sheenRoughness: 0.8,
     sheenColor: new THREE.Color(0x6a6d74),
   }, extra));
   const fab = fabricMap(128);
   const M = {
     leather: leather('表革', { side: THREE.FrontSide }),
     leatherIn: leather('見返し', { side: THREE.BackSide }),
-    edge: leather('ヘリ返し', { clearcoat: 0.25 }),
+    edge: leather('ヘリ返し', { roughness: 0.95 }),
     lining: new THREE.MeshStandardMaterial({ name: '裏地', map: fab, roughness: 0.95, side: THREE.BackSide }),
     liningFlat: new THREE.MeshStandardMaterial({ name: '裏地', map: fab, roughness: 0.95, side: THREE.DoubleSide }),
     metal: new THREE.MeshStandardMaterial({ name: 'シルバー金具', color: 0xdadadf, roughness: 0.2, metalness: 1 }),
