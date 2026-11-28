@@ -66,9 +66,14 @@ def write_portal(pattern: Pattern, out_dir: Path, docs_dir: Path, repo_url: str 
             cards.append('<figure><img src="files/compare_%s.png" alt="%sの写真と3Dの重ね合わせ" loading="lazy"><figcaption><h3>%s　全体 %.1f%%</h3>'
                          '<ul class="kv"><li><span>本体の重なり</span><b>%.1f%%</b></li><li><span>持ち手の重なり</span><b>%.1f%%</b></li>%s</ul></figcaption></figure>'
                          % (r["向き"], label, label, r["全体の重なり（IoU）"] * 100, r["本体の重なり（IoU）"] * 100, r["持ち手の重なり（IoU）"] * 100, rows_))
+        sbs = out_dir / "比較" / "並べて比較.png"
+        sbs_html = ""
+        if sbs.exists():
+            shutil.copyfile(sbs, files / "side_by_side.png")
+            sbs_html = '<figure class="sbs"><img src="files/side_by_side.png" alt="写真（左）と同じ角度の3D（右）" loading="lazy"><figcaption class="hint">左が写真、右が同じ角度から見た3D</figcaption></figure>'
         compare_html = ('<section id="compare"><h2>写真との比較 <small>シルエット一致度 %.1f%%（青＝写真だけ、赤＝3Dだけ）</small></h2>'
-                        '<div class="cmp">%s</div><p class="hint">持ち手の倒れ方は写真ごとに違うため、側面は写真に合わせた姿勢（55°）で比べています。</p></section>'
-                        % (cj["シルエット一致度（%）"], "".join(cards)))
+                        '%s<div class="cmp">%s</div><p class="hint">持ち手の倒れ方は写真ごとに違うため、側面は写真に合わせた姿勢（外へ55°）で比べています。</p></section>'
+                        % (cj["シルエット一致度（%）"], sbs_html, "".join(cards)))
     preview = out_dir / "3D_プレビュー.png"
     if preview.exists():
         shutil.copyfile(preview, files / "preview.png")
@@ -209,6 +214,7 @@ ol.steps li::marker {{ font-family:var(--f-num); color:var(--accent); }}
 .research p {{ margin:2px 0 0; font-size:13px; }} .research .src {{ font-size:12px; }}
 footer {{ font-size:12px; color:var(--muted); }}
 .cmp {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); gap:16px; }}
+.sbs {{ margin:0; overflow-x:auto; }} .sbs img {{ width:100%; min-width:640px; border-radius:8px; border:1px solid var(--line); }}
 .cmp figure {{ margin:0; display:grid; gap:8px; min-width:0; }}
 .cmp img {{ width:100%; height:auto; border-radius:8px; border:1px solid var(--line); background:#fff; }}
 .cmp figcaption {{ display:grid; gap:6px; }}

@@ -48,6 +48,12 @@ def main(spec_path):
     write_viewer(spec, out / "3D_共有ページ.html", artifact=True)   # claude.ai 公開用（保存ボタンなし・ダーク対応）
     ok = export_glb(out / "3D_ビューア.html", out / "3D_モデル.glb", out / "3D_プレビュー.png")
     print("  3D_ビューア.html" + ("  / 3D_モデル.glb / 3D_プレビュー.png" if ok else "（GLB はビューアの保存ボタンから）"))
+    # 写真との比較（シルエット一致度・並べた画像）。仕様書に compare / views があるときだけ
+    import subprocess as _sp
+    if spec.get("compare"):
+        _sp.run([sys.executable, str(Path(__file__).parent / "tools" / "compare.py"), spec_path], check=False)
+    if spec.get("views"):
+        _sp.run([sys.executable, str(Path(__file__).parent / "tools" / "sidebyside.py"), spec_path], check=False)
     docs = Path(__file__).parent / "docs"                                # GitHub Pages：資料と3Dを1ページに
     page = write_portal(pattern, out, docs, "https://github.com/knotscheme/bag-pattern")
     _write_pages_index(docs)

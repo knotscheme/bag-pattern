@@ -24,9 +24,12 @@ const { chromium } = require('playwright');
   await p.goto('file://' + html);
   await p.waitForFunction(() => window.__ready === true, null, { timeout: 90000 });
   await p.addStyleTag({ content: 'header,.bar{display:none!important}' });
-  await p.evaluate((d) => window.__silhouette(d), dir);
+  await p.evaluate((d) => window.__silhouette(d, false), dir);
   await p.waitForTimeout(500);
   await (await p.$('canvas')).screenshot({ path: out });
+  await p.evaluate((d) => window.__silhouette(d, true), dir);          // 本体だけ（位置合わせ用）
+  await p.waitForTimeout(300);
+  await (await p.$('canvas')).screenshot({ path: out.replace(/\.png$/, '_body.png') });
   await b.close();
 })();
 """
@@ -126,7 +129,12 @@ def main(spec_path, quiet=False):
                 write_viewer(sp, page)
             subprocess.run(["node", str(js), str(page), str(rpng), view], check=True, capture_output=True, timeout=180)
             pm, rm = mask_from_photo(photo, item.get("margin", 32)), mask_from_render(rpng)
+            rb = mask_from_render(str(rpng).replace(".png", "_body.png"))   # 3Dは本体だけの描画から本体の範囲を取る
+            ys_, xs_ = np.where(rb)
             mp, mr = measures(pm), measures(rm)
+            mr["_box"] = (ys_.min(), ys_.max(), xs_.min(), xs_.max())
+            mr["本体 高さ/幅"] = (ys_.max() - ys_.min()) / (xs_.max() - xs_.min())
+            mr["持ち手の高さ（本体高さ比）"] = (ys_.min() - np.where(rm)[0].min()) / (ys_.max() - ys_.min())
             ra = align(rm, mr["_box"], pm.shape, mp["_box"])
             t, b_, _, _ = mp["_box"]
             body_rows = np.zeros_like(pm); body_rows[t:b_ + 1] = True

@@ -61,7 +61,9 @@ def tote_wrap_body_side_gussets(spec: dict) -> Pattern:
     hd = rect_piece("handle", "持ち手", "表革", 2, HL, hwid)
     hd.guides += [((fe, 0), (fe, hwid), "芯止まり"), ((HL - fe, 0), (HL - fe, hwid), "芯止まり")]
     hd.folds.append(((fe, hwid / 2), (HL - fe, hwid / 2), "芯の中心（巻いて縫う）"))
-    hd.notes.append("縫い代なし（コバ仕上げ）。芯 φ%g × %g mm" % (h["core_diameter_mm"], HL - 2 * fe))
+    hd.notes.append("縫い代なし（コバ仕上げ）。芯 %s × 長さ %g mm、仕上がり断面 %s" % (
+        h.get("core", "φ%g" % h.get("core_diameter_mm", 10)), HL - 2 * fe,
+        "%g×%g mm" % (h["section_w_mm"], h["section_t_mm"]) if "section_w_mm" in h else "丸"))
     pieces.append(hd)
 
     # ---- 持ち手タブ --------------------------------------------------------
@@ -130,7 +132,7 @@ def tote_wrap_body_side_gussets(spec: dict) -> Pattern:
         {"name": "%s %s %s" % (zip_["type"], zip_["size"], zip_["color"]), "qty": 1,
          "spec": "%gcm（務歯 %g mm）" % (zip_["buy_length_cm"], zt), "use": "マチ"},
         {"name": "ファスナー %s" % ip["zipper"]["size"], "qty": 1, "spec": "%gcm（務歯 %g mm）" % (ip["zipper"]["length_cm"], ip["opening_mm"]), "use": "内ポケット"},
-        {"name": "丸芯（ロープ芯）", "qty": 2, "spec": "φ%g × %g mm" % (h["core_diameter_mm"], HL - 2 * fe), "use": "持ち手"},
+        {"name": "持ち手の芯", "qty": 2, "spec": "%s × %g mm" % (h.get("core", "丸芯 φ%g" % h.get("core_diameter_mm", 10)), HL - 2 * fe), "use": "持ち手"},
         {"name": "カシメ（ゴールド）", "qty": 1, "spec": "小", "use": "クロシェット"},
         {"name": "ブランドタグ", "qty": 1, "spec": "", "use": "裏地"},
     ]
@@ -294,7 +296,8 @@ def tote_panels_edge_turned(spec: dict) -> Pattern:
     checks.append(("ヘリ返し代 > ステッチ位置", E > ST, "%g > %g mm" % (E, ST)))
     checks.append(("見返しの深さ < タブを縫い付ける長さ（タブのステッチが見返しまで届く）", FD < tv, "%g < %g mm" % (FD, tv)))
     fe_, A_ = P["handle"]["flat_end_mm"], tab["above_rim_mm"]
-    checks.append(("持ち手の差込（芯なし部分） ≤ タブの口から上の長さ", fe_ <= A_, "%g ≤ %g mm" % (fe_, A_)))
+    checks.append(("持ち手の差込（芯なし部分）がタブの中に収まる（口から上＋縫い付け部の上半分）", fe_ <= A_ + tv / 2,
+                   "%g ≤ %g + %g mm" % (fe_, A_, tv / 2)))
     checks.append(("内ポケット口 < 幅", op < W, "%g < %g mm" % (op, W)))
     checks.append(("内ポケットファスナーの長さ ≥ ポケット口", ip["zipper"]["length_cm"] * 10 >= op,
                    "%g ≥ %g mm" % (ip["zipper"]["length_cm"] * 10, op)))
@@ -330,7 +333,9 @@ def _common_small_parts(spec):
     hd = rect_piece("handle", "持ち手", "表革", 2, HL, hwid)
     hd.guides += [((fe, 0), (fe, hwid), "芯止まり"), ((HL - fe, 0), (HL - fe, hwid), "芯止まり")]
     hd.folds.append(((fe, hwid / 2), (HL - fe, hwid / 2), "芯の中心（巻いて縫う）"))
-    hd.notes.append("縫い代なし（コバ仕上げ）。芯 φ%g × %g mm" % (h["core_diameter_mm"], HL - 2 * fe))
+    hd.notes.append("縫い代なし（コバ仕上げ）。芯 %s × 長さ %g mm、仕上がり断面 %s" % (
+        h.get("core", "φ%g" % h.get("core_diameter_mm", 10)), HL - 2 * fe,
+        "%g×%g mm" % (h["section_w_mm"], h["section_t_mm"]) if "section_w_mm" in h else "丸"))
     out.append(hd)
     tw, wrap = tab["width_mm"], tab["wrap_mm"]
     A, S = tab["above_rim_mm"], tab["sewn_length_mm"]
@@ -358,7 +363,7 @@ def _common_small_parts(spec):
         {"name": "%s %s %s" % (zip_["type"], zip_["size"], zip_["color"]), "qty": 1,
          "spec": "%gcm（務歯 %g mm）" % (zip_["buy_length_cm"], zip_["teeth_length_mm"]), "use": "マチ"},
         {"name": "ファスナー %s" % ip["zipper"]["size"], "qty": 1, "spec": "%gcm（務歯 %g mm）" % (ip["zipper"]["length_cm"], ip["opening_mm"]), "use": "内ポケット"},
-        {"name": "丸芯（ロープ芯）", "qty": 2, "spec": "φ%g × %g mm" % (h["core_diameter_mm"], HL - 2 * fe), "use": "持ち手"},
+        {"name": "持ち手の芯", "qty": 2, "spec": "%s × %g mm" % (h.get("core", "丸芯 φ%g" % h.get("core_diameter_mm", 10)), HL - 2 * fe), "use": "持ち手"},
         {"name": "カシメ（ゴールド）", "qty": 1, "spec": "小", "use": "クロシェット"},
         {"name": "ブランドタグ", "qty": 1, "spec": "", "use": "裏地"},
     ]

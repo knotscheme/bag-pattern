@@ -59,6 +59,44 @@
     const tex = (c, srgb) => { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
     return { map: tex(col, true), normalMap: tex(nor), roughnessMap: tex(rgh) };
   }
+  // 写真のような使い込んだオイルレザー：大きな色ムラ・浅く柔らかいシワ・ごく細かい肌理
+  function smoothLeather(N, base, light) {
+    const hgt = new Float32Array(N * N);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      let v = 0, amp = 1, f = 6, sum = 0;
+      for (let o = 0; o < 5; o++) { v += vnoise(x / N * f, y / N * f, f) * amp; sum += amp; amp *= 0.5; f *= 2; }
+      hgt[y * N + x] = v / sum * 0.8 + vnoise(x / N * 160, y / N * 160, 160) * 0.06;
+    }
+    for (let k = 0; k < 18; k++) {                                   // シワ：長く浅い谷
+      let cx = rnd() * N, cy = rnd() * N, ang = (rnd() - 0.5) * 1.6 + 0.6;
+      const len = 120 + rnd() * 300, depth = 0.03 + rnd() * 0.04;
+      for (let t = 0; t < len; t++) {
+        ang += (rnd() - 0.5) * 0.08; cx += Math.cos(ang); cy += Math.sin(ang);
+        for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) {
+          const px = ((Math.round(cx) + dx) % N + N) % N, py = ((Math.round(cy) + dy) % N + N) % N;
+          hgt[py * N + px] -= depth * Math.exp(-(dx * dx + dy * dy) / 14) * Math.sin(Math.PI * t / len);
+        }
+      }
+    }
+    const col = document.createElement('canvas'), nor = document.createElement('canvas'), rgh = document.createElement('canvas');
+    for (const c of [col, nor, rgh]) { c.width = c.height = N; }
+    const ci = col.getContext('2d').createImageData(N, N), ni = nor.getContext('2d').createImageData(N, N), ri = rgh.getContext('2d').createImageData(N, N);
+    const at = (x, y) => hgt[((y + N) % N) * N + ((x + N) % N)];
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const i = (y * N + x) * 4, h = at(x, y);
+      const dx = (at(x + 1, y) - at(x - 1, y)) * 4, dy = (at(x, y + 1) - at(x, y - 1)) * 4, l = Math.hypot(dx, dy, 1);
+      ni.data[i] = (-dx / l * 0.5 + 0.5) * 255; ni.data[i + 1] = (dy / l * 0.5 + 0.5) * 255; ni.data[i + 2] = (1 / l * 0.5 + 0.5) * 255; ni.data[i + 3] = 255;
+      const m = vnoise(x / N * 3, y / N * 3, 3) * 0.6 + vnoise(x / N * 9, y / N * 9, 9) * 0.4;
+      const k = Math.min(1, Math.max(0, (m - 0.3) * 0.55 + (h - 0.45) * 0.35));
+      for (let c = 0; c < 3; c++) ci.data[i + c] = base[c] + (light[c] - base[c]) * k;
+      ci.data[i + 3] = 255;
+      const r = 0.55 + (0.5 - h) * 0.3;
+      ri.data[i] = ri.data[i + 1] = ri.data[i + 2] = Math.max(0, Math.min(1, r)) * 255; ri.data[i + 3] = 255;
+    }
+    col.getContext('2d').putImageData(ci, 0, 0); nor.getContext('2d').putImageData(ni, 0, 0); rgh.getContext('2d').putImageData(ri, 0, 0);
+    const tex = (c, srgb) => { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
+    return { map: tex(col, true), normalMap: tex(nor), roughnessMap: tex(rgh) };
+  }
   function fabricMap(N) {
     const c = document.createElement('canvas'); c.width = c.height = N;
     const ctx = c.getContext('2d'), im = ctx.createImageData(N, N);
@@ -111,11 +149,13 @@
   scene.add(ground);
 
   // ---------- 材質 ----------
-  const TEX_MM = 110;                       // テクスチャ1枚が覆う長さ（mm）
-  const lm = leatherMaps(1024, [20, 20, 22], [40, 41, 44], Math.round(TEX_MM / 1.0));   // 粒 約1mm
+  const TEX_MM = S.finish === 'matte_grain' ? 110 : 220;   // テクスチャ1枚が覆う長さ（mm）
+  const PHOTO = S.finish !== 'matte_grain';
+  const lm = PHOTO ? smoothLeather(512, [44, 45, 49], [112, 114, 120])                      // 写真どおり：なめらかなチャコール、柔らかいシワ
+                   : leatherMaps(1024, [20, 20, 22], [40, 41, 44], Math.round(TEX_MM / 1.0));   // 細かいマットなシボ（粒 約1mm）
   const leather = (name, extra = {}) => new THREE.MeshPhysicalMaterial(Object.assign({
-    name, map: lm.map, normalMap: lm.normalMap, normalScale: new THREE.Vector2(0.75, 0.75), roughnessMap: lm.roughnessMap,
-    roughness: 1, metalness: 0, clearcoat: 0, sheen: 0.18, sheenRoughness: 0.8,
+    name, map: lm.map, normalMap: lm.normalMap, normalScale: PHOTO ? new THREE.Vector2(0.22, 0.22) : new THREE.Vector2(0.75, 0.75), roughnessMap: lm.roughnessMap,
+    roughness: PHOTO ? 0.62 : 1, metalness: 0, clearcoat: PHOTO ? 0.35 : 0, clearcoatRoughness: 0.4, sheen: 0.18, sheenRoughness: 0.8,
     sheenColor: new THREE.Color(0x6a6d74),
   }, extra));
   const fab = fabricMap(128);
@@ -297,9 +337,9 @@
   for (let y = H - zt + 2, i = 0; y < H - 2; y += 2.1, i++) {
     const t = rbox(zip, '務歯', 1.3, 1.4, 2.8, M.metal, 0.4); t.position.copy(onR(y, 0.7, (i % 2 ? 0.7 : -0.7)));
   }
-  const sy = H - zt + 7;                                      // スライダーは窓の下端（閉じた状態）
+  const sy = S.zipSlider === 'top' ? H - 9 : H - zt + 7;     // 閉じた状態のスライダー位置（写真2：上端）
   const slider = rbox(zip, 'スライダー', 4, 10, 6.5, M.metal, 1.4); slider.position.copy(onR(sy, 2.4));
-  const pull = rbox(zip, '引き手', 1.6, 17, 7, M.metal, 0.7); pull.position.copy(onR(sy - 11, 4.4)); pull.rotation.z = -0.12;
+  const pull = rbox(zip, '引き手', 1.8, 22, 10, M.metal, 1.2); pull.position.copy(onR(sy - 15, 4.6)); pull.rotation.z = -0.1;
   // 下止め革：細い帯の上端を丸め、ファスナーの端を覆う。周りにU字ステッチ
   const stW = Math.min(S.stopW, 12), stTop = H - zt + 4;
   const stopT = rbox(zip, '下止め革', 2.4, S.stopL, stW, M.edge, 2.4); stopT.position.copy(onR(stTop - S.stopL / 2, 1.4));
@@ -336,7 +376,9 @@
     const y0 = H - Sw, yTop = H + A, N = 56, K = 28;
     const zr = surf(s, H, td / 2 + 0.2).z;
     const tl = Math.tan((S.handleLean || 0) * Math.PI / 180 * 0.5);   // 口より上のタブも持ち手につられて少し外へ
-    const centre = (y) => y <= H ? surf(s, y, td / 2 + 0.2) : new THREE.Vector3(x, y, zr + sg * (y - H) * tl - sg * 2 * Math.pow((y - H) / A, 1.4));
+    const wrapK = (y) => Math.max(0, Math.min(1, (y - (yTop - 16)) / 10));   // 上端の 16mm だけ持ち手の端をくるんでふくらむ
+    const sleeve = (y) => wrapK(y) * (S.handleW / 2 + 1.2 - td / 2);
+    const centre = (y) => y <= H ? surf(s, y, td / 2 + 0.2) : new THREE.Vector3(x, y, zr + sg * (y - H) * tl + sg * sleeve(y));
     const width = (y) => {
       let w = tw;
       if (y > H + 3) w = tw - (tw * 0.24) * Math.min(1, (y - H - 3) / (A - 9));
@@ -360,7 +402,7 @@
       return pts;
     };
     const pos = [], uv = [], idx = [];
-    const thick = (y) => td / 2 + Math.max(0, Math.min(1, (y - H - 6) / (A - 14))) * 1.9;   // 持ち手の端をくるむ部分は厚く
+    const thick = (y) => td / 2 + wrapK(y) * (S.handleW / 2 + 1.2 - td / 2);
     samples.forEach((sm, i) => ring(sm.w / 2, thick(sm.y)).forEach(([u, v], j) => {
       const p_ = sm.c.clone().add(new THREE.Vector3(u, 0, 0)).addScaledVector(sm.n, v);
       pos.push(p_.x, p_.y, p_.z); uv.push((u + 10) / 60, sm.y / 60);
@@ -384,7 +426,7 @@
     const yb = y0 + e_, sb = samples.find(sm => sm.y >= yb);
     stitch(hd, [...left.filter(p_ => p_.y >= yb), surfAt(sb, -(tw / 2 - e_)), surfAt(sb, tw / 2 - e_), ...right.filter(p_ => p_.y >= yb)]);
     // 持ち手の差し込み位置（タブの上端から少し下、帯の厚みの中）
-    return centre(yTop - 9);
+    return centre(yTop - 3);                                         // 持ち手はタブ上端のすぐ下から出る
   }
   for (const side of ['front', 'back']) {
     const sg = side === 'front' ? 1 : -1;
@@ -399,14 +441,15 @@
     const curve = new THREE.CatmullRomCurve3(pts);
     // 持ち手：芯の入った丸い断面。両端の芯なし部分（型紙の差込 ）は平たくしてタブの中へ
     const Lc = curve.getLength(), NS = 160, KS = 24, frames = curve.computeFrenetFrames(NS, false);
-    const flatLen = S.flatEnd * 0.7;
-    const prof = (t) => { const dEnd = Math.min(t, 1 - t) * Lc; const f = Math.max(0, Math.min(1, (flatLen - dEnd) / 8 + 0.5)); return [5.2 + 1.4 * f, 6.6 - 4.6 * f]; };
+    const flatLen = 12;                                              // タブの筒に隠れる長さ（ステッチを出さない範囲）
+    const prof = () => [S.handleT / 2, S.handleW / 2];               // 平たい帯（厚み×幅）
     const hpos = [], huv = [], hidx = [];
     for (let i = 0; i <= NS; i++) {
       const t = i / NS, P_ = curve.getPointAt(t), [ra, rb_] = prof(t);
       for (let j = 0; j < KS; j++) {
-        const ph = 2 * Math.PI * j / KS;
-        const q = P_.clone().addScaledVector(frames.normals[i], ra * Math.cos(ph)).addScaledVector(frames.binormals[i], rb_ * Math.sin(ph));
+        const ph = 2 * Math.PI * j / KS, c_ = Math.cos(ph), s_ = Math.sin(ph);
+        const sq = (v) => Math.sign(v) * Math.pow(Math.abs(v), 0.5);  // 角の丸い長方形（スーパー楕円）
+        const q = P_.clone().addScaledVector(frames.normals[i], ra * sq(c_)).addScaledVector(frames.binormals[i], rb_ * sq(s_));
         hpos.push(q.x, q.y, q.z); huv.push(j / KS * 0.2, t * Lc / 60);
       }
     }
@@ -419,8 +462,8 @@
       const sp = [];
       for (let i = 0; i <= NS; i++) {
         const t = i / NS, dEnd = Math.min(t, 1 - t) * Lc; if (dEnd < flatLen + 14) continue;
-        const [ra, rb_] = prof(t), ph = sgn * 1.32;                  // 断面の前後の面、やや内周寄り
-        sp.push(curve.getPointAt(t).addScaledVector(frames.normals[i], (ra + 0.2) * Math.cos(ph)).addScaledVector(frames.binormals[i], (rb_ + 0.2) * Math.sin(ph)));
+        const [ra, rb_] = prof(t);                                   // 外周側の面の両縁から 2.5mm
+        sp.push(curve.getPointAt(t).addScaledVector(frames.normals[i], -(ra + 0.25)).addScaledVector(frames.binormals[i], sgn * (rb_ - 2.5)));
       }
       stitch(hd, sp);
     }
@@ -430,18 +473,24 @@
   const cl = group('クロシェット');
   const bwid = S.bellW, bh = S.bellH, topW = bwid * 0.75, sh = bh * 0.35;
   const shape = new THREE.Shape();
-  shape.moveTo(-bwid / 2, 0); shape.lineTo(bwid / 2, 0); shape.lineTo(topW / 2, bh - sh);
-  shape.absarc(0, bh - sh, topW / 2, 0, Math.PI, false); shape.lineTo(-bwid / 2, 0);
+  // 写真2：下は直線、側面はわずかにすぼまり、上はとがったアーチ
+  shape.moveTo(-bwid / 2, 0); shape.lineTo(bwid / 2, 0); shape.lineTo(bwid * 0.42, bh * 0.55);
+  shape.quadraticCurveTo(bwid * 0.38, bh * 0.92, 0, bh); shape.quadraticCurveTo(-bwid * 0.38, bh * 0.92, -bwid * 0.42, bh * 0.55); shape.lineTo(-bwid / 2, 0);
   const bellGeo = new THREE.ExtrudeGeometry(shape, { depth: 3, bevelEnabled: true, bevelSize: 1, bevelThickness: 1, bevelSegments: 3 });
   { const uv = bellGeo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / TEX_MM, uv.getY(i) / TEX_MM); }
-  const cTop = H - 53, cx = xs[1] + 6, cBase = surf(sAtX('front', cx), cTop - bh / 2, 0);
+  const cTop = H - S.bellDrop, cx = xs[1] + 4, cBase = surf(sAtX('front', cx), cTop - bh / 2, 0);
   const bell = add(cl, new THREE.Mesh(bellGeo, M.edge), 'クロシェット本体');
   bell.position.set(cx, cTop - bh, cBase.z + 3.5); bell.rotation.z = 0.06;
   const ring = add(cl, new THREE.Mesh(new THREE.TorusGeometry(4.2, 1.4, 16, 40), M.gold), 'カシメ');
   ring.position.set(cx + 0.8, cTop - bh + S.rivetFromBottom, cBase.z + 8.2);
-  const t0 = surf(sAtX('front', xs[1]), H - 4, td + 1.5);
-  const strapPts = [t0, new THREE.Vector3(xs[1] - 5, H - 22, t0.z + 2.5), new THREE.Vector3(cx - 1, cTop + 8, cBase.z + 6), new THREE.Vector3(cx, cTop - 3, cBase.z + 5.5)];
-  add(cl, new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(strapPts), 40, 1.7, 8, false), M.edge), 'クロシェットひも');
+  // ひも：二つ折りにしてタブの口の位置に結び、2本並んでクロシェットまで垂れる
+  const knotC = surf(sAtX('front', xs[1]), H - 4, td + 1.2);
+  rbox(cl, 'ひもの結び目', tw + 3, 6, 4, M.edge, 1.8).position.copy(knotC);
+  for (const dx of [-2.2, 2.2]) {
+    const sp = [knotC.clone().add(new THREE.Vector3(dx * 1.6, -2, 1.2)), new THREE.Vector3(xs[1] + dx * 1.2, H - 30, knotC.z + 1.5),
+      new THREE.Vector3(cx + dx, cTop + 14, cBase.z + 4.5), new THREE.Vector3(cx + dx * 0.6, cTop - 2, cBase.z + 4.5)];
+    add(cl, new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(sp), 40, 1.5, 8, false), M.edge), 'クロシェットひも');
+  }
 
   // ---------- カメラ・操作 ----------
   const top = H + A + b + 7, cy = top * 0.47;
@@ -470,7 +519,8 @@
   renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
   finishStitches();
   // 比較用：ほぼ正投影（遠くから狭い画角）で、白背景に真っ黒なシルエットを描く
-  window.__silhouette = (dir) => {
+  window.__silhouette = (dir, bodyOnly) => {
+    for (const g of bag.children) if (['持ち手', 'クロシェット', 'ステッチ'].includes(g.name)) g.visible = !bodyOnly;
     const black = new THREE.MeshBasicMaterial({ color: 0x000000 });
     bag.traverse(o => { if (o.isMesh && o.parent && o.parent.name !== '裏地（内袋）') { o.userData.m = o.material; o.material = black; } });
     scene.background = new THREE.Color(0xffffff); ground.visible = false; renderer.toneMapping = THREE.NoToneMapping;
