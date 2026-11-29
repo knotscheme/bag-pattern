@@ -61,30 +61,34 @@ def write_portal(pattern: Pattern, out_dir: Path, docs_dir: Path, repo_url: str 
                        '（<a href="files/manual.pdf">A4 PDF で印刷</a>）</small></h2><style>%s</style>%s</section>'
                        % (EMBED_CSS, frag.read_text(encoding="utf-8")))
     cmp_json = out_dir / "比較" / "比較.json"
-    compare_html = ""
+    photo_ok = bool(spec.get("publish_photo_comparisons"))           # 既定：写真の部分はシルエットだけ公開
+    suffix = "" if photo_ok else "_シルエット"
+    cards, score_txt = [], ""
     if cmp_json.exists():
         cj = json.loads(cmp_json.read_text(encoding="utf-8"))
-        cards = []
+        score_txt = "シルエット一致度 %.1f%%（青＝写真だけ、赤＝3Dだけ、灰＝重なり）" % cj["シルエット一致度（%）"]
         for r in cj["結果"]:
-            src = out_dir / "比較" / ("重ね_%s.png" % r["向き"])
-            pub = spec.get("publish_photo_comparisons") and src.exists()
-            if pub:
+            src = out_dir / "比較" / ("重ね_%s%s.png" % (r["向き"], suffix))
+            if src.exists():
                 shutil.copyfile(src, files / ("compare_%s.png" % r["向き"]))
             label = {"back": "背面", "front": "正面", "right": "側面（ファスナー）", "left": "側面"}.get(r["向き"], r["向き"])
             rows_ = "".join('<li><span>%s</span><b>写真 %s ／ 3D %s（%s）</b></li>' % (escape(k), r[k]["写真"], r[k]["3D"], r[k]["差"])
                             for k in ("本体 高さ/幅", "持ち手の高さ（本体高さ比）", "持ち手の外幅（本体幅比）"))
-            img = ('<img src="files/compare_%s.png" alt="%sの写真と3Dの重ね合わせ" loading="lazy">' % (r["向き"], label)) if pub else ""
+            img = ('<img src="files/compare_%s.png" alt="%sの写真と3Dの重ね合わせ" loading="lazy">' % (r["向き"], label)) if src.exists() else ""
             cards.append('<figure>' + img + '<figcaption><h3>%s　全体 %.1f%%</h3>'
                          '<ul class="kv"><li><span>本体の重なり</span><b>%.1f%%</b></li><li><span>持ち手の重なり</span><b>%.1f%%</b></li>%s</ul></figcaption></figure>'
                          % (label, r["全体の重なり（IoU）"] * 100, r["本体の重なり（IoU）"] * 100, r["持ち手の重なり（IoU）"] * 100, rows_))
-        sbs = out_dir / "比較" / "並べて比較.png"
-        sbs_html = ""
-        if sbs.exists() and spec.get("publish_photo_comparisons"):
-            shutil.copyfile(sbs, files / "side_by_side.png")
-            sbs_html = '<figure class="sbs"><img src="files/side_by_side.png" alt="写真（左）と同じ角度の3D（右）" loading="lazy"><figcaption class="hint">左が写真、右が同じ角度から見た3D</figcaption></figure>'
-        compare_html = ('<section id="compare"><h2>写真との比較 <small>シルエット一致度 %.1f%%（青＝写真だけ、赤＝3Dだけ）</small></h2>'
-                        '%s<div class="cmp">%s</div><p class="hint">持ち手の倒れ方は写真ごとに違うため、側面は写真に合わせた姿勢（外へ55°）で比べています。</p></section>'
-                        % (cj["シルエット一致度（%）"], sbs_html, "".join(cards)))
+    sbs = out_dir / "比較" / ("並べて比較%s.png" % suffix)
+    sbs_html = ""
+    if sbs.exists():
+        shutil.copyfile(sbs, files / "side_by_side.png")
+        sbs_html = ('<figure class="sbs"><img src="files/side_by_side.png" alt="写真（左）と同じ角度の3D（右）" loading="lazy">'
+                    '<figcaption class="hint">左が%s、右が同じ角度から見た3D</figcaption></figure>' % ("写真" if photo_ok else "写真のシルエット（写真そのものは載せていません）"))
+    compare_html = ""
+    if cards or sbs_html:
+        compare_html = ('<section id="compare"><h2>写真との比較 <small>%s</small></h2>%s<div class="cmp">%s</div>%s</section>'
+                        % (score_txt, sbs_html, "".join(cards),
+                           '<p class="hint">持ち手の倒れ方は写真ごとに違うため、側面は写真に合わせた姿勢で比べています。</p>' if cards else ""))
     preview = out_dir / "3D_完成図.png"            # 説明書用に描いた、操作ボタンの写り込まない完成図
     if not preview.exists():
         preview = out_dir / "3D_プレビュー.png"

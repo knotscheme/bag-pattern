@@ -35,13 +35,37 @@ const { chromium } = require('playwright');
 """
 
 
-def mask_from_photo(path, margin=32):
-    """背景（画像の縁の色）より margin 以上暗い所を本体とみなす。床の薄い影は除く。"""
+def mask_from_photo(path, margin=32, fill=True, thr=None):
+    """背景（画像の縁の色）より margin 以上暗い所を本体とみなす。床の薄い影は除く。
+    thr を指定すると、その明るさ未満を本体とする（床に模様や暗いグラデーションがある写真用）。
+    fill=False なら持ち手の内側などの抜けを残す（表示用のシルエット）。"""
     g = np.asarray(Image.open(path).convert("L")).astype(int)
-    edge = np.concatenate([g[0], g[-1], g[:, 0], g[:, -1]])
-    bg = np.median(edge)
-    m = g < bg - margin
-    return fill_holes(m)
+    if thr is not None:
+        m = g < thr
+    else:
+        edge = np.concatenate([g[0], g[-1], g[:, 0], g[:, -1]])
+        m = g < np.median(edge) - margin
+    if fill:
+        return fill_holes(m)
+    im = Image.fromarray(np.where(m, 0, 255).astype("uint8")).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(5))
+    im = im.filter(ImageFilter.MinFilter(5)).filter(ImageFilter.MaxFilter(5))    # 細かい点を消して穴をふさぐ
+    m = np.asarray(im) < 128
+    # 本体につながった部分だけ残す（床のしみなどの離れた点を消す）
+    from collections import deque
+    H_, W_ = m.shape
+    lab = np.zeros_like(m, dtype=np.int32); best, best_n, cur = 0, 0, 0
+    for y0, x0 in zip(*np.nonzero(m)):
+        if lab[y0, x0]:
+            continue
+        cur += 1; n = 0; q = deque([(y0, x0)]); lab[y0, x0] = cur
+        while q:
+            y, x = q.popleft(); n += 1
+            for yy, xx in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
+                if 0 <= yy < H_ and 0 <= xx < W_ and m[yy, xx] and not lab[yy, xx]:
+                    lab[yy, xx] = cur; q.append((yy, xx))
+        if n > best_n:
+            best, best_n = cur, n
+    return lab == best
 
 
 def mask_from_render(path):
@@ -152,6 +176,9 @@ def main(spec_path, quiet=False):
             rgb[pm & ~ra] = [40, 110, 230]
             rgb[ra & ~pm] = [230, 60, 40]
             Image.fromarray(rgb.clip(0, 255).astype("uint8")).save(out / ("重ね_%s.png" % view))
+            sil = np.full(pm.shape + (3,), 255, dtype=np.uint8)          # 公開用：写真はシルエットだけ
+            sil[pm & ra] = [120, 124, 130]; sil[pm & ~ra] = [40, 110, 230]; sil[ra & ~pm] = [230, 60, 40]
+            Image.fromarray(sil).save(out / ("重ね_%s_シルエット.png" % view))
             results.append(res)
     score = round(float(np.mean([r["全体の重なり（IoU）"] for r in results])) * 100, 1)
     (out / "比較.json").write_text(json.dumps({"シルエット一致度（%）": score, "結果": results}, ensure_ascii=False, indent=2), encoding="utf-8")
