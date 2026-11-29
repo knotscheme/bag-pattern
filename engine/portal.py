@@ -17,6 +17,7 @@ FILES = [
     ("ミニチュア_全パーツ_縮尺1-2_A4x3.pdf", "mini_a4x3.pdf", "ミニチュア 1/2（A4×3）", "同じく縮尺 1/2"),
     ("3D_モデル.glb", "model.glb", "3D モデル（GLB）", "Blender などで開ける"),
     ("資材表.md", "bom.md", "資材表（Markdown）", "パーツ・副資材・手順のテキスト"),
+    ("組み立て説明書.pdf", "manual.pdf", "組み立て説明書（A4 PDF）", "工程ごとの指示・部品図・断面図。印刷して工房で使う"),
 ]
 
 RESEARCH = [
@@ -222,7 +223,7 @@ footer {{ font-size:12px; color:var(--muted); }}
 </style></head><body>
 <div class="wrap">
 <header><div class="eyebrow">革小物の型紙・試作・3D</div><h1>{name}</h1></header>
-<nav aria-label="目次"><a href="#d3">3D</a><a href="#compare">写真との比較</a><a href="#pattern">型紙</a><a href="#bom">資材表</a><a href="#checks">チェック・手順</a><a href="#obs">読み取った構造</a><a href="#files">ダウンロード</a><a href="#next">再現度を上げるには</a></nav>
+<nav aria-label="目次"><a href="manual.html">組み立て説明書</a><a href="#d3">3D</a><a href="#compare">写真との比較</a><a href="#pattern">型紙</a><a href="#bom">資材表</a><a href="#checks">チェック・手順</a><a href="#obs">読み取った構造</a><a href="#files">ダウンロード</a><a href="#next">再現度を上げるには</a></nav>
 <ul class="chips">{chips}</ul>
 
 <section id="d3"><h2>3D <small>ドラッグで回転・ピンチ／ホイールで拡大</small></h2>

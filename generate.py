@@ -7,6 +7,7 @@ from engine.templates import build
 from engine.render import write_svg, write_pdf, write_mini_pdf, bom
 from engine.viewer3d.build import write_viewer, export_glb
 from engine.portal import write_portal
+from engine.manual import write_manual
 
 
 def _write_pages_index(docs: Path):
@@ -55,6 +56,8 @@ def main(spec_path):
     if spec.get("views"):
         _sp.run([sys.executable, str(Path(__file__).parent / "tools" / "sidebyside.py"), spec_path], check=False)
     docs = Path(__file__).parent / "docs"                                # GitHub Pages：資料と3Dを1ページに
+    mh, mp_ = write_manual(pattern, out, docs / spec["id"])
+    print("  組み立て説明書.html / .pdf" if mp_.exists() else "  組み立て説明書.html（PDF は作れませんでした）")
     page = write_portal(pattern, out, docs, "https://github.com/knotscheme/bag-pattern")
     _write_pages_index(docs)
     print("  公開ページ:", page.relative_to(Path(__file__).parent))
