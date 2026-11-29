@@ -8,6 +8,7 @@ from engine.render import write_svg, write_pdf, write_mini_pdf, bom
 from engine.viewer3d.build import write_viewer, export_glb
 from engine.portal import write_portal
 from engine.manual import write_manual
+from engine.catalog import write_catalog
 
 
 def _write_pages_index(docs: Path):
@@ -59,7 +60,7 @@ def main(spec_path):
     mh, mp_ = write_manual(pattern, out, docs / spec["id"])
     print("  組み立て説明書.html / .pdf" if mp_.exists() else "  組み立て説明書.html（PDF は作れませんでした）")
     page = write_portal(pattern, out, docs, "https://github.com/knotscheme/bag-pattern")
-    _write_pages_index(docs)
+    write_catalog(Path(__file__).parent)
     print("  公開ページ:", page.relative_to(Path(__file__).parent))
     for name, ok, detail in pattern.checks:
         print("  [%s] %s: %s" % ("OK" if ok else "要確認", name, detail))

@@ -1,5 +1,54 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>バッグ型紙 3D</title>
-<style>body{margin:0;padding:24px 16px;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:#eceef0;color:#1d2127}
-h1{font-size:18px;margin:0 0 12px}li{margin:8px 0}a{color:#1d2127}</style></head>
-<body><h1>バッグ型紙 3D</h1><ul><li><a href="tote01/">スクエアトート（サイドファスナー）</a></li></ul></body></html>
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>商品企画リスト</title>
+<style>
+/* 商品ごとのカード：左にサムネイル、右に仕様・状態・ダウンロード */
+:root { --bg:#eef0f2; --panel:#fff; --ink:#1b1e22; --muted:#5d6570; --line:#d5d9df; --chip:#f3f4f6; --accent:#8a4b2a;
+  --ok:#2f7a4d; --ok-bg:#e3f2e8; --ng:#a4471f; --ng-bg:#f9e6dc; }
+@media (prefers-color-scheme: dark) { :root { --bg:#17191c; --panel:#202327; --ink:#eceef1; --muted:#a3aab4; --line:#353a41; --chip:#2a2e34;
+  --accent:#d39a73; --ok:#7fd1a0; --ok-bg:#1f3428; --ng:#f0a37f; --ng-bg:#3a261d; color-scheme:dark; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.7 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+  padding-left:max(16px, env(safe-area-inset-left,0px)); padding-right:max(16px, env(safe-area-inset-right,0px)); }
+.wrap { max-width:1080px; margin:0 auto; padding-block:24px 56px; display:grid; gap:16px; }
+h1 { font-size:clamp(22px,4vw,28px); margin:0; } .lead { margin:0; color:var(--muted); font-size:13px; }
+a { color:var(--accent); }
+.card { display:grid; grid-template-columns:240px minmax(0,1fr); gap:18px; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px; }
+@media (max-width:720px) { .card { grid-template-columns:1fr; } }
+.th img { width:100%; aspect-ratio:4/5; object-fit:cover; border-radius:8px; background:#e4e7ea; display:block; }
+.noimg { aspect-ratio:4/5; border-radius:8px; background:var(--chip); display:grid; place-items:center; color:var(--muted); }
+.main { display:grid; gap:10px; align-content:start; min-width:0; }
+.top { display:flex; flex-wrap:wrap; gap:6px; font-size:12px; }
+.cat, .st, .pid { padding:1px 10px; border-radius:999px; background:var(--chip); }
+.st { background:var(--ink); color:var(--panel); } .pid { font-family:ui-monospace,Menlo,monospace; color:var(--muted); }
+h2 { font-size:19px; margin:0; text-wrap:balance; } h2 a { color:var(--ink); text-decoration:none; }
+.badges { display:flex; flex-wrap:wrap; gap:6px; }
+.b { font-size:12px; padding:2px 10px; border-radius:4px; background:var(--chip); font-variant-numeric:tabular-nums; }
+.b.ok { background:var(--ok-bg); color:var(--ok); } .b.ng { background:var(--ng-bg); color:var(--ng); }
+dl { margin:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:4px 18px; font-size:13px; }
+dl div { display:grid; grid-template-columns:6.5em minmax(0,1fr); gap:8px; border-bottom:1px dashed var(--line); padding-block:3px; }
+dt { color:var(--muted); } dd { margin:0; }
+.feat { margin:0; padding-left:1.2em; font-size:13px; columns:2 240px; }
+details { font-size:13px; } summary { cursor:pointer; color:var(--ng); }
+.dl { display:flex; flex-wrap:wrap; gap:6px; }
+.dl a { font-size:12px; text-decoration:none; color:var(--ink); border:1px solid var(--line); border-radius:6px; padding:4px 10px; display:inline-flex; gap:6px; align-items:baseline; }
+.dl small { color:var(--muted); font-size:11px; }
+.go { justify-self:start; font-weight:600; text-decoration:none; }
+a:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.empty { color:var(--muted); }
+</style></head><body><div class="wrap">
+<header><h1>商品企画リスト</h1><p class="lead">1 件 ／ 型紙・組み立て説明書・ミニチュア・3D を写真と寸法から生成</p></header>
+<article class="card">
+<a class="th" href="tote01/"><img src="tote01/files/preview.png" alt="スクエアトート（サイドファスナー）の3D" loading="lazy"></a>
+<div class="main">
+ <div class="top"><span class="cat">トートバッグ</span><span class="st">型紙・紙試作</span><span class="pid">tote01</span></div>
+ <h2><a href="tote01/">スクエアトート（サイドファスナー）</a></h2>
+ <div class="badges"><span class="b ok">整合チェック 15/15</span><span class="b">写真との一致 84.6%</span><span class="b ng">要確認 3件</span></div>
+ <dl><div><dt>サイズ</dt><dd>幅 180 × 高さ 220 × マチ 90 mm</dd></div><div><dt>持ち手</dt><dd>245 mm</dd></div><div><dt>重量（公称）</dt><dd>200 g</dd></div><div><dt>素材</dt><dd>牛革（オイル仕上げ・チャコール、厚み1.0mm）</dd></div><div><dt>裏地</dt><dd>綿ツイル 黒（内袋）</dd></div><div><dt>金具</dt><dd>金属ファスナー5号 両開き（シルバー）、内ポケット用ファスナー3号、カシメ（ゴールド）</dd></div></dl>
+ <ul class="feat"><li>前面・底・背面の一枚革風（底中心で割り縫い）</li><li>側面マチに両開きファスナー</li><li>通しベルト＋巻き革の持ち手</li><li>クロシェット付き</li><li>内ポケット（ほぼ全幅）</li></ul>
+ <details><summary>要確認（3件）</summary><ul><li>ファスナーを開けたときに見える内側の面（当て革か裏地か）</li><li>マチの内側に裏地があるか</li><li>持ち手の長さの測り方（寸法表24.5cmと写真の約22cm）</li></ul></details>
+ <div class="dl"><a href="tote01/files/pattern.svg" download>型紙 SVG<small>29KB</small></a><a href="tote01/files/pattern_a4.pdf" download>型紙 A4<small>253KB</small></a><a href="tote01/files/manual.pdf" download>組み立て説明書<small>854KB</small></a><a href="tote01/files/mini_a4x2.pdf" download>ミニチュア 1/2.5<small>64KB</small></a><a href="tote01/files/mini_a4x3.pdf" download>ミニチュア 1/2<small>67KB</small></a><a href="tote01/files/model.glb" download>3D GLB<small>15.7MB</small></a><a href="tote01/files/bom.md" download>資材表<small>7KB</small></a></div>
+ <a class="go" href="tote01/">概要ページを開く →</a>
+</div></article>
+</div></body></html>

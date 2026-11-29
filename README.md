@@ -2,7 +2,9 @@
 
 写真と寸法から、革小物の型紙（原寸・Illustrator で編集可）、ミニチュア試作用 PDF、資材表、3D モデルを作るツールです。外部 API は使いません。
 
-**3D を見る**：https://knotscheme.github.io/bag-pattern/
+**商品企画リスト**：https://knotscheme.github.io/bag-pattern/ （各商品の概要ページ・ダウンロードへ）
+
+新しい商品の作り方は `CLAUDE.md`（写真の取り込み → 分析 → 仕様書 → 生成 → 検証 → 公開）。
 
 ## 流れ
 1. `photos/<型名>/` に写真を置く（正面・側面・上・背面・着用があると良い）※写真はリポジトリに含めない

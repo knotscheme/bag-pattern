@@ -82,7 +82,9 @@ def write_portal(pattern: Pattern, out_dir: Path, docs_dir: Path, repo_url: str 
         compare_html = ('<section id="compare"><h2>写真との比較 <small>シルエット一致度 %.1f%%（青＝写真だけ、赤＝3Dだけ）</small></h2>'
                         '%s<div class="cmp">%s</div><p class="hint">持ち手の倒れ方は写真ごとに違うため、側面は写真に合わせた姿勢（外へ55°）で比べています。</p></section>'
                         % (cj["シルエット一致度（%）"], sbs_html, "".join(cards)))
-    preview = out_dir / "3D_プレビュー.png"
+    preview = out_dir / "3D_完成図.png"            # 説明書用に描いた、操作ボタンの写り込まない完成図
+    if not preview.exists():
+        preview = out_dir / "3D_プレビュー.png"
     if preview.exists():
         shutil.copyfile(preview, files / "preview.png")
 
@@ -229,7 +231,7 @@ footer {{ font-size:12px; color:var(--muted); }}
 @media (prefers-reduced-motion: reduce) {{ * {{ scroll-behavior:auto !important; }} }}
 </style></head><body>
 <div class="wrap">
-<header><div class="eyebrow">革小物の型紙・試作・3D</div><h1>{name}</h1></header>
+<header><div class="eyebrow"><a href="../">← 商品企画リスト</a>　革小物の型紙・試作・3D</div><h1>{name}</h1></header>
 <nav aria-label="目次"><a href="#d3">3D</a><a href="#compare">写真との比較</a><a href="#pattern">型紙</a><a href="#bom">資材表</a><a href="#checks">チェック・手順</a><a href="#obs">読み取った構造</a><a href="#manual">組み立て説明書</a><a href="#files">ダウンロード</a><a href="#next">再現度を上げるには</a></nav>
 <ul class="chips">{chips}</ul>
 
