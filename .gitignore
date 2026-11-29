@@ -4,3 +4,6 @@ __pycache__/
 *.pyc
 # 中間ファイル
 output/*/_tmp.pdf
+
+# 参考写真が写る比較画像は公開しない
+output/*/比較/*.png

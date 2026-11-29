@@ -1,0 +1,231 @@
+{
+  "id": "sacoche01",
+  "name": "折りたたみスマホショルダー（メッシュポケット）",
+  "plan": {
+    "category": "ショルダーポーチ",
+    "status": "型紙・紙試作",
+    "season": "",
+    "material": "ナイロン帆布（コーデュラ調）黒",
+    "lining": "なし（前ポケット袋布のみ裏地）",
+    "hardware": "樹脂ファスナー3号×3（コード引き手）、樹脂Dカン・回転ナスカン×2、コキ、縫い込みマグネット",
+    "features": [
+      "前ポーチ＋フラップの2層を上端のウェビングで連結（開くと1枚に広がる）",
+      "前面に窓ファスナーポケット、左側面にサイドファスナー",
+      "フラップ内側にメッシュのファスナーポケット、外側に背面ポケット",
+      "前ポーチ内面にスリットポケット2段",
+      "下端はマグネットで留める",
+      "長さ調節できるショルダー（約78〜142cm）"
+    ],
+    "open_questions": [
+      "サイドファスナーが左辺だけか、底まで回るL字か",
+      "前ポーチのマチ（厚み）の実寸",
+      "ロゴの素材（ラバー／シリコンプリント）",
+      "ショルダーのウェビング幅（3Dでは15mm。写真では細めに見える）"
+    ]
+  },
+  "template": "sacoche_fold_pouch",
+  "source_photos": [
+    "photos/sacoche01/1.png",
+    "photos/sacoche01/2.png",
+    "photos/sacoche01/3.png",
+    "photos/sacoche01/4.png",
+    "photos/sacoche01/5.png",
+    "photos/sacoche01/6.png",
+    "photos/sacoche01/7.png",
+    "photos/sacoche01/8.png"
+  ],
+  "dimensions_cm": {
+    "width": 12,
+    "height": 19,
+    "gusset": 1.5
+  },
+  "settings": {
+    "seam_allowance_mm": 10,
+    "stitch_inset_mm": 2,
+    "binding_width_mm": 12,
+    "material_gsm": {
+      "表地": 330,
+      "裏地": 90,
+      "メッシュ": 180,
+      "テープ": 0
+    }
+  },
+  "observations": [
+    {
+      "item": "前ポーチ（ファスナー付きの薄い袋）とフラップ（1枚の板）の2層。上端のヒンジでつながり、開くと縦に1枚に広がる",
+      "evidence": "5・6・7（開いた状態）、4（横から2層）",
+      "confidence": "高"
+    },
+    {
+      "item": "ヒンジは幅約25mmのウェビングを横に通し、両端をDカンで折り返す。ショルダーのナスカンはここに掛かる",
+      "evidence": "5 r1c1〜r1c2・6 r3c2・7",
+      "confidence": "高"
+    },
+    {
+      "item": "前面：横向きの窓ファスナーポケット（上から約80mm、口約92mm）、コード付き引き手は左",
+      "evidence": "1 r3c1〜r3c2・3 r2c2",
+      "confidence": "高"
+    },
+    {
+      "item": "前ポーチの左側面にファスナー（上端に引き手）。底まで回るL字かは不明",
+      "evidence": "3 r2c1・4 r2c1・5 r1c1",
+      "confidence": "中"
+    },
+    {
+      "item": "前ポーチの内面にスリットポケット2段、下端に底バンド（中央に円形ステッチ＝縫い込みマグネット）",
+      "evidence": "5 r2c1〜r3c1",
+      "confidence": "高"
+    },
+    {
+      "item": "フラップ内側：先端側バンド（円形ステッチ＝マグネット）、その下に全幅のファスナー、メッシュポケット、ヒンジ側バンド",
+      "evidence": "6 r1c2〜r2c3",
+      "confidence": "高"
+    },
+    {
+      "item": "背面（フラップ外側）に、上から約22mmに口がある全幅の背面ポケット",
+      "evidence": "2 r2c2",
+      "confidence": "中"
+    },
+    {
+      "item": "縁は細いバインダー（またはパイピング）で始末、角は小さく丸い",
+      "evidence": "4 r2c2・6 r1c2",
+      "confidence": "中"
+    },
+    {
+      "item": "前面右下に立体のロゴ（ラバー調）、内面に織りネーム",
+      "evidence": "3 r3c2・5 r1c3",
+      "confidence": "高"
+    },
+    {
+      "item": "ショルダー：ナイロンウェビング（約15mm）、片側にコキ、両端に回転ナスカン",
+      "evidence": "1 r2c1〜r2c2・2 r2c1",
+      "confidence": "中"
+    }
+  ],
+  "parts": {
+    "front_pocket": {
+      "from_top_mm": 80,
+      "opening_mm": 92,
+      "depth_mm": 85,
+      "zip": "3号"
+    },
+    "side_zip": {
+      "teeth_length_mm": 175,
+      "zip": "3号"
+    },
+    "mesh_pocket": {
+      "zip": "3号"
+    },
+    "slip_pockets": {
+      "tops_mm": [
+        60,
+        85
+      ],
+      "band_mm": 30
+    },
+    "magnet": {
+      "d_mm": 18
+    },
+    "flap": {
+      "back_pocket_from_top_mm": 22,
+      "top_band_mm": 30,
+      "hinge_band_mm": 30
+    },
+    "hinge": {
+      "webbing_mm": 25,
+      "loop_mm": 30
+    },
+    "strap": {
+      "webbing_mm": 15,
+      "cut_length_mm": 1400,
+      "min_mm": 780,
+      "max_mm": 1420,
+      "hook_mm": 40
+    },
+    "logo": {
+      "w_mm": 40,
+      "h_mm": 10,
+      "from_bottom_mm": 30
+    },
+    "fit_check_phone": {
+      "name": "iPhone 16",
+      "w_mm": 71.6,
+      "h_mm": 147.6,
+      "t_mm": 7.8
+    }
+  },
+  "compare": [],
+  "look3d": {
+    "color": "#202124",
+    "finished_camera": {
+      "camera": [
+        -330,
+        300,
+        520
+      ],
+      "target": [
+        0,
+        150,
+        0
+      ]
+    }
+  },
+  "analysis": "specs/sacoche01_analysis.md",
+  "views": [
+    {
+      "photo": "photos/sacoche01/1.png",
+      "camera": [
+        0,
+        250,
+        1300
+      ],
+      "target": [
+        0,
+        250,
+        0
+      ]
+    },
+    {
+      "photo": "photos/sacoche01/2.png",
+      "camera": [
+        0,
+        250,
+        -1300
+      ],
+      "target": [
+        0,
+        250,
+        0
+      ]
+    },
+    {
+      "photo": "photos/sacoche01/4.png",
+      "camera": [
+        -330,
+        260,
+        330
+      ],
+      "target": [
+        0,
+        100,
+        0
+      ]
+    },
+    {
+      "photo": "photos/sacoche01/7.png",
+      "camera": [
+        0,
+        190,
+        -900
+      ],
+      "target": [
+        0,
+        190,
+        0
+      ],
+      "open": true
+    }
+  ],
+  "_comment": "新商品のひな形（tote01 の値を初期値として持つ）。写真の分析結果で上書きすること。",
+  "dimension_notes": "寸法表：幅12・高さ19・ショルダー約78〜142cm（ZOZOTOWN独自の採寸）。写真の実測（前面 高さ/幅=1.49、iPhone 16 の幅71.6mmを基準に幅約12cm）と一致。マチ（厚み）は表記がなく、横からの写真で前ポーチ約15mmと推定。"
+}

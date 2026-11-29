@@ -381,7 +381,10 @@ def _bell(w, h, n=24):
     return pts
 
 
+from .tpl_pouch import sacoche_fold_pouch  # noqa: E402
+
 TEMPLATES = {
+    "sacoche_fold_pouch": sacoche_fold_pouch,
     "tote_wrap_body_side_gussets": tote_wrap_body_side_gussets,
     "tote_panels_edge_turned": tote_panels_edge_turned,
 }

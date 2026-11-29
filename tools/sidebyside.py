@@ -19,6 +19,7 @@ const { chromium } = require('playwright');
   await p.waitForFunction(() => window.__ready === true, null, { timeout: 90000 });
   await p.addStyleTag({ content: 'header,.bar{display:none!important}' });
   for (let i = 0; i < views.length; i++) {
+    await p.evaluate((o) => { if (window.__setOpen) window.__setOpen(!!o); }, views[i].open || false);
     await p.evaluate(([c, t]) => window.__view(c, t), [views[i].camera, views[i].target]);
     await p.waitForTimeout(800);
     await p.screenshot({ path: outDir + '/v' + i + '.png' });
@@ -40,7 +41,9 @@ def main(spec_path):
         rows = (len(views) + cols - 1) // cols
         sheet = Image.new("RGB", (cols * 1010, rows * 600), "white")
         for i, v in enumerate(views):
-            a = Image.open(ROOT / v["photo"]).convert("RGB").resize((500, 600))
+            src = Image.open(ROOT / v["photo"]).convert("RGB")
+            src.thumbnail((500, 600))                      # 縦横比を保って枠に収める
+            a = Image.new("RGB", (500, 600), "white"); a.paste(src, ((500 - src.width) // 2, (600 - src.height) // 2))
             b = Image.open(Path(td) / ("v%d.png" % i)).convert("RGB")
             tile = Image.new("RGB", (1010, 600), "white"); tile.paste(a, (0, 0)); tile.paste(b, (510, 0))
             d = ImageDraw.Draw(tile); d.text((8, 8), Path(v["photo"]).name, fill=(200, 0, 0)); d.text((518, 8), "3D", fill=(200, 0, 0))

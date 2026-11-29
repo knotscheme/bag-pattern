@@ -101,3 +101,16 @@ def edge_turn_piece(pid, name, material, qty, w, h, turn, relief=1.5, stitch=3.0
         st = [stitch if e else 0 for e in turn]
         r_ = rect(st[3], st[0], w - st[1], h - st[2]); p.stitches.append(r_ + r_[:1])
     return p
+
+
+def estimate_weight(spec, area):
+    """素材ごとの面積(cm²)から重量を見積もる。革（厚み×密度）か、布（目付 g/m²）。戻り値：(内訳文字列, 合計g)"""
+    s = spec["settings"]
+    if "material_gsm" in s:
+        parts = [(m, a / 10000 * s["material_gsm"].get(m, 0)) for m, a in area.items()]
+        hw = s.get("hardware_g", 25)
+        txt = " + ".join("%s %.0f g" % (m, g) for m, g in parts if g) + " + 副資材 約 %d g" % hw
+        return txt, sum(g for _, g in parts) + hw
+    lg = area.get("表革", 0) * s["leather_thickness_mm"] / 10 * s["leather_density_g_cm3"]
+    li = area.get("裏地", 0) / 10000 * s["lining_gsm"]
+    return "革 %.0f g + 裏地 %.0f g + 副資材 約 26 g" % (lg, li), lg + li + 26

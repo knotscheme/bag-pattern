@@ -1,6 +1,6 @@
 # スクエアトート（サイドファスナー） 資材表
 
-寸法：幅 18 × 高さ 22 × マチ 9 cm、持ち手 24.5 cm
+寸法：width 18、height 22、gusset 9、handle_length 24.5、weight_g 200
 仕立て設定：edge_turn_mm=5、corner_relief_mm=1.5、stitch_inset_mm=2、skive_width_mm=10、leather_thickness_mm=1.0、leather_density_g_cm3=0.85、lining_gsm=120、bottom_seam_allowance_mm=10、gusset_bottom_flap_mm=15、facing_depth_mm=15、facing_seam_mm=5、lining_seam_allowance_mm=10
 
 ## パーツ
@@ -38,7 +38,7 @@
 ## 重量の見積もり
 
 革 176 g + 裏地 25 g + 副資材 約 26 g = **約 227 g**
-公称 200 g との差：+27 g（革の厚み・密度の設定で調整）
+公称 200 g との差：+27 g（素材の厚み・目付の設定で調整）
 
 ## 整合チェック
 

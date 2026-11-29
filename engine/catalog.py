@@ -35,7 +35,8 @@ def write_catalog(root: Path):
     for it in items:
         sp, plan, d = it["sp"], it["plan"], it["d"]
         size = "幅 %g × 高さ %g × マチ %g mm" % (d["width"] * 10, d["height"] * 10, d["gusset"] * 10)
-        rows = [("サイズ", size), ("持ち手", "%g mm" % (d.get("handle_length", 0) * 10) if d.get("handle_length") else "—"),
+        rows = [("サイズ", size), ("持ち手", "%g mm" % (d["handle_length"] * 10)) if d.get("handle_length") else
+                ("ショルダー", "約 %g〜%g mm" % (sp["parts"]["strap"]["min_mm"], sp["parts"]["strap"]["max_mm"]) if "strap" in sp.get("parts", {}) else "—"),
                 ("重量（公称）", "%g g" % d["weight_g"] if d.get("weight_g") else "—"),
                 ("素材", plan.get("material", "—")), ("裏地", plan.get("lining", "—")), ("金具", plan.get("hardware", "—"))]
         spec_dl = "".join("<div><dt>%s</dt><dd>%s</dd></div>" % (e(k), e(v)) for k, v in rows)

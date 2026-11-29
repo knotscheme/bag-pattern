@@ -11,6 +11,16 @@ HERE = Path(__file__).parent
 
 def spec3d(spec: dict) -> dict:
     d, s, P = spec["dimensions_cm"], spec["settings"], spec["parts"]
+    if spec.get("template") == "sacoche_fold_pouch":
+        fl = P["flap"]
+        return {"kind": "pouch", "id": spec["id"], "name": spec["name"],
+                "W": d["width"] * 10, "H": d["height"] * 10, "D": d["gusset"] * 10,
+                "color": spec.get("look3d", {}).get("color", "#202124"),
+                "fpTop": P["front_pocket"]["from_top_mm"], "fpW": P["front_pocket"]["opening_mm"],
+                "slipTops": P["slip_pockets"]["tops_mm"], "band": P["slip_pockets"]["band_mm"], "magnet": P["magnet"]["d_mm"],
+                "backPocket": fl["back_pocket_from_top_mm"], "topBand": fl["top_band_mm"], "hingeBand": fl["hinge_band_mm"],
+                "hingeW": P["hinge"]["webbing_mm"], "strapW": P["strap"]["webbing_mm"], "strapMax": P["strap"]["max_mm"],
+                "logoW": P["logo"]["w_mm"], "logoH": P["logo"]["h_mm"], "logoBottom": P["logo"]["from_bottom_mm"]}
     return {
         "id": spec["id"], "name": spec["name"],
         "W": d["width"] * 10, "H": d["height"] * 10, "G": d["gusset"] * 10,
@@ -60,7 +70,7 @@ PAGE = """<!doctype html>
 </style></head><body>
 <div id="view"></div>
 <header><h1>%(title)s</h1>
-<div class="dim">幅 %(W)g × 高さ %(H)g × マチ %(G)g mm ／ 持ち手 %(HL)g mm ／ ドラッグで回転・ホイールで拡大</div></header>
+<div class="dim">幅 %(W)g × 高さ %(H)g × マチ %(G)g mm ／ ドラッグで回転・ホイールで拡大</div></header>
 <div class="bar"><span id="views" style="display:contents"></span><span class="sp"></span>
 <button id="toggle-rotate" aria-pressed="false">自動回転</button><button id="save-glb">GLB を保存</button></div>
 <script>window.SPEC3D = %(spec)s;</script>
@@ -97,7 +107,7 @@ ARTIFACT_PAGE = """<title>%(title)s 3D</title>
 </style>
 <div id="view"></div>
 <header><h1>%(title)s</h1>
-<div class="dim">幅 %(W)g × 高さ %(H)g × マチ %(G)g mm ／ 持ち手 %(HL)g mm ／ ドラッグで回転・ピンチやホイールで拡大</div></header>
+<div class="dim">幅 %(W)g × 高さ %(H)g × マチ %(G)g mm ／ ドラッグで回転・ピンチやホイールで拡大</div></header>
 <div class="bar"><span id="views" style="display:contents"></span><span class="sp"></span>
 <button id="toggle-rotate" aria-pressed="false">自動回転</button></div>
 <script>window.SPEC3D = %(spec)s;</script>
@@ -109,10 +119,10 @@ ARTIFACT_PAGE = """<title>%(title)s 3D</title>
 def write_viewer(spec: dict, out_html: Path, artifact: bool = False):
     s3 = spec3d(spec)
     html = (ARTIFACT_PAGE if artifact else PAGE) % {
-        "title": spec["name"], "W": s3["W"], "H": s3["H"], "G": s3["G"], "HL": s3["handleLen"],
+        "title": spec["name"], "W": s3["W"], "H": s3["H"], "G": s3.get("G", s3.get("D")),
         "spec": json.dumps(s3, ensure_ascii=False),
         "three": (HERE / "three_bundle.js").read_text(encoding="utf-8"),
-        "viewer": (HERE / "viewer.js").read_text(encoding="utf-8"),
+        "viewer": (HERE / ("viewer_pouch.js" if s3.get("kind") == "pouch" else "viewer.js")).read_text(encoding="utf-8"),
     }
     out_html.write_text(html, encoding="utf-8")
 

@@ -305,14 +305,12 @@ def bom(pattern: Pattern):
         a = p.cut_area_cm2() * p.qty
         area[p.material] = area.get(p.material, 0) + a
         rows.append((p.name, p.material, p.qty, p.cut_area_cm2(), a))
-    leather_g = area.get("表革", 0) * s["leather_thickness_mm"] / 10 * s["leather_density_g_cm3"]
-    lining_g = area.get("裏地", 0) / 10000 * s["lining_gsm"]
-    hw_g = 15 + 5 + 4 + 2   # 金属ファスナー・内ファスナー・芯・カシメ等（概算）
-    total = leather_g + lining_g + hw_g
+    from .model import estimate_weight
+    wtxt, total = estimate_weight(pattern.spec, area)
     target = pattern.spec["dimensions_cm"].get("weight_g")
 
     md = ["# %s 資材表" % pattern.spec["name"], "",
-          "寸法：幅 %(width)g × 高さ %(height)g × マチ %(gusset)g cm、持ち手 %(handle_length)g cm" % pattern.spec["dimensions_cm"],
+          "寸法：" + "、".join("%s %g" % (k, v) for k, v in pattern.spec["dimensions_cm"].items()),
           "仕立て設定：" + "、".join("%s=%s" % kv for kv in s.items()),
           "", "## パーツ", "", "| パーツ | 素材 | 枚数 | 1枚の面積 cm² | 合計 cm² |", "|---|---|---|---|---|"]
     md += ["| %s | %s | %d | %.0f | %.0f |" % r for r in rows]
@@ -320,9 +318,9 @@ def bom(pattern: Pattern):
            "", "## 副資材", "", "| 品名 | 数量 | 仕様 | 用途 |", "|---|---|---|---|"]
     md += ["| %(name)s | %(qty)d | %(spec)s | %(use)s |" % h for h in pattern.hardware]
     md += ["", "## 重量の見積もり", "",
-           "革 %.0f g + 裏地 %.0f g + 副資材 約 %d g = **約 %.0f g**" % (leather_g, lining_g, hw_g, total)]
+           "%s = **約 %.0f g**" % (wtxt, total)]
     if target:
-        md.append("公称 %g g との差：%+.0f g（革の厚み・密度の設定で調整）" % (target, total - target))
+        md.append("公称 %g g との差：%+.0f g（素材の厚み・目付の設定で調整）" % (target, total - target))
     md += ["", "## 整合チェック", ""]
     md += ["- %s %s：%s" % ("OK" if ok else "**要確認**", name, detail) for name, ok, detail in pattern.checks]
     md += ["", "## 縫製手順（案）", ""]

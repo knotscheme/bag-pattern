@@ -46,6 +46,7 @@ def write_portal(pattern: Pattern, out_dir: Path, docs_dir: Path, repo_url: str 
         d.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(HERE / "viewer3d" / "three_bundle.js", assets / "three_bundle.js")
     shutil.copyfile(HERE / "viewer3d" / "viewer.js", assets / "viewer.js")
+    shutil.copyfile(HERE / "viewer3d" / "viewer_pouch.js", assets / "viewer_pouch.js")
     dl = []
     for src, dst, label, note in FILES:
         if (out_dir / src).exists():
@@ -66,17 +67,19 @@ def write_portal(pattern: Pattern, out_dir: Path, docs_dir: Path, repo_url: str 
         cards = []
         for r in cj["結果"]:
             src = out_dir / "比較" / ("重ね_%s.png" % r["向き"])
-            if src.exists():
+            pub = spec.get("publish_photo_comparisons") and src.exists()
+            if pub:
                 shutil.copyfile(src, files / ("compare_%s.png" % r["向き"]))
             label = {"back": "背面", "front": "正面", "right": "側面（ファスナー）", "left": "側面"}.get(r["向き"], r["向き"])
             rows_ = "".join('<li><span>%s</span><b>写真 %s ／ 3D %s（%s）</b></li>' % (escape(k), r[k]["写真"], r[k]["3D"], r[k]["差"])
                             for k in ("本体 高さ/幅", "持ち手の高さ（本体高さ比）", "持ち手の外幅（本体幅比）"))
-            cards.append('<figure><img src="files/compare_%s.png" alt="%sの写真と3Dの重ね合わせ" loading="lazy"><figcaption><h3>%s　全体 %.1f%%</h3>'
+            img = ('<img src="files/compare_%s.png" alt="%sの写真と3Dの重ね合わせ" loading="lazy">' % (r["向き"], label)) if pub else ""
+            cards.append('<figure>' + img + '<figcaption><h3>%s　全体 %.1f%%</h3>'
                          '<ul class="kv"><li><span>本体の重なり</span><b>%.1f%%</b></li><li><span>持ち手の重なり</span><b>%.1f%%</b></li>%s</ul></figcaption></figure>'
-                         % (r["向き"], label, label, r["全体の重なり（IoU）"] * 100, r["本体の重なり（IoU）"] * 100, r["持ち手の重なり（IoU）"] * 100, rows_))
+                         % (label, r["全体の重なり（IoU）"] * 100, r["本体の重なり（IoU）"] * 100, r["持ち手の重なり（IoU）"] * 100, rows_))
         sbs = out_dir / "比較" / "並べて比較.png"
         sbs_html = ""
-        if sbs.exists():
+        if sbs.exists() and spec.get("publish_photo_comparisons"):
             shutil.copyfile(sbs, files / "side_by_side.png")
             sbs_html = '<figure class="sbs"><img src="files/side_by_side.png" alt="写真（左）と同じ角度の3D（右）" loading="lazy"><figcaption class="hint">左が写真、右が同じ角度から見た3D</figcaption></figure>'
         compare_html = ('<section id="compare"><h2>写真との比較 <small>シルエット一致度 %.1f%%（青＝写真だけ、赤＝3Dだけ）</small></h2>'
@@ -96,19 +99,19 @@ def write_portal(pattern: Pattern, out_dir: Path, docs_dir: Path, repo_url: str 
         area[p.material] = area.get(p.material, 0) + a1 * p.qty
         fw, fh = _size(p.finished); cw, ch = _size(p.cut)
         rows.append((p.name, p.material, p.qty, "%g × %g" % (round(fw, 1), round(fh, 1)), "%g × %g" % (round(cw, 1), round(ch, 1)), a1 * p.qty))
-    leather_g = area.get("表革", 0) * s["leather_thickness_mm"] / 10 * s["leather_density_g_cm3"]
-    lining_g = area.get("裏地", 0) / 10000 * s["lining_gsm"]
-    hw_g = 26
-    total = leather_g + lining_g + hw_g
+    from .model import estimate_weight
+    wtxt, total = estimate_weight(spec, area)
     ok_n = sum(1 for _, ok, _ in pattern.checks if ok)
 
     e = escape
     chips = "".join('<li><span>%s</span><b>%s</b></li>' % (e(k), e(v)) for k, v in [
         ("幅", "%g mm" % (d["width"] * 10)), ("高さ", "%g mm" % (d["height"] * 10)), ("マチ", "%g mm" % (d["gusset"] * 10)),
-        ("持ち手", "%g mm" % (d["handle_length"] * 10)), ("重量（公称）", "%g g" % d.get("weight_g", 0)),
+        ("持ち手" if "handle_length" in d else "ショルダー", "%g mm" % (d["handle_length"] * 10) if "handle_length" in d
+         else ("約 %g〜%g mm" % (spec["parts"]["strap"]["min_mm"], spec["parts"]["strap"]["max_mm"]) if "strap" in spec["parts"] else "—")),
+        ("重量（公称）", "%g g" % d["weight_g"] if d.get("weight_g") else "—"),
         ("整合チェック", "%d / %d OK" % (ok_n, len(pattern.checks)))])
     parts = "".join('<tr><td>%s</td><td><span class="mat mat-%s">%s</span></td><td class="n">%d</td><td class="n">%s</td><td class="n">%s</td><td class="n">%.0f</td></tr>'
-                    % (e(n), {"表革": "l", "裏地": "f"}.get(m, "o"), e(m), q, fs, cs, a) for n, m, q, fs, cs, a in rows)
+                    % (e(n), {"表革": "l", "表地": "l", "裏地": "f"}.get(m, "o"), e(m), q, fs, cs, a) for n, m, q, fs, cs, a in rows)
     hw = "".join('<tr><td>%s</td><td class="n">%d</td><td>%s</td><td>%s</td></tr>' % (e(h["name"]), h["qty"], e(h["spec"]), e(h["use"])) for h in pattern.hardware)
     areas = "".join('<li><span>%s</span><b>%.0f cm²</b></li>' % (e(k), v) for k, v in area.items())
     checks = "".join('<li class="%s"><span class="st">%s</span><span>%s</span><span class="dt">%s</span></li>'
@@ -129,7 +132,8 @@ def write_portal(pattern: Pattern, out_dir: Path, docs_dir: Path, repo_url: str 
     html = PAGE.format(
         name=e(spec["name"]), chips=chips, parts=parts, hw=hw, areas=areas, checks=checks, steps=steps, obs=obs, notes=notes,
         research=research, downloads=downloads, settings=settings, compare=compare_html, manual=manual_html,
-        weight="革 %.0f g ＋ 裏地 %.0f g ＋ 副資材 約 %d g ＝ <b>約 %.0f g</b>（公称 %g g、差 %+.0f g）" % (leather_g, lining_g, hw_g, total, d.get("weight_g", 0), total - d.get("weight_g", 0)),
+        viewerjs=("viewer_pouch.js" if spec.get("template") == "sacoche_fold_pouch" else "viewer.js"),
+        weight=("%s ＝ <b>約 %.0f g</b>" % (e(wtxt), total)) + ("（公称 %g g、差 %+.0f g）" % (d["weight_g"], total - d["weight_g"]) if d.get("weight_g") else ""),
         spec3d=json.dumps(spec3d(spec), ensure_ascii=False),
         repo=('<a href="%s">%s</a>' % (repo_url, e(repo_url))) if repo_url else "",
     )
@@ -273,7 +277,7 @@ footer {{ font-size:12px; color:var(--muted); }}
 </div>
 <script>window.SPEC3D = {spec3d};</script>
 <script src="../assets/three_bundle.js"></script>
-<script src="../assets/viewer.js"></script>
+<script src="../assets/{viewerjs}"></script>
 <script>
 (function () {{
   var z = document.getElementById('z'), zo = document.getElementById('zo'), img = document.getElementById('svg');

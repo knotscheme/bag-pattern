@@ -420,8 +420,8 @@ ol.do {{ margin:0; padding-left:1.4em; display:grid; gap:4px; }}
 <p class="legend"><span><i style="border-color:#1d2024"></i>仕上がり線</span><span><i style="border-color:#7b818a;border-top-style:dashed"></i>裁断線</span>
 <span><i style="border-color:#9a4a3a;border-top-style:dashed"></i>折り線</span><span><i style="border-color:#1f7a4c;border-top-style:dashed"></i>付け位置</span>
 <span><i style="border-color:#c0392b;border-top-width:5px"></i>色付きの太線＝合わせる辺（同じ文字同士を合わせる）</span><span><i style="border-color:#b23a2a;border-top-style:dashed"></i>ステッチ（断面図）</span></p>
-<h2>完成図と接合の関係</h2>
-<div class="overview">{finished}<div>{joinmap}<p class="note">同じ文字の辺を外表で縫う（A・C＝前面の左右、B・D＝背面の左右）。マチの下端は底の左右に回り込む。</p></div></div>
+<h2>完成図と各部の関係</h2>
+<div class="overview">{finished}<div>{joinmap}<p class="note">{joinnote}</p></div></div>
 <h2>部品表</h2>
 <table><thead><tr><th>番号</th><th>部品</th><th>素材</th><th>枚数</th><th>仕上がり mm</th></tr></thead><tbody>{parts}</tbody></table>
 {steps}
@@ -433,7 +433,10 @@ ol.do {{ margin:0; padding-left:1.4em; display:grid; gap:4px; }}
 def write_manual(pattern: Pattern, out_dir: Path, docs_page_dir: Path | None = None):
     sp = pattern.spec
     s, d = sp["settings"], sp["dimensions_cm"]
-    spec_items = [("ヘリ返し", "%g mm" % s["edge_turn_mm"]), ("ステッチ幅", "縁から %g mm" % s["stitch_inset_mm"]),
+    pouch = sp.get("template") == "sacoche_fold_pouch"
+    if pouch:
+        from . import manual_pouch
+    spec_items = manual_pouch.spec_items(sp) if pouch else [("ヘリ返し", "%g mm" % s["edge_turn_mm"]), ("ステッチ幅", "縁から %g mm" % s["stitch_inset_mm"]),
                   ("漉き幅", "%g mm（端 0.4〜0.5）" % s.get("skive_width_mm", 10)), ("革の厚み", "%g mm" % s["leather_thickness_mm"]),
                   ("底中心の縫い代", "%g mm（割り）" % s.get("bottom_seam_allowance_mm", 10)), ("見返し", "%g mm" % s.get("facing_depth_mm", 15)),
                   ("内袋の縫い代", "%g mm" % s.get("lining_seam_allowance_mm", 10)), ("接着", "ゴム系")]
@@ -446,7 +449,7 @@ def write_manual(pattern: Pattern, out_dir: Path, docs_page_dir: Path | None = N
     num = {p.pid: i for i, p in enumerate(pattern.pieces, 1)}
     name = {p.pid: p.name for p in pattern.pieces}
     st_html = []
-    for i, st in enumerate(build_steps(pattern), 1):
+    for i, st in enumerate((manual_pouch.build_steps if pouch else build_steps)(pattern), 1):
         parts = "使う部品：" + "、".join("【%d】%s" % (num[pid], name[pid]) for pid in st["parts"] if pid in num)
         st_html.append('<section class="step"><h2><span class="no">%02d</span>%s</h2><p class="parts">%s</p><div class="body"><ol class="do">%s</ol>'
                        '<div class="figs">%s</div></div><p class="check"><b>確認</b>　%s</p></section>'
@@ -456,7 +459,7 @@ def write_manual(pattern: Pattern, out_dir: Path, docs_page_dir: Path | None = N
     prev = out_dir / "3D_完成図.png"
     viewer = out_dir / "3D_ビューア.html"
     if viewer.exists():
-        cam = (sp.get("views") or [{"camera": [560, 300, 780], "target": [0, 140, 0]}])[0]
+        cam = sp.get("look3d", {}).get("finished_camera") or (sp.get("views") or [{"camera": [560, 300, 780], "target": [0, 140, 0]}])[0]
         js_img = r"""
 const { chromium } = require('playwright');
 (async () => { const [, , html, png, c, t] = process.argv;
@@ -475,7 +478,8 @@ const { chromium } = require('playwright');
     if prev.exists():
         import base64
         finished = '<img alt="完成イメージ（3D）" src="data:image/png;base64,%s">' % base64.b64encode(prev.read_bytes()).decode()
-    html = PAGE.format(name=e(sp["name"]), W=W_, H=H_, G=G_, finished=finished, joinmap=join_map(W_, H_, G_, H_ + G_ / 2),
+    html = PAGE.format(name=e(sp["name"]), W=W_, H=H_, G=G_, finished=finished, joinnote=("開いた状態。フラップと前ポーチは上端のヒンジでつながる。" if pouch else "同じ文字の辺を外表で縫う（A・C＝前面の左右、B・D＝背面の左右）。マチの下端は底の左右に回り込む。"),
+                       joinmap=(manual_pouch.overview(W_, H_) if pouch else join_map(W_, H_, G_, H_ + G_ / 2)),
                        spec=spec_html, parts="".join(rows), steps="".join(st_html))
     out_html = out_dir / "組み立て説明書.html"
     out_html.write_text(html, encoding="utf-8")
