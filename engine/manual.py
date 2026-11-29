@@ -478,7 +478,7 @@ const { chromium } = require('playwright');
     if prev.exists():
         import base64
         finished = '<img alt="完成イメージ（3D）" src="data:image/png;base64,%s">' % base64.b64encode(prev.read_bytes()).decode()
-    html = PAGE.format(name=e(sp["name"]), W=W_, H=H_, G=G_, finished=finished, joinnote=("開いた状態。フラップと前ポーチは上端のヒンジでつながる。" if pouch else "同じ文字の辺を外表で縫う（A・C＝前面の左右、B・D＝背面の左右）。マチの下端は底の左右に回り込む。"),
+    html = PAGE.format(name=e(sp["name"]), W=W_, H=H_, G=G_, finished=finished, joinnote=("開いた状態。内側は1枚の通しパネルで、中央の折り山で柔らかく折れる。" if pouch else "同じ文字の辺を外表で縫う（A・C＝前面の左右、B・D＝背面の左右）。マチの下端は底の左右に回り込む。"),
                        joinmap=(manual_pouch.overview(W_, H_) if pouch else join_map(W_, H_, G_, H_ + G_ / 2)),
                        spec=spec_html, parts="".join(rows), steps="".join(st_html))
     out_html = out_dir / "組み立て説明書.html"

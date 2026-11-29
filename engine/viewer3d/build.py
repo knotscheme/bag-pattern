@@ -19,7 +19,7 @@ def spec3d(spec: dict) -> dict:
                 "fpTop": P["front_pocket"]["from_top_mm"], "fpW": P["front_pocket"]["opening_mm"],
                 "slipTops": P["slip_pockets"]["tops_mm"], "band": P["slip_pockets"]["band_mm"], "magnet": P["magnet"]["d_mm"],
                 "backPocket": fl["back_pocket_from_top_mm"], "topBand": fl["top_band_mm"], "hingeBand": fl["hinge_band_mm"],
-                "hingeW": P["hinge"]["webbing_mm"], "strapW": P["strap"]["webbing_mm"], "strapMax": P["strap"]["max_mm"],
+                "hingeW": P["fold_tape"]["width_mm"], "strapW": P["strap"]["width_mm"], "strapMax": P["strap"]["max_mm"],
                 "logoW": P["logo"]["w_mm"], "logoH": P["logo"]["h_mm"], "logoBottom": P["logo"]["from_bottom_mm"]}
     return {
         "id": spec["id"], "name": spec["name"],

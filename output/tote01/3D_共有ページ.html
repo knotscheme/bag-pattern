@@ -4396,7 +4396,12 @@ three/build/three.module.js:
     '斜め': [-470, cy + 230, 640], '正面': [0, cy, 900], '側面（ファスナー）': [900, cy, 0],
     '上から': [0, 900, 40], '底': [0, -620, 300],
   };
-  function setView(k) { camera.position.set(...views[k]); controls.target.set(0, k === '上から' ? H * 0.5 : cy, 0); controls.update(); }
+  let lastView = '斜め';
+  function setView(k) {
+    lastView = k;
+    const tg = new THREE.Vector3(0, k === '上から' ? H * 0.5 : cy, 0), f = Math.max(1, 1.05 / camera.aspect);   // 縦長の画面では引く
+    camera.position.copy(tg.clone().add(new THREE.Vector3(...views[k]).sub(tg).multiplyScalar(f))); controls.target.copy(tg); controls.update();
+  }
   setView('斜め');
   const bar = document.getElementById('views');
   for (const k of Object.keys(views)) { const bt = document.createElement('button'); bt.textContent = k; bt.onclick = () => setView(k); bar.appendChild(bt); }
@@ -4412,8 +4417,8 @@ three/build/three.module.js:
   };
 
   function resize() { const w = wrap.clientWidth, h = wrap.clientHeight; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }
-  window.addEventListener('resize', resize);
-  resize();
+  window.addEventListener('resize', () => { resize(); setView(lastView); });
+  resize(); setView(lastView);
   renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
   finishStitches();
   // 比較用：ほぼ正投影（遠くから狭い画角）で、白背景に真っ黒なシルエットを描く

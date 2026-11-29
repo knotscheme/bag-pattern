@@ -40,7 +40,7 @@ def main(spec_path):
     print("出力先:", out)
     for mpages in (2, 3):
         ms, mp = write_mini_pdf(pattern, out / "_tmp.pdf", max_pages=mpages, page_groups=None, expand_qty=True,
-                                 exclude=tuple(p.pid for p in pattern.pieces if p.material == "テープ"))
+                                 exclude=tuple(p.pid for p in pattern.pieces if p.material == "テープ" or max(p.bbox()[2] - p.bbox()[0], p.bbox()[3] - p.bbox()[1]) > 700))
         name = "ミニチュア_全パーツ_縮尺1-%g_A4x%d.pdf" % (round(1 / ms, 2), mp)
         (out / "_tmp.pdf").rename(out / name)
         print("  %s" % name)

@@ -50,11 +50,28 @@
     g.putImageData(im, 0, 0);
   });
   weaveN.repeat.set(12, 12);
-  const col = new THREE.Color(S.color || '#202124');
+  const col = new THREE.Color(S.color || '#2a2a2c');
+  const grainN = canvasTex(512, (g, N) => {                       // 革のシボ（細かいランダムな粒）の法線マップ
+    const h = new Float32Array(N * N);
+    for (let i = 0; i < N * N; i++) h[i] = Math.random();
+    for (let k = 0; k < 3; k++) for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const i = y * N + x; h[i] = (h[i] * 2 + h[y * N + (x + 1) % N] + h[((y + 1) % N) * N + x]) / 4;
+    }
+    const im = g.createImageData(N, N);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const i = (y * N + x) * 4, a = h[y * N + x], dx = h[y * N + (x + 1) % N] - a, dy = h[((y + 1) % N) * N + x] - a;
+      im.data[i] = 128 - dx * 300; im.data[i + 1] = 128 - dy * 300; im.data[i + 2] = 255; im.data[i + 3] = 255;
+    }
+    g.putImageData(im, 0, 0);
+  });
+  grainN.repeat.set(3, 3);
+  const leather = (name, k) => new THREE.MeshPhysicalMaterial({ name, color: col.clone().multiplyScalar(k), roughness: 0.55, clearcoat: 0.25, clearcoatRoughness: 0.5,
+    sheen: 0.2, sheenRoughness: 0.6, sheenColor: new THREE.Color(0x777777), normalMap: grainN, normalScale: new THREE.Vector2(0.35, 0.35) });
   const M = {
-    fabric: new THREE.MeshStandardMaterial({ name: '表地（ナイロン）', color: col, roughness: 0.82, normalMap: weaveN, normalScale: new THREE.Vector2(0.6, 0.6) }),
-    fabric2: new THREE.MeshStandardMaterial({ name: '表地（裏面）', color: col.clone().multiplyScalar(0.9), roughness: 0.88, normalMap: weaveN, normalScale: new THREE.Vector2(0.4, 0.4) }),
-    webbing: new THREE.MeshStandardMaterial({ name: 'ウェビング', color: col.clone().multiplyScalar(0.85), roughness: 0.7 }),
+    fabric: leather('表革', 1),
+    fabric2: leather('表革（ポケット）', 0.9),
+    webbing: leather('革テープ', 0.85),
+    metal: new THREE.MeshStandardMaterial({ name: '金具', color: 0x9a9ca0, roughness: 0.3, metalness: 1 }),
     plastic: new THREE.MeshStandardMaterial({ name: '樹脂パーツ', color: 0x18191b, roughness: 0.45, metalness: 0.1 }),
     teeth: new THREE.MeshStandardMaterial({ name: 'ファスナー', color: 0x121314, roughness: 0.5 }),
     cord: new THREE.MeshStandardMaterial({ name: '引き手コード', color: 0x2a2b2e, roughness: 0.9 }),
@@ -73,12 +90,13 @@
   const rbox = (parent, name, w, h, d, mat, r) => add(parent, new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2, h / 2, d / 2)), mat), name);
   const groupOf = (name, parent = bag) => { const g = new THREE.Group(); g.name = name; parent.add(g); return g; };
   const stitchMats = [];
-  function stitch(pts) {                                         // 1針ずつ（針目2.2mm・ピッチ3mm）
+  const flapStitch = [];
+  function stitch(pts, out = stitchMats) {                       // 1針ずつ（針目2.2mm・ピッチ3mm）
     for (let i = 1; i < pts.length; i++) {
       const a = pts[i - 1], b = pts[i], L = a.distanceTo(b), n = Math.floor(L / 3);
       for (let k = 0; k < n; k++) {
         const p = a.clone().lerp(b, (k + 0.5) / n), dir = b.clone().sub(a).normalize();
-        stitchMats.push(new THREE.Matrix4().compose(p, new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir), new THREE.Vector3(1, 1, 1)));
+        out.push(new THREE.Matrix4().compose(p, new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir), new THREE.Vector3(1, 1, 1)));
       }
     }
   }
@@ -101,8 +119,8 @@
   const zf = D / 2 + 2.3;                                        // 前面の表（ふくらみ込み）
   // 縁のバインダー（前後の縫い目）
   for (const z of [D / 2 - 1.2, -D / 2 + 1.2]) {                // 前後の縫い目（角の外周に沿った細い玉）
-    for (const [a, b] of [[V(-W / 2 + 4, 0.6, z), V(W / 2 - 4, 0.6, z)], [V(W / 2 + 0.6, 4, z), V(W / 2 + 0.6, H - 4, z)], [V(-W / 2 + 4, H + 0.6, z), V(W / 2 - 4, H + 0.6, z)]]) {
-      const m = add(pouch, new THREE.Mesh(new THREE.CylinderGeometry(1, 1, a.distanceTo(b), 6), M.webbing), '縫い目');
+    for (const [a, b] of [[V(-W / 2 + 5, 0.3, z), V(W / 2 - 5, 0.3, z)], [V(W / 2 - 0.3, 5, z), V(W / 2 - 0.3, H - 5, z)], [V(-W / 2 + 5, H - 0.3, z), V(W / 2 - 5, H - 0.3, z)]]) {
+      const m = add(pouch, new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, a.distanceTo(b), 6), M.webbing), '縫い目');
       m.position.copy(a.clone().add(b).multiplyScalar(0.5)); m.quaternion.setFromUnitVectors(V(0, 1, 0), b.clone().sub(a).normalize());
     }
   }
@@ -141,7 +159,7 @@
   // 外側（-z）：背面ポケット
   const bpTop = -S.backPocket;
   rbox(flap, '背面ポケット', W - 1, H + bpTop - 1, 1.2, M.fabric2, 0.6).position.set(0, -H + (H + bpTop) / 2, -FT / 2 - 0.5);
-  stitch([V(-W / 2 + 2, bpTop - 2 - 0.5, -FT / 2 - 1.2), V(W / 2 - 2, bpTop - 2 - 0.5, -FT / 2 - 1.2)]);
+  stitch([V(-W / 2 + 2, bpTop - 3, -FT / 2 - 1.2), V(W / 2 - 2, bpTop - 3, -FT / 2 - 1.2)], flapStitch);   // フラップと一緒に動く
   // 内側（+z）：先端バンド・ファスナー・メッシュ・マグネット
   const mh = H - S.topBand - S.hingeBand;
   const mp = add(flap, new THREE.Mesh(new THREE.PlaneGeometry(W - 6, mh), M.mesh), 'メッシュポケット'); mp.position.set(0, -S.hingeBand - mh / 2, FT / 2 + 0.8);
@@ -153,18 +171,21 @@
 
   // ---------- ヒンジ・Dカン・ショルダー ----------
   const hw = S.hingeW, top = groupOf('ヒンジ');
-  rbox(top, 'ヒンジ ウェビング', W - 2, 2.4, D + FT + 2, M.webbing, 1).position.set(0, H + 1, -FT / 2);
+  const fold = new THREE.Group(); fold.name = '折り山'; top.add(fold);
+  { const R = FT / 2 + 1.2, g = new THREE.CylinderGeometry(R, R, W - 1, 24, 1, true, 0, Math.PI);   // 半円筒＝柔らかく折れた革
+    const m = add(fold, new THREE.Mesh(g, M.fabric), '折り山'); m.rotation.z = Math.PI / 2;   // 軸を左右方向に、上半分の弧
+    m.position.set(0, H - 0.5, -D / 2 - FT / 2 - 0.3); }
   const ringPos = [];
   for (const s of [-1, 1]) {
-    const tab = rbox(top, 'ウェビングの耳', 10, hw * 0.5, 3, M.webbing, 1); tab.position.set(s * (W / 2 + 4), H - 4, -FT / 2);
-    const ring = add(top, new THREE.Mesh(new THREE.TorusGeometry(hw * 0.32, 1.6, 10, 30), M.plastic), 'Dカン');
-    ring.position.set(s * (W / 2 + 11), H - 4, -FT / 2); ring.rotation.y = Math.PI / 2;
+    const tab = rbox(top, '革テープの耳', 9, hw * 0.55, 3, M.webbing, 1.2); tab.position.set(s * (W / 2 + 3.5), H - 3, -D / 2 - FT / 2);
+    const ring = add(top, new THREE.Mesh(new THREE.TorusGeometry(hw * 0.28, 1.2, 10, 30), M.metal || M.plastic), 'Dカン');
+    ring.position.set(s * (W / 2 + 10), H - 3, -D / 2 - FT / 2); ring.rotation.y = Math.PI / 2;
     ringPos.push(ring.position.clone());
   }
   const strapG = groupOf('ショルダー');
   const hookTop = [];
   for (const p of ringPos) {                                     // 回転ナスカン
-    const hk = rbox(strapG, 'ナスカン', 6, 30, 4, M.plastic, 2); hk.position.copy(p).add(V(0, 18, 0));
+    const hk = rbox(strapG, 'ナスカン', 6, 30, 4, M.metal, 2); hk.position.copy(p).add(V(0, 18, 0));
     hookTop.push(p.clone().add(V(0, 34, 0)));
   }
   // ストラップ：肩に掛けたときの形を平置きの帯で表す（片側にコキ）
@@ -178,28 +199,34 @@
     }
     for (let i = 0; i < N; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
-    const st = add(strapG, new THREE.Mesh(g, new THREE.MeshStandardMaterial({ name: 'ショルダー', color: col.clone().multiplyScalar(0.85), roughness: 0.7, side: THREE.DoubleSide })), 'ショルダー ウェビング');
+    const st = add(strapG, new THREE.Mesh(g, new THREE.MeshPhysicalMaterial({ name: 'ショルダー', color: col.clone().multiplyScalar(0.9), roughness: 0.55, clearcoat: 0.2, side: THREE.DoubleSide })), 'ショルダー ウェビング');
     const kp = sc.getPointAt(0.82); rbox(strapG, 'コキ', 8, 5, sw + 4, M.plastic, 1.2).position.copy(kp);
   }
 
   // ステッチ（まとめて1つの InstancedMesh に）
   { const tg = new THREE.CapsuleGeometry(0.28, 1.6, 3, 6), im = new THREE.InstancedMesh(tg, M.thread, stitchMats.length);
-    stitchMats.forEach((m, i) => im.setMatrixAt(i, m)); im.name = 'ステッチ'; bag.add(im); }
+    stitchMats.forEach((m, i) => im.setMatrixAt(i, m)); im.name = 'ステッチ'; bag.add(im);
+    const fm = new THREE.InstancedMesh(tg, M.thread, flapStitch.length);
+    flapStitch.forEach((m, i) => fm.setMatrixAt(i, m)); fm.name = 'ステッチ'; flap.add(fm); }
 
   // ---------- 開閉 ----------
   let openT = 0, openTarget = 0;
   function applyOpen(t) {                                        // 0：閉じる（後ろに重なる）／1：上へ開いて1枚に
     hinge.rotation.x = -Math.PI * t;
     hinge.position.z = -D / 2 - FT / 2 - 0.5 + t * (D / 2 + FT / 2);
+    fold.visible = t < 0.05;
   }
   window.__setOpen = (o) => { openTarget = o ? 1 : 0; openT = openTarget; applyOpen(openT); };
 
   // ---------- カメラ・操作 ----------
   const cy = (H + 330) * 0.45;
-  const views = { '斜め': [-560, 420, 760], '正面': [0, cy, 1150], '背面': [0, cy, -1150], '側面（ファスナー）': [-1150, cy, 0], '開いた内側': [0, H, -1000] };
+  const views = { '斜め': [-330, 240, 430], '正面': [0, cy, 1150], '背面': [0, cy, -1150], '側面（ファスナー）': [-1150, cy, 0], '開いた内側': [0, H, -1000] };
+  let lastView = '斜め';
   function setView(k) {
+    lastView = k;
     if (k === '開いた内側') window.__setOpen(true);
-    camera.position.set(...views[k]); controls.target.set(0, k === '開いた内側' ? H : cy, 0); controls.update();
+    const tg = V(0, k === '開いた内側' ? H : (k === '斜め' ? H * 0.62 : cy), 0), f = Math.max(1, 1.05 / camera.aspect);   // 縦長の画面では引いて全体を入れる
+    camera.position.copy(tg.clone().add(V(...views[k]).sub(tg).multiplyScalar(f))); controls.target.copy(tg); controls.update();
   }
   setView('斜め');
   const bar = document.getElementById('views');
@@ -226,10 +253,11 @@
   };
   window.__view = (pos, tgt) => { camera.position.set(...pos); controls.target.set(...tgt); controls.update(); };
   function resize() { const w = wrap.clientWidth, h = wrap.clientHeight; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }
-  window.addEventListener('resize', resize); resize();
+  window.addEventListener('resize', () => { resize(); setView(lastView); }); resize(); setView('斜め');
   renderer.setAnimationLoop(() => {
     if (openT !== openTarget) { openT += Math.sign(openTarget - openT) * 0.04; if (Math.abs(openT - openTarget) < 0.04) openT = openTarget; applyOpen(openT); }
     controls.update(); renderer.render(scene, camera);
   });
+  window.__debugHide = (name) => bag.traverse(o => { if (o.name === name) o.visible = false; });
   window.__ready = true;
 })();
