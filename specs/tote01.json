@@ -93,7 +93,8 @@
         "size": "5号",
         "color": "シルバー",
         "teeth_length_mm": 155,
-        "buy_length_cm": 18
+        "buy_length_cm": 18,
+        "sliders": 2
       },
       "stop_tab": {
         "width_mm": 14,
@@ -101,34 +102,31 @@
       }
     },
     "handle": {
-      "width_mm": 48,
-      "core_diameter_mm": 10,
-      "flat_end_mm": 42,
       "tab_centers_ratio": [
         0.235,
         0.765
       ],
       "lean_deg": -26,
-      "section_w_mm": 20,
-      "section_t_mm": 9,
-      "core": "平芯（フェルト）16×6 mm"
+      "core": "丸芯 φ10",
+      "sleeve_length_mm": 160,
+      "sleeve_diameter_mm": 15
     },
     "handle_tab": {
       "width_mm": 19,
       "above_rim_mm": 30,
       "sewn_length_mm": 55,
-      "wrap_mm": 8
+      "layers": 2
     },
     "lining": {
       "material": "綿ツイル 黒"
     },
     "inner_pocket": {
-      "opening_mm": 140,
+      "opening_mm": 160,
       "depth_mm": 150,
       "from_top_mm": 15,
       "zipper": {
         "size": "3号",
-        "length_cm": 16
+        "length_cm": 18
       }
     },
     "clochette": {
@@ -137,7 +135,8 @@
       "rivet_from_bottom_mm": 12,
       "strap_width_mm": 8,
       "strap_length_mm": 220,
-      "hang_drop_mm": 100
+      "hang_drop_mm": 100,
+      "tie": "above_rim"
     }
   },
   "construction_notes": "ユーザー指定：一枚取りの本体を底中心でカットし、カット部分に縫い代（ぬりたし）を付けて縫い合わせ、一枚革風に見せる。口・左右はヘリ返し、マチとは外表で合わせる。 マチは下端に底への回り込み代があり、底線で折って本体の底に重ねて縫う（ユーザー指摘・マチ底の拡大写真で確認）。",

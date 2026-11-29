@@ -151,12 +151,12 @@
   // ---------- 材質 ----------
   const TEX_MM = S.finish === 'matte_grain' ? 110 : 220;   // テクスチャ1枚が覆う長さ（mm）
   const PHOTO = S.finish !== 'matte_grain';
-  const lm = PHOTO ? smoothLeather(512, [44, 45, 49], [112, 114, 120])                      // 写真どおり：なめらかなチャコール、柔らかいシワ
+  const lm = PHOTO ? smoothLeather(512, [47, 47, 48], [118, 118, 117])                      // 写真どおり：なめらかなチャコール、柔らかいシワ
                    : leatherMaps(1024, [20, 20, 22], [40, 41, 44], Math.round(TEX_MM / 1.0));   // 細かいマットなシボ（粒 約1mm）
   const leather = (name, extra = {}) => new THREE.MeshPhysicalMaterial(Object.assign({
     name, map: lm.map, normalMap: lm.normalMap, normalScale: PHOTO ? new THREE.Vector2(0.22, 0.22) : new THREE.Vector2(0.75, 0.75), roughnessMap: lm.roughnessMap,
     roughness: PHOTO ? 0.62 : 1, metalness: 0, clearcoat: PHOTO ? 0.35 : 0, clearcoatRoughness: 0.4, sheen: 0.18, sheenRoughness: 0.8,
-    sheenColor: new THREE.Color(0x6a6d74),
+    sheenColor: new THREE.Color(0x6e6e6e),
   }, extra));
   const fab = fabricMap(128);
   const M = {
@@ -340,6 +340,10 @@
   const sy = S.zipSlider === 'top' ? H - 9 : H - zt + 7;     // 閉じた状態のスライダー位置（写真2：上端）
   const slider = rbox(zip, 'スライダー', 4, 10, 6.5, M.metal, 1.4); slider.position.copy(onR(sy, 2.4));
   const pull = rbox(zip, '引き手', 1.8, 22, 10, M.metal, 1.2); pull.position.copy(onR(sy - 15, 4.6)); pull.rotation.z = -0.1;
+  if ((S.zipSliders || 1) > 1) {                              // 両開き：2つ目のスライダーがすぐ下に並ぶ（写真2）
+    const s2 = rbox(zip, 'スライダー2', 4, 10, 6.5, M.metal, 1.4); s2.position.copy(onR(sy - 12, 2.4));
+    const p2 = rbox(zip, '引き手2', 1.8, 22, 10, M.metal, 1.2); p2.position.copy(onR(sy - 27, 4.0)); p2.rotation.z = 0.08;
+  }
   // 下止め革：細い帯の上端を丸め、ファスナーの端を覆う。周りにU字ステッチ
   const stW = Math.min(S.stopW, 12), stTop = H - zt + 4;
   const stopT = rbox(zip, '下止め革', 2.4, S.stopL, stW, M.edge, 2.4); stopT.position.copy(onR(stTop - S.stopL / 2, 1.4));
@@ -363,7 +367,7 @@
   const A = S.tabAbove, Sw = S.tabSewn, tw = S.tabW, td = 3.2;
   const xs = S.tabRatio.map(t => -W / 2 + W * t);
   const a = (xs[1] - xs[0]) / 2;
-  const vis = S.handleLen - 2 * S.flatEnd;
+  const vis = S.sleeveLen || (S.handleLen - 2 * S.flatEnd);      // 見えている弧＝巻き革の長さ
   let b = 40;
   for (let i = 0; i < 60; i++) {
     let L = 0, px = a, pyy = 0;
@@ -376,7 +380,7 @@
     const y0 = H - Sw, yTop = H + A, N = 56, K = 28;
     const zr = surf(s, H, td / 2 + 0.2).z;
     const tl = Math.tan((S.handleLean || 0) * Math.PI / 180 * 0.5);   // 口より上のタブも持ち手につられて少し外へ
-    const wrapK = (y) => Math.max(0, Math.min(1, (y - (yTop - 16)) / 10));   // 上端の 16mm だけ持ち手の端をくるんでふくらむ
+    const wrapK = () => 0;                                           // ベルトは平らなまま巻き革の中へ入る
     const sleeve = (y) => wrapK(y) * (S.handleW / 2 + 1.2 - td / 2);
     const centre = (y) => y <= H ? surf(s, y, td / 2 + 0.2) : new THREE.Vector3(x, y, zr + sg * (y - H) * tl + sg * sleeve(y));
     const width = (y) => {
@@ -426,7 +430,7 @@
     const yb = y0 + e_, sb = samples.find(sm => sm.y >= yb);
     stitch(hd, [...left.filter(p_ => p_.y >= yb), surfAt(sb, -(tw / 2 - e_)), surfAt(sb, tw / 2 - e_), ...right.filter(p_ => p_.y >= yb)]);
     // 持ち手の差し込み位置（タブの上端から少し下、帯の厚みの中）
-    return centre(yTop - 3);                                         // 持ち手はタブ上端のすぐ下から出る
+    return centre(yTop - 6);                                         // 巻き革はベルト上端に 6mm かぶる
   }
   for (const side of ['front', 'back']) {
     const sg = side === 'front' ? 1 : -1;
@@ -448,8 +452,9 @@
       const t = i / NS, P_ = curve.getPointAt(t), [ra, rb_] = prof(t);
       for (let j = 0; j < KS; j++) {
         const ph = 2 * Math.PI * j / KS, c_ = Math.cos(ph), s_ = Math.sin(ph);
-        const sq = (v) => Math.sign(v) * Math.pow(Math.abs(v), 0.5);  // 角の丸い長方形（スーパー楕円）
-        const q = P_.clone().addScaledVector(frames.normals[i], ra * sq(c_)).addScaledVector(frames.binormals[i], rb_ * sq(s_));
+        // 丸い筒の巻き革。長さ方向に寄せじわ（細かいうねり）を入れる
+        const wr = 1 + 0.018 * noise3(t * Lc / 2.2, j / KS * 6, 3) + 0.012 * Math.sin(t * Lc / 1.6 + j * 0.7);   // 細かい寄せじわ
+        const q = P_.clone().addScaledVector(frames.normals[i], ra * wr * c_).addScaledVector(frames.binormals[i], rb_ * wr * s_);
         hpos.push(q.x, q.y, q.z); huv.push(j / KS * 0.2, t * Lc / 60);
       }
     }
@@ -458,12 +463,12 @@
     hg.setAttribute('position', new THREE.Float32BufferAttribute(hpos, 3)); hg.setAttribute('uv', new THREE.Float32BufferAttribute(huv, 2));
     hg.setIndex(hidx); hg.computeVertexNormals();
     add(hd, new THREE.Mesh(hg, M.leather), '持ち手');
-    for (const sgn of [-1, 1]) {                                     // 両脇のステッチ（タブから出ている部分だけ）
+    for (const sgn of [0]) {                                         // 巻き革を合わせた内周側の1本ステッチ
       const sp = [];
       for (let i = 0; i <= NS; i++) {
-        const t = i / NS, dEnd = Math.min(t, 1 - t) * Lc; if (dEnd < flatLen + 14) continue;
-        const [ra, rb_] = prof(t);                                   // 外周側の面の両縁から 2.5mm
-        sp.push(curve.getPointAt(t).addScaledVector(frames.normals[i], -(ra + 0.25)).addScaledVector(frames.binormals[i], sgn * (rb_ - 2.5)));
+        const t = i / NS, dEnd = Math.min(t, 1 - t) * Lc; if (dEnd < 4) continue;
+        const [ra] = prof(t);
+        sp.push(curve.getPointAt(t).addScaledVector(frames.normals[i], ra + 0.3));
       }
       stitch(hd, sp);
     }
@@ -484,7 +489,7 @@
   const ring = add(cl, new THREE.Mesh(new THREE.TorusGeometry(4.2, 1.4, 16, 40), M.gold), 'カシメ');
   ring.position.set(cx + 0.8, cTop - bh + S.rivetFromBottom, cBase.z + 8.2);
   // ひも：二つ折りにしてタブの口の位置に結び、2本並んでクロシェットまで垂れる
-  const knotC = surf(sAtX('front', xs[1]), H - 4, td + 1.2);
+  const knotC = surf(sAtX('front', xs[1]), H, td + 1.2); knotC.y = H + 8; knotC.z += 8 * Math.tan((S.handleLean || 0) * Math.PI / 360);   // 口の少し上でベルトに結ぶ
   rbox(cl, 'ひもの結び目', tw + 3, 6, 4, M.edge, 1.8).position.copy(knotC);
   for (const dx of [-2.2, 2.2]) {
     const sp = [knotC.clone().add(new THREE.Vector3(dx * 1.6, -2, 1.2)), new THREE.Vector3(xs[1] + dx * 1.2, H - 30, knotC.z + 1.5),

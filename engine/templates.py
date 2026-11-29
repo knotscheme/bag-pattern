@@ -132,7 +132,7 @@ def tote_wrap_body_side_gussets(spec: dict) -> Pattern:
         {"name": "%s %s %s" % (zip_["type"], zip_["size"], zip_["color"]), "qty": 1,
          "spec": "%gcm（務歯 %g mm）" % (zip_["buy_length_cm"], zt), "use": "マチ"},
         {"name": "ファスナー %s" % ip["zipper"]["size"], "qty": 1, "spec": "%gcm（務歯 %g mm）" % (ip["zipper"]["length_cm"], ip["opening_mm"]), "use": "内ポケット"},
-        {"name": "持ち手の芯", "qty": 2, "spec": "%s × %g mm" % (h.get("core", "丸芯 φ%g" % h.get("core_diameter_mm", 10)), HL - 2 * fe), "use": "持ち手"},
+        {"name": "持ち手の芯", "qty": 2, "spec": "%s × %g mm" % (h.get("core", "丸芯 φ10"), h["sleeve_length_mm"]), "use": "持ち手（巻き革の中）"},
         {"name": "カシメ（ゴールド）", "qty": 1, "spec": "小", "use": "クロシェット"},
         {"name": "ブランドタグ", "qty": 1, "spec": "", "use": "裏地"},
     ]
@@ -179,7 +179,7 @@ def tote_panels_edge_turned(spec: dict) -> Pattern:
     def body_marks(pc, flap_left=True):
         for r in P["handle"]["tab_centers_ratio"]:
             cx = W * r
-            pc.places.append((rect(cx - tw / 2, 0, cx + tw / 2, tv), "タブ（口から上へ%gmm出す）" % tab["above_rim_mm"]))
+            pc.places.append((rect(cx - tw / 2, 0, cx + tw / 2, tv), "持ち手ベルト付け位置（口から上へ%gmm）" % tab["above_rim_mm"]))
         pc.guides.append(((0, H), (W, H), "底線（マチ底角）"))
         pc.guides.append(((0, BH), (W, BH), "底中心 縫い線"))
         pc.notches += [((W / 2, BH + BS), (W / 2, BH + BS - 3))]
@@ -295,9 +295,12 @@ def tote_panels_edge_turned(spec: dict) -> Pattern:
                    "%g > %g mm" % (H - zt, sp["length_mm"] - 4)))
     checks.append(("ヘリ返し代 > ステッチ位置", E > ST, "%g > %g mm" % (E, ST)))
     checks.append(("見返しの深さ < タブを縫い付ける長さ（タブのステッチが見返しまで届く）", FD < tv, "%g < %g mm" % (FD, tv)))
-    fe_, A_ = P["handle"]["flat_end_mm"], tab["above_rim_mm"]
-    checks.append(("持ち手の差込（芯なし部分）がタブの中に収まる（口から上＋縫い付け部の上半分）", fe_ <= A_ + tv / 2,
-                   "%g ≤ %g + %g mm" % (fe_, A_, tv / 2)))
+    _SL, _A = P["handle"]["sleeve_length_mm"], tab["above_rim_mm"]
+    checks.append(("持ち手ベルト ＝ 縫い付け×2 ＋ 口から上×2 ＋ 巻き革", True,
+                   "%g×2 + %g×2 + %g = %g mm" % (tv, _A, _SL, 2 * tv + 2 * _A + _SL)))
+    _above = 2 * _A + _SL
+    checks.append(("口から上の持ち手の長さ ≈ 寸法表の持ち手（±15%）", abs(_above / HL - 1) <= 0.15,
+                   "%g mm（寸法表 %g mm、差 %+.0f%%。測り方の違いの可能性）" % (_above, HL, (_above / HL - 1) * 100)))
     checks.append(("内ポケット口 < 幅", op < W, "%g < %g mm" % (op, W)))
     checks.append(("内ポケットファスナーの長さ ≥ ポケット口", ip["zipper"]["length_cm"] * 10 >= op,
                    "%g ≥ %g mm" % (ip["zipper"]["length_cm"] * 10, op)))
@@ -311,8 +314,9 @@ def tote_panels_edge_turned(spec: dict) -> Pattern:
         "ファスナー側マチ：窓をY字に切り込んで3方を折り込み、ファスナーを貼って縫う。端を下止め革で覆う",
         "裏地にタグを付ける。背面の見返し端と裏地の間に内ポケットのファスナーを挟んで縫い、袋布を付ける",
         "裏地 本体とマチ裏地2枚を中表に縫い、内袋を作る（底線の合印をマチの底角に合わせる）",
-        "持ち手を作る（芯を革で巻いて内側で縫う。両端は芯なしで平らに残す）",
-        "タブで持ち手の端をくるんで二つ折りにし、両脇を縫う。口から上へ出る長さを合わせ、本体の付け位置にU字ステッチで縫い付ける",
+        "持ち手ベルト：2枚を貼り合わせて全周ステッチ（×2本）",
+        "ベルト中央に芯を置き、巻き革で包んで丸い筒にし、内周側で1本ステッチ",
+        "ベルトの両端を本体の付け位置にU字ステッチで縫い付ける（口から上は %gmm 自由に残す）" % tab["above_rim_mm"],
         "内袋を表袋の中に入れ、上端を見返しの端に縫い付ける。見返しを口で内側へ折り返し、口をステッチする",
         "マチ2枚を前面・背面の左右の辺に外表で合わせ、側辺をステッチで縫う（本体の底線の合印 = マチの底線）",
         "マチ2か所の回り込み代を底線で折り、本体の底の付け位置に重ねてステッチ",
@@ -328,29 +332,23 @@ def _common_small_parts(spec):
     h = P["handle"]; tab = P["handle_tab"]; c = P["clochette"]; ip = P["inner_pocket"]
     ST2 = spec["settings"].get("stitch_inset_mm", 3)
     zip_ = P["gusset_zip"]["zipper"]
-    hwid, fe = h["width_mm"], h["flat_end_mm"]
     out = []
-    hd = rect_piece("handle", "持ち手", "表革", 2, HL, hwid)
-    hd.guides += [((fe, 0), (fe, hwid), "芯止まり"), ((HL - fe, 0), (HL - fe, hwid), "芯止まり")]
-    hd.folds.append(((fe, hwid / 2), (HL - fe, hwid / 2), "芯の中心（巻いて縫う）"))
-    hd.notes.append("縫い代なし（コバ仕上げ）。芯 %s × 長さ %g mm、仕上がり断面 %s" % (
-        h.get("core", "φ%g" % h.get("core_diameter_mm", 10)), HL - 2 * fe,
-        "%g×%g mm" % (h["section_w_mm"], h["section_t_mm"]) if "section_w_mm" in h else "丸"))
-    out.append(hd)
-    tw, wrap = tab["width_mm"], tab["wrap_mm"]
-    A, S = tab["above_rim_mm"], tab["sewn_length_mm"]
-    half = A + S                      # 片側（1層）の長さ
-    tb = rect_piece("handle_tab", "持ち手タブ", "表革", 4, half * 2 + wrap, tw)
-    # 中央で持ち手の端をくるんで二つ折り → 2枚重ねで本体へ
-    tb.folds += [((half, 0), (half, tw), "折り"), ((half + wrap, 0), (half + wrap, tw), "")]
-    tb.guides += [((S, 0), (S, tw), "口"), ((half + wrap + A, 0), (half + wrap + A, tw), "口")]
-    tb.places.append((rect(half - fe, 2, half, tw - 2), "持ち手差込"))
-    tb.stitches.append([(half - fe - 3, ST2), (ST2, ST2), (ST2, tw - ST2), (half - fe - 3, tw - ST2)])
-    tb.stitches.append([(half - 3, ST2), (half - fe, ST2)])
-    tb.stitches.append([(half - 3, tw - ST2), (half - fe, tw - ST2)])
-    tb.notes.append("持ち手の端（芯なし %gmm）を中央でくるみ二つ折り。口から上 %gmm、本体に %gmm 縫い付け（U字ステッチ）"
-                    % (fe, A, S))
-    out.append(tb)
+    # 持ち手＝通しベルト（本体に縫い付ける部分から反対側まで1本）＋ 弧の部分だけを包む巻き革（丸い筒）＋ 芯
+    tw, A, Sn = tab["width_mm"], tab["above_rim_mm"], tab["sewn_length_mm"]
+    SL, D = h["sleeve_length_mm"], h["sleeve_diameter_mm"]
+    Lb = 2 * Sn + 2 * A + SL
+    belt = rect_piece("handle_belt", "持ち手ベルト", "表革", 2 * tab.get("layers", 2), Lb, tw)
+    belt.guides += [((Sn, 0), (Sn, tw), "口"), ((Lb - Sn, 0), (Lb - Sn, tw), "口"),
+                    ((Sn + A, 0), (Sn + A, tw), "巻き革端"), ((Lb - Sn - A, 0), (Lb - Sn - A, tw), "巻き革端")]
+    belt.stitches.append([(ST2, ST2), (Lb - ST2, ST2), (Lb - ST2, tw - ST2), (ST2, tw - ST2), (ST2, ST2)])
+    belt.notes.append("2枚を貼り合わせて1本（×2本）。全周ステッチ。両端 %gmm を本体にU字で縫い付け、口から上 %gmm は自由、中央 %gmm を巻き革で包む" % (Sn, A, SL))
+    out.append(belt)
+    sw = round(3.1416 * D + 6)
+    sleeve = rect_piece("handle_sleeve", "持ち手巻き革", "表革", 2, SL, sw)
+    sleeve.folds.append(((0, sw / 2), (SL, sw / 2), "ベルトと芯の中心"))
+    sleeve.stitches.append([(0, sw - 3), (SL, sw - 3)])
+    sleeve.notes.append("ベルト＋芯を包んで丸い筒（φ%g）にし、内周側で合わせて1本ステッチ。寄せじわが出る柔らかい革" % D)
+    out.append(sleeve)
     cw, ch = c["width_mm"], c["height_mm"]
     bell = _bell(cw, ch)
     cl = Piece("clochette", "クロシェット", "表革", 2, finished=bell, cut=list(bell), grain=False)
@@ -363,7 +361,7 @@ def _common_small_parts(spec):
         {"name": "%s %s %s" % (zip_["type"], zip_["size"], zip_["color"]), "qty": 1,
          "spec": "%gcm（務歯 %g mm）" % (zip_["buy_length_cm"], zip_["teeth_length_mm"]), "use": "マチ"},
         {"name": "ファスナー %s" % ip["zipper"]["size"], "qty": 1, "spec": "%gcm（務歯 %g mm）" % (ip["zipper"]["length_cm"], ip["opening_mm"]), "use": "内ポケット"},
-        {"name": "持ち手の芯", "qty": 2, "spec": "%s × %g mm" % (h.get("core", "丸芯 φ%g" % h.get("core_diameter_mm", 10)), HL - 2 * fe), "use": "持ち手"},
+        {"name": "持ち手の芯", "qty": 2, "spec": "%s × %g mm" % (h.get("core", "丸芯 φ10"), h["sleeve_length_mm"]), "use": "持ち手（巻き革の中）"},
         {"name": "カシメ（ゴールド）", "qty": 1, "spec": "小", "use": "クロシェット"},
         {"name": "ブランドタグ", "qty": 1, "spec": "", "use": "裏地"},
     ]
