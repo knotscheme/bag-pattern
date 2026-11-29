@@ -52,6 +52,13 @@ def write_portal(pattern: Pattern, out_dir: Path, docs_dir: Path, repo_url: str 
             shutil.copyfile(out_dir / src, files / dst)
             size = (files / dst).stat().st_size
             dl.append((dst, label, note, size))
+    frag = out_dir / "組み立て説明書_埋め込み.html"
+    manual_html = ""
+    if frag.exists():
+        from .manual import EMBED_CSS
+        manual_html = ('<section id="manual"><h2>組み立て説明書 <small>革職人向け・工程ごとの図と断面図'
+                       '（<a href="files/manual.pdf">A4 PDF で印刷</a>）</small></h2><style>%s</style>%s</section>'
+                       % (EMBED_CSS, frag.read_text(encoding="utf-8")))
     cmp_json = out_dir / "比較" / "比較.json"
     compare_html = ""
     if cmp_json.exists():
@@ -119,7 +126,7 @@ def write_portal(pattern: Pattern, out_dir: Path, docs_dir: Path, repo_url: str 
 
     html = PAGE.format(
         name=e(spec["name"]), chips=chips, parts=parts, hw=hw, areas=areas, checks=checks, steps=steps, obs=obs, notes=notes,
-        research=research, downloads=downloads, settings=settings, compare=compare_html,
+        research=research, downloads=downloads, settings=settings, compare=compare_html, manual=manual_html,
         weight="革 %.0f g ＋ 裏地 %.0f g ＋ 副資材 約 %d g ＝ <b>約 %.0f g</b>（公称 %g g、差 %+.0f g）" % (leather_g, lining_g, hw_g, total, d.get("weight_g", 0), total - d.get("weight_g", 0)),
         spec3d=json.dumps(spec3d(spec), ensure_ascii=False),
         repo=('<a href="%s">%s</a>' % (repo_url, e(repo_url))) if repo_url else "",
@@ -223,7 +230,7 @@ footer {{ font-size:12px; color:var(--muted); }}
 </style></head><body>
 <div class="wrap">
 <header><div class="eyebrow">革小物の型紙・試作・3D</div><h1>{name}</h1></header>
-<nav aria-label="目次"><a href="manual.html">組み立て説明書</a><a href="#d3">3D</a><a href="#compare">写真との比較</a><a href="#pattern">型紙</a><a href="#bom">資材表</a><a href="#checks">チェック・手順</a><a href="#obs">読み取った構造</a><a href="#files">ダウンロード</a><a href="#next">再現度を上げるには</a></nav>
+<nav aria-label="目次"><a href="#d3">3D</a><a href="#compare">写真との比較</a><a href="#pattern">型紙</a><a href="#bom">資材表</a><a href="#checks">チェック・手順</a><a href="#obs">読み取った構造</a><a href="#manual">組み立て説明書</a><a href="#files">ダウンロード</a><a href="#next">再現度を上げるには</a></nav>
 <ul class="chips">{chips}</ul>
 
 <section id="d3"><h2>3D <small>ドラッグで回転・ピンチ／ホイールで拡大</small></h2>
@@ -253,6 +260,8 @@ footer {{ font-size:12px; color:var(--muted); }}
 <div><h2>縫製手順 <small>案</small></h2><ol class="steps">{steps}</ol></div></div></section>
 
 <section id="obs"><h2>写真から読み取った構造</h2>{notes}<ul class="obs">{obs}</ul></section>
+
+{manual}
 
 <section id="files"><h2>ダウンロード</h2><ul class="dl">{downloads}</ul>
 <p class="hint">ミニチュアは「実際のサイズ」（拡大縮小なし）で印刷。各ページ右上のバーで縮尺を確認できます。</p></section>

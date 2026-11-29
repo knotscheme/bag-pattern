@@ -115,8 +115,9 @@ def sec_open_seam(BS):
     b.append(_stitch_v(124, 36, 50))
     b.append('<path d="M120,74 L100,74 M128,74 L148,74" stroke="%s" stroke-width="4"/>' % LEATHER)
     b.append(_t(60, 32, "前面＋底半分", anchor="middle")); b.append(_t(180, 32, "背面＋底半分", anchor="middle"))
-    b.append(_t(124, 92, "中表に縫い、縫い代 %g mm を割って貼る（漉いて段差をなくす）" % BS, anchor="middle"))
-    return _svg(250, 112, "".join(b), "底中心の割り縫い（一枚革風）")
+    b.append(_t(124, 92, "中表に縫い、縫い代 %g mm を割って貼る" % BS, anchor="middle"))
+    b.append(_t(124, 104, "（漉いて段差をなくす）", anchor="middle"))
+    return _svg(250, 124, "".join(b), "底中心の割り縫い（一枚革風）")
 
 
 def sec_facing(FD, FS):
@@ -352,6 +353,32 @@ def build_steps(pattern: Pattern):
     return steps
 
 
+EMBED_CSS = """
+.manual { --m-ink:#1d2024; --m-muted:#5f6670; --m-line:#d7d9dd; --m-band:#f4f2ef; --m-accent:#8a4b2a;
+  background:#ffffff; color:var(--m-ink); color-scheme:light; border-radius:8px; padding:16px; display:grid; gap:12px; }
+.manual h3 { font-size:16px; margin:6px 0 0; display:flex; gap:10px; align-items:baseline; }
+.manual h3 .no { font:700 20px ui-monospace,Menlo,monospace; color:var(--m-accent); }
+.manual .meta, .manual .m-note, .manual .parts { color:var(--m-muted); font-size:12px; margin:0; background:none; border:0; padding:0; }
+.manual .spec { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:6px 16px; padding:12px 14px; background:var(--m-band); border-radius:8px; font-size:13px; }
+.manual .spec b { font-family:ui-monospace,Menlo,monospace; font-weight:600; }
+.manual .legend { font-size:12px; color:var(--m-muted); display:flex; flex-wrap:wrap; gap:4px 14px; margin:0; }
+.manual .legend i { display:inline-block; width:18px; height:0; border-top:3px solid; vertical-align:middle; margin-right:5px; }
+.manual table { border-collapse:collapse; width:100%; font-size:13px; }
+.manual th, .manual td { text-align:left; padding:5px 8px; border-bottom:1px solid var(--m-line); color:var(--m-ink); }
+.manual th { color:var(--m-muted); font-weight:500; } .manual td.n { font-family:ui-monospace,Menlo,monospace; text-align:right; }
+.manual .step { border-top:2px solid var(--m-ink); padding:12px 0 4px; }
+.manual .body { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; align-items:start; }
+.manual ol.do { margin:0; padding-left:1.4em; display:grid; gap:4px; font-size:14px; }
+.manual .figs { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; min-width:0; }
+.manual .figs svg, .manual .overview svg { max-width:100%; height:auto; }
+.manual .check { margin:10px 0 0; padding:8px 12px; background:var(--m-band); border-left:3px solid var(--m-accent); font-size:13px; }
+.manual .check b { color:var(--m-accent); }
+.manual .overview { display:grid; grid-template-columns:minmax(0,0.8fr) minmax(0,1.2fr); gap:16px; align-items:center; }
+.manual .overview img { width:100%; height:auto; border-radius:8px; background:#eceef0; }
+@media (max-width:700px) { .manual .body, .manual .overview { grid-template-columns:1fr; } }
+"""
+
+
 PAGE = """<!doctype html><html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{name}｜組み立て説明書</title>
@@ -452,6 +479,13 @@ const { chromium } = require('playwright');
                        spec=spec_html, parts="".join(rows), steps="".join(st_html))
     out_html = out_dir / "組み立て説明書.html"
     out_html.write_text(html, encoding="utf-8")
+    # 資料ページに埋め込む部分（本文だけ。見出しは h3、色は .manual の中で固定）
+    body = html.split('<div class="wrap">', 1)[1].rsplit("</div></body>", 1)[0]
+    body = body.replace("<h2>", "<h3>").replace("</h2>", "</h3>")
+    # 資料ページ側の section / .note の見た目を受けないよう、名前を変える
+    body = body.replace('<section class="step">', '<div class="step">').replace("</section>", "</div>").replace('class="note"', 'class="m-note"')
+    body = body.split("</h1>", 1)[1] if "</h1>" in body else body
+    (out_dir / "組み立て説明書_埋め込み.html").write_text('<div class="manual">' + body + "</div>", encoding="utf-8")
     pdf = out_dir / "組み立て説明書.pdf"
     js = r"""
 const { chromium } = require('playwright');
