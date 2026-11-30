@@ -3980,166 +3980,206 @@ three/build/three.module.js:
 
   // =====================================================================================
   // 形（specs/dopp01_analysis.md）
-  //  ・箱：x ∈ [-W/2, W/2]、y ∈ [0, H]、z ∈ [-D/2, D/2]。本体は前・底・後の一枚、右端（+x）は一枚マチ。
-  //  ・ファスナーマチ：上面と左端面（-x）を一続きに。z 方向に 脇｜ファスナー｜中央ベルト｜ファスナー｜脇。
-  //  ・閉じた状態：角の丸い箱。開いた状態：前のファスナーを開け、前面が下の稜線を軸に外へ倒れて内装が見える（写真3）。
+  //  x＝長さ（右端＋）、y＝上、z＝奥行き（前＋）。原点は底面中央。
+  //  ・稜線ごとに丸みが違う：左上（ファスナーマチが上面→左端面へ折れる）は大きく、右端（右端マチとの縫い目）は小さく、
+  //    前後の肩（本体とファスナーマチの縫い目）と底は中くらい。
+  //  ・本体の面は「前のファスナーの線」で切り分けて作る。前のファスナーを開けると、前の部分（前面＋前の脇）が底の稜線を軸に
+  //    外へ倒れる。右端マチとの縫い目はつながったままなので、右端は0、左端（持ち手側）ほど大きく開く（写真3）。
+  //  ・内側は裏地（面の裏側に裏地の材質）。後面の内側に内ポケット、前面の内側に革ループ。
   // =====================================================================================
   const bag = new THREE.Group(); bag.name = S.name; scene.add(bag);
   const add = (parent, mesh, name) => { mesh.name = name; mesh.castShadow = mesh.receiveShadow = true; parent.add(mesh); return mesh; };
   const rbox = (parent, name, w, h, d, mat, r) => add(parent, new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2, h / 2, d / 2)), mat), name);
-  const grp = (name, parent) => { const g = new THREE.Group(); g.name = name; parent.add(g); return g; };
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
-  const BW = S.band, ZW = S.zipW, SW = (D - BW - 2 * ZW) / 2, zc = D / 2 - SW - ZW / 2;   // ファスナーの中心線 z = ±zc
-  const lin = new THREE.MeshStandardMaterial({ name: '裏地', color: 0x18181a, roughness: 0.95, normalMap: weaveN, normalScale: new THREE.Vector2(0.4, 0.4), side: THREE.DoubleSide });
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const BW = S.band, ZW = S.zipW, SW = (D - BW - 2 * ZW) / 2, zc = D / 2 - SW - ZW / 2;    // 前のファスナーの中心 z = +zc、後ろは -zc
+  const rL = 26, rR = 7, rT = 12, rB = 12, rS = 12;                                      // 左上の折れ・右端の縫い目・肩・底の丸み
+  const lin = new THREE.MeshStandardMaterial({ name: '裏地', color: 0x1b1b1d, roughness: 0.95, normalMap: weaveN, normalScale: new THREE.Vector2(0.4, 0.4), side: THREE.BackSide });
   const metal = new THREE.MeshStandardMaterial({ name: '金属ファスナー', color: 0x8d9095, roughness: 0.32, metalness: 1, envMapIntensity: 0.6 });
-  const stitchSets = [];
-  function stitch(parent, pts) {
-    let set = stitchSets.find(s => s.parent === parent); if (!set) stitchSets.push(set = { parent, m: [] });
-    for (let i = 1; i < pts.length; i++) {
-      const a = pts[i - 1], b = pts[i], n = Math.max(1, Math.floor(a.distanceTo(b) / 3.2)), dir = b.clone().sub(a).normalize();
-      for (let k = 0; k < n; k++) set.m.push(new THREE.Matrix4().compose(a.clone().lerp(b, (k + 0.5) / n), new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), dir), V(1, 1, 1)));
-    }
-  }
-  // 上面→左上の角（半径 R）→左端面を通る道のり。t∈[0,L] → (x, y) と外向き法線
-  const LA = W - R, LB = Math.PI * R / 2, LC = H - R, L = LA + LB + LC;
-  function path(t, off = 0) {
-    if (t <= LA) return { p: V(W / 2 - t, H + off, 0), n: V(0, 1, 0) };
-    if (t <= LA + LB) { const a = (t - LA) / R; const c = V(-W / 2 + R, H - R, 0), n = V(-Math.sin(a), Math.cos(a), 0); return { p: c.clone().addScaledVector(n, R + off), n }; }
-    return { p: V(-W / 2 - off, H - R - (t - LA - LB), 0), n: V(-1, 0, 0) };
-  }
-  // 奥行き方向の位置 z では、角の丸み（R）のぶん面が内側へ下がる
-  const dome = (t, z) => { if (t > LA) return 0; const x = W / 2 - t; return 1.5 * Math.max(0, 1 - Math.pow(x / (W / 2), 2)) * Math.max(0, 1 - Math.pow(z / (D / 2), 2)); };   // 上面の盛り上がり
-  const sink = (z) => { const e = Math.abs(z) - (D / 2 - R); return e > 0 ? R - Math.sqrt(Math.max(0, R * R - e * e)) : 0; };
-  function stripAlong(parent, z0, z1, off, t0, t1, mat, name) {      // 道のりに沿った帯（ベルト・脇・テープ）
-    const N = 120, pos = [], idx = [];
-    for (let i = 0; i <= N; i++) { const t = t0 + (t1 - t0) * i / N, a = path(t, off - sink(z0) + dome(t, z0)).p, b = path(t, off - sink(z1) + dome(t, z1)).p; pos.push(a.x, a.y, z0, b.x, b.y, z1); }
-    for (let i = 0; i < N; i++) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
-    return add(parent, new THREE.Mesh(g, mat), name);
-  }
-  function teethAlong(parent, z, off, t0, t1) {
-    for (let t = t0; t < t1; t += 1.7) {
-      const o = (Math.round(t / 1.7) % 2) ? 1.1 : -1.1, { p, n } = path(t, off - sink(z + o * 0.8) + dome(t, z));
-      const m = rbox(parent, '務歯', 1.2, 1.1, 2.4, metal, 0.25); m.position.set(p.x, p.y, z + o * 0.8);
-      m.quaternion.setFromUnitVectors(V(0, 1, 0), n);
-    }
-  }
-  function pullAt(parent, at, down, name) {                          // 金属スライダー＋小さな引き手
-    rbox(parent, name + ' スライダー', 5, 7, 8, metal, 1.5).position.copy(at);
-    const tab = rbox(parent, name + ' 引き手（革タブ）', 6, 3, 32, M.fabric, 1.2);    // 細長い黒い革タブ
-    tab.position.copy(at.clone().add(down.clone().multiplyScalar(19))); tab.lookAt(tab.position.clone().add(down));
+  const tapeMat = new THREE.MeshStandardMaterial({ name: 'ファスナーテープ', color: 0x111112, roughness: 0.9, side: THREE.DoubleSide });
+
+  // 外形：箱の面上の点 p を、角ごとに丸みの違う箱の表面へ写す
+  const coreOf = (p) => V(clamp(p.x, -W / 2 + rL, W / 2 - rR), clamp(p.y, rB, H - rT), clamp(p.z, -D / 2 + rS, D / 2 - rS));
+  const radOf = (p) => V(p.x < 0 ? rL : rR, p.y > H / 2 ? rT : rB, rS);
+  function surf(p) {
+    const c = coreOf(p), r = radOf(p), q = V((p.x - c.x) / r.x, (p.y - c.y) / r.y, (p.z - c.z) / r.z), l = q.length();
+    if (l < 1e-9) return { pos: p.clone(), n: V(0, 1, 0) };
+    q.divideScalar(l);
+    const pos = V(c.x + q.x * r.x, c.y + q.y * r.y, c.z + q.z * r.z), n = V(q.x / r.x, q.y / r.y, q.z / r.z).normalize();
+    // 柔らかい革：前後の面はわずかにふくらみ、上面はわずかに盛り上がる
+    const fx = Math.max(0, 1 - Math.pow(p.x / (W / 2), 2)), fy = Math.max(0, 1 - Math.pow((p.y - H / 2) / (H / 2), 2)), fz = Math.max(0, 1 - Math.pow(p.z / (D / 2), 2));
+    if (Math.abs(p.z) >= D / 2 - 1e-6) pos.addScaledVector(n, 1.4 * fx * fy);
+    if (p.y >= H - 1e-6) pos.addScaledVector(n, 1.0 * fx * fz);
+    return { pos, n };
   }
 
-  // ---------------- 閉じた状態（角の丸い一つの箱） ----------------
-  const closed = grp('閉じた状態', bag);
-  { const g = new RoundedBoxGeometry(W, H, D, 6, R), p = g.attributes.position;
-    for (let i = 0; i < p.count; i++) {                             // 前後の面と上面をわずかにたわませる（柔らかい革）
-      const x = p.getX(i), y = p.getY(i), z = p.getZ(i), fx = Math.max(0, 1 - Math.pow(x / (W / 2), 2)), fy = Math.max(0, 1 - Math.pow(y / (H / 2), 2));
-      if (Math.abs(z) > D / 2 - 1) p.setZ(i, z + Math.sign(z) * 1.6 * fx * fy);
-      if (y > H / 2 - 1) p.setY(i, y + 1.5 * fx * Math.max(0, 1 - Math.pow(z / (D / 2), 2)));   // 上面はわずかに盛り上がる
-    }
-    g.computeVertexNormals();
-    add(closed, new THREE.Mesh(g, M.fabric), '本体').position.set(0, H / 2, 0); }
-  // ファスナーマチ（上面＋左端面）：ベルトのステッチ、2本のファスナー、引き手（左下）
-  // ファスナー：革と革の間に沈む（テープは面より下、務歯の頭は面とほぼ同じ高さ）。両脇の革の縁は丸く巻き込む
-  const T0 = R * 0.75;                                              // 右の上の角（丸み）の手前でファスナーマチが終わる
-  const tapeMat = new THREE.MeshStandardMaterial({ color: 0x111112, roughness: 0.9, side: THREE.DoubleSide });
-  for (const s of [-1, 1]) {
-    stripAlong(closed, s * (zc - ZW / 2 - 0.5), s * (zc + ZW / 2 + 0.5), -0.2, T0, L - 6, tapeMat, 'ファスナーテープ');
-    teethAlong(closed, s * zc, 0.45, T0 + 2, L - 8);
-    for (const ze of [s * (zc - ZW / 2), s * (zc + ZW / 2)]) {       // 革の縁（ファスナーへ巻き込む）
-      const pts = []; for (let i = 0; i <= 90; i++) { const t = T0 + (L - 4 - T0) * i / 90; pts.push(path(t, 0.15 - sink(ze) + dome(t, ze)).p.setZ(ze)); }
-      add(closed, new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 240, 1.1, 6, false), M.fabric), '革の縁');
-    }
-    for (const zz of [s * (zc - ZW / 2 - 3), s * (zc + ZW / 2 + 3)]) {
-      const pts = []; for (let i = 0; i <= 60; i++) { const t = T0 + (L - 6 - T0) * i / 60; pts.push(path(t, 0.35 - sink(zz) + dome(t, zz)).p.setZ(zz)); } stitch(closed, pts);
-    }
-    pullAt(closed, V(-W / 2 - 1 + sink(zc), 14, s * zc), V(-0.85, -0.5, s * 0.12).normalize(), s > 0 ? '前' : '後');
+  // 開く：前の部分を底の前の稜線のまわりに回す。角度は右端 0 → 左端 最大
+  let openK = 0;
+  const AX = surf(V(0, 0, D / 2)).pos;                                 // 回転軸（底の前の稜線）
+  const ANG = 0.62;
+  function deform(p, out = new THREE.Vector3()) {
+    if (openK <= 0) return out.copy(p);
+    const t = clamp((W / 2 - rR - p.x) / (W - rR), 0, 1), th = ANG * openK * Math.pow(t, 1.15);
+    const y = p.y - AX.y, z = p.z - AX.z, c = Math.cos(th), s = Math.sin(th);
+    return out.set(p.x, AX.y + y * c - z * s, AX.z + z * c + y * s);
   }
-  // 稜線の玉縁（ファスナーマチの両縁・右端マチの周囲）
-  const pip = (pts, name) => add(closed, new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 200, 1.5, 8, false), M.webbing), name);
-  for (const s of [-1, 1]) {
-    const pts = []; for (let i = 0; i <= 80; i++) pts.push(path(T0 + (L - T0) * i / 80, -R * 0.29).p.setZ(s * (D / 2 - R * 0.29)));
-    pts.push(V(-W / 2 + R * 0.29, R * 0.29, s * (D / 2 - R * 0.29)));
-    pip(pts, '玉縁（ファスナーマチ）');
+  const deformables = [];                                             // 前の部分に属するもの（開くと動く）
+  function deformMesh(m) { m.userData.base = m.geometry.attributes.position.array.slice(); deformables.push(m); return m; }
+
+  // ---------------- 本体（面ごとに作る。前のファスナーの線 z=+zc で上面と左端面を切り分ける） ----------------
+  const shell = new THREE.Group(); shell.name = '本体'; bag.add(shell);
+  function patch(name, origin, u, v, nu, nv, front) {
+    const pos = [], idx = [];
+    for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
+      const p = origin.clone().addScaledVector(u, i / nu).addScaledVector(v, j / nv), { pos: q } = surf(p);
+      pos.push(q.x, q.y, q.z);
+    }
+    for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, b = a + 1, c = a + nu + 1, d = c + 1; idx.push(a, b, d, a, d, c); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+    const outer = add(shell, new THREE.Mesh(g, M.fabric), name);
+    const inner = add(shell, new THREE.Mesh(g, lin), name + '（裏地）');
+    if (front) { deformMesh(outer); inner.userData.shared = outer; }
+    return outer;
   }
-  { const r = R * 0.29, pts = [], x = W / 2 - r;                    // 右端マチの周囲（角R）
-    const corner = (cy, cz, a0) => { for (let k = 0; k <= 6; k++) { const a = a0 + Math.PI / 2 * k / 6; pts.push(V(x, cy + (R - r) * Math.sin(a), cz + (R - r) * Math.cos(a))); } };
-    corner(H - R, D / 2 - R, 0); corner(H - R, -D / 2 + R, Math.PI / 2); corner(R, -D / 2 + R, Math.PI); corner(R, D / 2 - R, Math.PI * 1.5); pts.push(pts[0].clone());
-    pip(pts, '玉縁（右端）'); }
-  // 持ち手（左端面のベルトの上、上下2か所で縫い付けたループ）
-  const handle = grp('持ち手', bag);
-  { const hw = S.handleW, out = S.handleOut, y = S.handleBottom, xe = -W / 2 + R * 0.45, xo = -W / 2 - out;
-    const c = new THREE.CatmullRomCurve3([V(xe, y, D / 2 - 1), V(-W / 2 - out * 0.45, y, D / 2 + 3), V(xo, y, D / 4), V(xo - 2, y, 0),
-      V(xo, y, -D / 4), V(-W / 2 - out * 0.45, y, -D / 2 - 3), V(xe, y, -D / 2 + 1)]);
+  const zl = -D / 2, zr = D / 2;
+  patch('前面', V(-W / 2, 0, zr), V(W, 0, 0), V(0, H, 0), 80, 40, true);
+  patch('後面', V(W / 2, 0, zl), V(-W, 0, 0), V(0, H, 0), 80, 40, false);
+  patch('底', V(-W / 2, 0, zl), V(W, 0, 0), V(0, 0, D), 80, 30, false);
+  patch('右端マチ', V(W / 2, 0, zl), V(0, H, 0), V(0, 0, D), 40, 30, false);
+  patch('上面（後ろ・中央ベルト）', V(-W / 2, H, zl), V(0, 0, zc - zl), V(W, 0, 0), 30, 80, false);
+  patch('上面（前の脇）', V(-W / 2, H, zc), V(0, 0, zr - zc), V(W, 0, 0), 8, 80, true);
+  patch('左端面（後ろ・中央ベルト）', V(-W / 2, 0, zl), V(0, 0, zc - zl), V(0, H, 0), 30, 40, false);
+  patch('左端面（前の脇）', V(-W / 2, 0, zc), V(0, 0, zr - zc), V(0, H, 0), 8, 40, true);
+
+  // ---------------- ファスナーマチ（上面→左上の角→左端面）に沿う線 ----------------
+  function zipPath(z, inset = 0) {                                    // 右の縫い目の手前から、左端面の下まで
+    const pts = [];
+    for (let i = 0; i <= 120; i++) { const x = W / 2 - rR - 2 - (W - rR - 2) * i / 120; pts.push(V(x, H, z)); }
+    for (let i = 1; i <= 60; i++) { const y = H - (H - 10) * i / 60; pts.push(V(-W / 2, y, z)); }
+    const out = pts.map(p => { const s = surf(p); return { pos: s.pos.addScaledVector(s.n, inset), n: s.n }; });
+    let L = 0; out[0].s = 0; for (let i = 1; i < out.length; i++) { L += out[i].pos.distanceTo(out[i - 1].pos); out[i].s = L; }
+    out.L = L; return out;
+  }
+  function at(pp, s) { let i = 1; while (i < pp.length - 1 && pp[i].s < s) i++; const a = pp[i - 1], b = pp[i], f = (s - a.s) / Math.max(1e-6, b.s - a.s);
+    return { pos: a.pos.clone().lerp(b.pos, clamp(f, 0, 1)), n: a.n.clone().lerp(b.n, f).normalize(), tg: b.pos.clone().sub(a.pos).normalize() }; }
+  function strip(name, z0, z1, inset, mat, front) {
+    const A = zipPath(z0, inset), B = zipPath(z1, inset), pos = [], idx = [];
+    for (let i = 0; i < A.length; i++) pos.push(A[i].pos.x, A[i].pos.y, A[i].pos.z, B[i].pos.x, B[i].pos.y, B[i].pos.z);
+    for (let i = 0; i < A.length - 1; i++) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+    const m = add(bag, new THREE.Mesh(g, mat), name); if (front) deformMesh(m); return m;
+  }
+  function tube(name, pts, r, mat, front) {
+    const m = add(bag, new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), Math.max(60, pts.length * 3), r, 6, false), mat), name);
+    if (front) deformMesh(m); return m;
+  }
+  // インスタンス（務歯・ステッチ）：開くと前側のものだけ動く
+  const inst = [];
+  function instanced(name, geo, mat, items, front) {
+    const im = new THREE.InstancedMesh(geo, mat, items.length); im.name = name; im.castShadow = true; bag.add(im);
+    im.userData = { items, front }; inst.push(im); return im;
+  }
+  const tmpQ = new THREE.Quaternion(), tmpM = new THREE.Matrix4(), one = V(1, 1, 1);
+  function refreshInst(im) {
+    const { items, front } = im.userData;
+    items.forEach((it, i) => {
+      if (front && openK > 0) {
+        const p = deform(it.pos), p2 = deform(it.pos.clone().add(it.dir)), dir = p2.sub(p).normalize();
+        tmpQ.setFromUnitVectors(V(0, 1, 0), dir); tmpM.compose(p, tmpQ, one);
+      } else { tmpQ.setFromUnitVectors(V(0, 1, 0), it.dir); tmpM.compose(it.pos, tmpQ, one); }
+      im.setMatrixAt(i, tmpM);
+    });
+    im.instanceMatrix.needsUpdate = true;
+  }
+  const toothGeo = new THREE.BoxGeometry(2.4, 1.1, 1.2), stitchGeo = new THREE.CapsuleGeometry(0.3, 1.6, 3, 6);
+  const stitchFixed = [], stitchFront = [];
+  function stitchLine(pts, front) {
+    const arr = front ? stitchFront : stitchFixed;
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1], b = pts[i], n = Math.max(1, Math.floor(a.distanceTo(b) / 3.2)), dir = b.clone().sub(a).normalize();
+      for (let k = 0; k < n; k++) arr.push({ pos: a.clone().lerp(b, (k + 0.5) / n), dir });
+    }
+  }
+  for (const side of [1, -1]) {                                       // side=1：前のファスナー（開く）、-1：後ろ
+    const z = side * zc, frontSide = side > 0;
+    strip('ファスナーテープ（ベルト側）', z - side * ZW / 2 - side * 0.5, z, -0.25, tapeMat, false);
+    strip('ファスナーテープ（脇側）', z, z + side * ZW / 2 + side * 0.5, -0.25, tapeMat, frontSide);
+    const C = zipPath(z, 0.2), inner = [], outer = [];
+    for (let s = 2, k = 0; s < C.L - 2; s += 1.7, k++) {
+      const a = at(C, s), o = (k % 2 ? 1 : -1) * 1.0, dz = side * o;
+      const it = { pos: a.pos.clone().add(V(0, 0, dz)), dir: V(0, 0, 1) };     // 務歯の向きは z 方向
+      ((dz * side > 0) ? outer : inner).push(it);
+    }
+    instanced('務歯', toothGeo, metal, inner, false); instanced('務歯', toothGeo, metal, outer, frontSide);
+    for (const [ze, fr] of [[z - side * ZW / 2, false], [z + side * ZW / 2, frontSide]]) tube('革の縁', zipPath(ze, 0.1).map(q => q.pos), 1.0, M.fabric, fr);
+    for (const [ze, fr] of [[z - side * (ZW / 2 + 3), false], [z + side * (ZW / 2 + 3), frontSide]]) stitchLine(zipPath(ze, 0.35).map(q => q.pos), fr);
+  }
+  // 玉縁：肩（本体とファスナーマチの縫い目：上面の前後の稜線＋左端の前後の縦の稜線＋左端の底の稜線）、右端マチの周囲
+  function edgeLine(pts, out = 0.6) { return pts.map(p => { const s = surf(p); return s.pos.addScaledVector(s.n, out); }); }
+  for (const zs of [1, -1]) {
+    const pts = []; for (let i = 0; i <= 80; i++) pts.push(V(W / 2 - (W) * i / 80, H, zs * D / 2)); for (let i = 1; i <= 40; i++) pts.push(V(-W / 2, H - H * i / 40, zs * D / 2));
+    tube('玉縁（肩）', edgeLine(pts), 1.4, M.webbing, zs > 0);
+  }
+  { const pts = []; for (let i = 0; i <= 30; i++) pts.push(V(-W / 2, 0, -D / 2 + D * i / 30)); tube('玉縁（左端の底）', edgeLine(pts), 1.4, M.webbing, false); }
+  { const pts = [], add_ = (p) => pts.push(p);                       // 右端マチの周囲
+    for (let i = 0; i <= 30; i++) add_(V(W / 2, H, D / 2 - D * i / 30)); for (let i = 1; i <= 30; i++) add_(V(W / 2, H - H * i / 30, -D / 2));
+    for (let i = 1; i <= 30; i++) add_(V(W / 2, 0, -D / 2 + D * i / 30)); for (let i = 1; i <= 30; i++) add_(V(W / 2, H * i / 30, D / 2));
+    tube('玉縁（右端マチ）', edgeLine(pts), 1.4, M.webbing, false); }
+
+  // 引き手：閉じると左端の下に2つ。開くと前の引き手は右の端へ
+  function pull(name, base, dir) {
+    const g = new THREE.Group(); g.name = name; bag.add(g);
+    rbox(g, 'スライダー', 5, 7, 8, metal, 1.5);
+    const tab = rbox(g, '引き手（革タブ）', 6, 3, 32, M.fabric, 1.2); tab.position.copy(dir.clone().multiplyScalar(19)); tab.lookAt(tab.position.clone().add(dir));
+    g.position.copy(base); return g;
+  }
+  const pullFrontClosed = pull('前の引き手', zipPath(zc, 3).slice(-1)[0].pos, V(-0.85, -0.5, 0.12).normalize());
+  pull('後ろの引き手', zipPath(-zc, 3).slice(-1)[0].pos, V(-0.85, -0.5, -0.12).normalize());
+  const pullFrontOpen = pull('前の引き手（開いたとき）', zipPath(zc, 3)[0].pos, V(1, 0.2, 0.3).normalize()); pullFrontOpen.visible = false;
+
+  // 持ち手：左端の下寄り、両端を前後の縦の縫い目に挟んだ横向きのループ
+  { const hw = S.handleW, out = S.handleOut, y = S.handleBottom;
+    const pf = surf(V(-W / 2, y, D / 2)).pos, pb = surf(V(-W / 2, y, -D / 2)).pos, xo = -W / 2 - out;
+    const c = new THREE.CatmullRomCurve3([pf, V(-W / 2 - out * 0.5, y, D / 2 + 2), V(xo, y, D / 4), V(xo - 2, y, 0), V(xo, y, -D / 4), V(-W / 2 - out * 0.5, y, -D / 2 - 2), pb]);
     const N = 120, pos = [], idx = [];
     for (let i = 0; i <= N; i++) { const p = c.getPointAt(i / N); for (const s of [-1, 1]) pos.push(p.x, p.y + s * hw / 2, p.z); }
     for (let i = 0; i < N; i++) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
-    const strapMat = M.fabric.clone(); strapMat.side = THREE.DoubleSide;
-    add(handle, new THREE.Mesh(g, strapMat), '持ち手（縫い目に挟んだループ）');
-    for (const s of [-1, 1]) {                                     // 持ち手の両縁のステッチ（外側の面）
-      const pts = []; for (let i = 0; i <= 60; i++) { const t = 0.04 + 0.92 * i / 60, p = c.getPointAt(t), tg = c.getTangentAt(t), nrm = tg.clone().cross(V(0, 1, 0)).normalize();
-        pts.push(p.clone().add(V(0, s * (hw / 2 - 2.5), 0)).addScaledVector(nrm, -0.6)); }
-      stitch(handle, pts);
-    } }
+    const mat = M.fabric.clone(); mat.side = THREE.DoubleSide; add(bag, new THREE.Mesh(g, mat), '持ち手');
+    for (const s of [-1, 1]) { const pts = []; for (let i = 0; i <= 60; i++) { const t = 0.05 + 0.9 * i / 60, p = c.getPointAt(t), nrm = c.getTangentAt(t).cross(V(0, 1, 0)).normalize(); pts.push(p.clone().add(V(0, s * (hw / 2 - 2.5), 0)).addScaledVector(nrm, -0.6)); } stitchLine(pts, false); } }
 
-  // ---------------- 開いた状態（前のファスナーを開け、前面が外へ倒れる） ----------------
-  const opened = grp('開いた状態', bag); opened.visible = false;
-  const wall = (parent, name, w, h, d, x, y, z, mat) => { const m = rbox(parent, name, w, h, d, mat, 1); m.position.set(x, y, z); return m; };
-  wall(opened, '後面', W, H, T, 0, H / 2, -D / 2 + T / 2, M.fabric);
-  wall(opened, '底', W, T, D, 0, T / 2, 0, M.fabric);
-  wall(opened, '後面の裏地', W - 6, H - 8, 0.6, 0, H / 2, -D / 2 + T + 0.4, lin);
-  wall(opened, '底の裏地', W - 6, 0.6, D - 6, 0, T + 0.4, 0, lin);
-  { const py = H - S.pocketFromTop - 4, pw = S.pocketW;                // 内ポケット（後面の内側）
-    for (let x = -pw / 2; x < pw / 2; x += 1.4) rbox(opened, '務歯', 0.9, 1, 0.8, M.teeth, 0.2).position.set(x, py + ((Math.round(x / 1.4) % 2) ? 0.35 : -0.35), -D / 2 + T + 1);
-    wall(opened, '内ポケット 引き手', 4, 8, 1, -pw / 2 + 4, py - 6, -D / 2 + T + 1.4, metal); }
-  // 上面：中央ベルト＋後ろのファスナー＋後ろの脇（後面の上に付いたまま）
-  const topBack = grp('上面（後ろ側）', opened);
-  wall(topBack, '中央ベルト', W - 2, T, BW, 0, H - T / 2, 0, M.fabric);
-  wall(topBack, '後ろの脇', W - 2, T, SW, 0, H - T / 2, -D / 2 + SW / 2, M.fabric);
-  for (const zz of [BW / 2 - 3, -BW / 2 + 3]) stitch(topBack, [V(W / 2 - 4, H + 0.2, zz), V(-W / 2 + 4, H + 0.2, zz)]);
-  for (let x = -W / 2 + 4; x < W / 2 - 4; x += 2) rbox(topBack, '務歯', 1.5, 1.4, 3, metal, 0.3).position.set(x, H, -zc + ((Math.round(x / 2) % 2) ? 1.1 : -1.1));
-  for (let x = -W / 2 + 4; x < W / 2 - 4; x += 4) rbox(topBack, '務歯（開いた片側）', 1.5, 1.4, 2.2, metal, 0.3).position.set(x, H - 0.3, BW / 2 + 1.5);
-  // 前面（下の稜線を軸に回る）：前面＋前の脇＋開いた片側のファスナー、内側にループ
-  const front = grp('前面（回転軸）', opened); front.position.set(0, 0, D / 2);
-  wall(front, '前面', W, H, T, 0, H / 2, -T / 2, M.fabric);
-  wall(front, '前の脇', W - 2, T, SW, 0, H - T / 2, -SW / 2, M.fabric);
-  wall(front, '前面の裏地', W - 6, H - 8, 0.6, 0, H / 2, -T - 0.4, lin);
-  for (let x = -W / 2 + 4; x < W / 2 - 4; x += 4) rbox(front, '務歯（開いた片側）', 1.5, 1.4, 2.2, metal, 0.3).position.set(x, H - 0.3, -SW - 1.5);
-  { const lx = W / 2 - 40 - S.loopL / 2;                              // 内側のループ（スナップ）
-    wall(front, '内側のループ', S.loopL, S.loopW, 1.8, lx, H - S.loopTop, -T - 1.4, M.fabric);
-    const sn = add(front, new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 1, 20), metal), 'スナップ'); sn.rotation.x = Math.PI / 2; sn.position.set(lx + S.loopL / 2 - 10, H - S.loopTop, -T - 2.6); }
-  // 左右の端（前の上の角が動く多角形）
-  const ends = [-1, 1].map(s => { const m = add(opened, new THREE.Mesh(new THREE.BufferGeometry(), M.fabric), s < 0 ? '左端' : '右端'); m.userData.x = s * (W / 2 - T / 2); return m; });
-  const endLin = [-1, 1].map(s => { const m = add(opened, new THREE.Mesh(new THREE.BufferGeometry(), lin), '端の裏地'); m.userData.x = s * (W / 2 - T - 0.5); return m; });
-  function setEnd(m, th, th2) {
-    const fz = D / 2 + H * Math.sin(th), fy = H * Math.cos(th);
-    const sh = new THREE.Shape(); sh.moveTo(-D / 2, 0); sh.lineTo(D / 2, 0); sh.lineTo(fz, fy); sh.quadraticCurveTo(D / 2 * 0.3, H * 0.9, -D / 2, H); sh.lineTo(-D / 2, 0);
-    m.geometry.dispose(); m.geometry = new THREE.ExtrudeGeometry(sh, { depth: th2, bevelEnabled: false });
-    m.rotation.y = -Math.PI / 2; m.position.set(m.userData.x + th2 / 2 * Math.sign(m.userData.x) * -1, 0, 0);
-  }
-  // 左端面のベルトと持ち手は、開いても後ろ側に残る（ここでは閉じた状態の持ち手をそのまま使う）
-  { const pts = []; for (let i = 0; i <= 30; i++) pts.push(V(-W / 2 - 0.4, H - 4 - (H - 10) * i / 30, BW / 2 - 3)); stitch(opened, pts); }
-  const ANG = 0.48;                                                 // 写真3：前面は口が開く程度に外へ倒れる
+  // 内装：後面の内側にファスナーポケット、前面の内側に革ループ（スナップ）
+  { const py = H - S.pocketFromTop, pw = S.pocketW, zi = -D / 2 + 1.6, items = [];
+    for (let x = -pw / 2, k = 0; x < pw / 2; x += 1.4, k++) items.push({ pos: V(x, py + (k % 2 ? 0.35 : -0.35), zi), dir: V(0, 1, 0) });
+    instanced('内ポケットの務歯', new THREE.BoxGeometry(0.9, 1.0, 0.8), M.teeth, items, false);
+    rbox(bag, '内ポケット 引き手', 4, 8, 1, metal, 0.5).position.set(-pw / 2 + 4, py - 6, zi + 0.5);
+    stitchLine([V(-pw / 2 - 4, py - 4, zi + 0.2), V(pw / 2 + 4, py - 4, zi + 0.2)], false); }
+  { const lx = W / 2 - 40 - S.loopL / 2, ly = H - S.loopTop, g = new RoundedBoxGeometry(S.loopL, S.loopW, 1.8, 2, 0.8);
+    g.translate(lx, ly, D / 2 - 2.6); deformMesh(add(bag, new THREE.Mesh(g, M.fabric), '内側のループ'));
+    const sg = new THREE.CylinderGeometry(3, 3, 1, 20); sg.rotateX(Math.PI / 2); sg.translate(lx + S.loopL / 2 - 10, ly, D / 2 - 3.8);
+    deformMesh(add(bag, new THREE.Mesh(sg, metal), 'スナップ')); }
+
+  const stFixed = instanced('ステッチ', stitchGeo, M.thread, stitchFixed, false), stFront = instanced('ステッチ', stitchGeo, M.thread, stitchFront, true);
+
   function applyOpen(t) {
-    const th = ANG * t;
-    closed.visible = t <= 0; opened.visible = t > 0;
-    front.rotation.x = th;
-    ends.forEach(m => setEnd(m, th, T)); endLin.forEach(m => setEnd(m, th * 0.98, 0.6));
+    openK = t;
+    const tmp = new THREE.Vector3();
+    for (const m of deformables) {
+      const base = m.userData.base, arr = m.geometry.attributes.position.array;
+      for (let i = 0; i < base.length; i += 3) { deform(tmp.set(base[i], base[i + 1], base[i + 2]), tmp); arr[i] = tmp.x; arr[i + 1] = tmp.y; arr[i + 2] = tmp.z; }
+      m.geometry.attributes.position.needsUpdate = true; m.geometry.computeVertexNormals();
+    }
+    inst.forEach(refreshInst);
+    pullFrontClosed.visible = t <= 0; pullFrontOpen.visible = t > 0;
   }
-
-  // ステッチ
-  { const tg = new THREE.CapsuleGeometry(0.3, 1.6, 3, 6);
-    for (const s of stitchSets) { const im = new THREE.InstancedMesh(tg, M.thread, s.m.length); s.m.forEach((m, i) => im.setMatrixAt(i, m)); im.name = 'ステッチ'; s.parent.add(im); } }
 
   // ---------------- カメラ・操作 ----------------
   let openT = 0, openTarget = 0;
-  const views = { '斜め': [-330, 230, 380], '正面': [0, 65, 700], '背面': [0, 65, -700], '左端（持ち手）': [-700, 65, 0], '上から': [0, 700, 90], '開いた内側': [150, 430, 420] };
+  const views = { '斜め': [-330, 230, 380], '正面': [0, 65, 700], '背面': [0, 65, -700], '左端（持ち手）': [-700, 65, 0], '右端': [700, 65, 0], '上から': [0, 700, 90], '開いた内側': [-230, 330, 330] };
   let lastView = '斜め';
   function setView(k) {
     lastView = k; openTarget = k === '開いた内側' ? 1 : 0;
-    const tg = V(0, k === '開いた内側' ? 30 : 60, k === '開いた内側' ? 40 : 0), f = Math.max(1, 1.05 / camera.aspect);
+    const tg = V(k === '開いた内側' ? -30 : 0, k === '開いた内側' ? 40 : 60, k === '開いた内側' ? 20 : 0), f = Math.max(1, 1.05 / camera.aspect);
     camera.position.copy(tg.clone().add(V(...views[k]).sub(tg).multiplyScalar(f))); controls.target.copy(tg); controls.update();
   }
   const bar = document.getElementById('views');
