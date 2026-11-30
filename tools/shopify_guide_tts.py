@@ -1,6 +1,9 @@
 """Shopifyガイド（docs/shopify-guide/）の各ページに音声読み上げ用の文を埋め込む。
-ページの文章を直したら:  python3 tools/shopify_guide_tts.py
-読み方の直しは RULES に追加し、出力された読み上げ文（--print）を目で確認する。"""
+ページの文章を直したら:  python3 tools/shopify_guide_tts.py --voice
+  --voice は VOICEVOX（ローカル、http://localhost:50021）でセクションごとの音声を作り直す（変わったセクションだけ）。
+  VOICEVOX の起動例: docker run -d -p 50021:50021 voicevox/voicevox_engine:cpu-latest
+読み方の直しは RULES に追加し、出力された読み上げ文（--print）を目で確認する。
+--kana で VOICEVOX が実際にどう読むか（カナ）を全文出力できる。"""
 import re, sys
 from bs4 import BeautifulSoup  # pip install beautifulsoup4
 # 順番に置換（長いもの・文脈つきを先に）
@@ -28,9 +31,10 @@ RULES = [
  ('表で正確','ひょうで正確'),('1文で','ひとつの文で'),('補足の一文','補足のひとこと'),('後の ','あとの '),
  ('何の','なんの'),('後で','あとで'),('後から','あとから'),('良い方','よいほう'),('もらう方が','もらうほうが'),('等の','などの'),('1か所','いっかしょ'),('旧','きゅう'),
  # 送り仮名で読みが変わる動詞・位置の言葉はひらがなで書く
- ('お手入れ','おていれ'),('入れ','いれ'),('入っ','はいっ'),('目に入る','めにはいる'),('開く','ひらく'),('開いて','ひらいて'),('開かれ','ひらかれ'),
+ ('お手入れ','おていれ'),('入れ','いれ'),('入っ','はいっ'),('目に入る','目にとまる'),('開く','ひらく'),('開いて','ひらいて'),('開かれ','ひらかれ'),
  ('来る','くる'),('来た','きた'),('行う','おこなう'),('上がって','あがって'),('上から','うえから'),('上の','うえの'),
  ('一番上','いちばんうえ'),('の下に','のしたに'),('1本','いっぽん'),
+ ('色味','いろみ'),('自然光','しぜんこう'),('きた人か','きたひとか'),
  # 区切り記号
  ('→','、'),('｜','、'),('／','、'),('/','、'),('（','、'),('）','、'),(' ：','、'),('：','、'),
 ]
@@ -78,9 +82,32 @@ def page(path):
             else: g.append(end(T(c)))
         segs.append(g)
     return segs
-import glob, json, os
+import glob, json, os, hashlib, subprocess, tempfile, urllib.request, urllib.parse, wave
+SPEAKER = 30            # VOICEVOX No.7（アナウンス）
+CREDIT = 'VOICEVOX:No.7'
+ENGINE = 'http://localhost:50021'
+PAUSE = 0.45            # 文と文の間（秒）
+TONE = {}               # 口調の調整（intonationScale・speedScale など VOICEVOX の値）
+def vv(path, speaker, text=None, body=None):
+    url = f'{ENGINE}/{path}?speaker={speaker}' + (f'&text={urllib.parse.quote(text)}' if text else '')
+    req = urllib.request.Request(url, data=body, method='POST', headers={'Content-Type': 'application/json'})
+    return urllib.request.urlopen(req, timeout=600).read()
+def synth(sents, out):
+    frames, params = [], None
+    for t in sents:
+        q = json.loads(vv('audio_query', SPEAKER, t))
+        q.update(TONE)
+        q['outputSamplingRate'] = 24000; q['outputStereo'] = False
+        w = wave.open(__import__('io').BytesIO(vv('synthesis', SPEAKER, body=json.dumps(q).encode())))
+        params = w.getparams(); frames.append(w.readframes(w.getnframes()))
+        frames.append(b'\0' * int(params.framerate * PAUSE) * params.sampwidth)
+    with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as f: tmp = f.name
+    with wave.open(tmp, 'wb') as w: w.setparams(params); w.writeframes(b''.join(frames))
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', tmp, '-ac', '1', '-b:a', '48k', out], check=True)
+    os.remove(tmp)
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'docs', 'shopify-guide')
-def build(path, show=False):
+def build(path, show=False, voice=False, kana=False):
     html = open(path, encoding='utf-8').read()
     html = re.sub(r' data-tts="\d+"', '', html)
     html = re.sub(r'\n?<!-- tts -->.*?<!-- /tts -->', '', html, flags=re.S)
@@ -96,7 +123,19 @@ def build(path, show=False):
         html = re.sub(r'<section class="blk">', lambda m: f'<section class="blk" data-tts="{next(n)}">', html)
         src = '../tts.js'
     assert next(n, None) is None, path
-    data = json.dumps(groups, ensure_ascii=False).replace('</', '<\\/')
+    rel = os.path.relpath(os.path.dirname(path), ROOT)
+    slug = 'index' if rel == '.' else rel
+    base = './' if rel == '.' else '../'
+    audio = [f'audio/{slug}/{gi}-' + hashlib.sha1((str(SPEAKER) + json.dumps(TONE, sort_keys=True) + '|'.join(g)).encode()).hexdigest()[:8] + '.mp3' for gi, g in enumerate(groups)]
+    if voice:
+        for g, a in zip(groups, audio):
+            if not os.path.exists(os.path.join(ROOT, a)): synth(g, os.path.join(ROOT, a)); print('作成', a, flush=True)
+        for old in glob.glob(os.path.join(ROOT, 'audio', slug, '*.mp3')):
+            if os.path.relpath(old, ROOT) not in audio: os.remove(old); print('削除', os.path.relpath(old, ROOT))
+    if kana:
+        for g in groups:
+            for t in g: print(t, '→', json.loads(vv('audio_query', SPEAKER, t))['kana'].replace("'", '').replace('/', ''))
+    data = json.dumps({'g': groups, 'a': [base + a for a in audio], 'credit': CREDIT}, ensure_ascii=False).replace('</', '<\\/')
     html = html.replace('</body>', f'<!-- tts -->\n<script type="application/json" id="tts-data">{data}</script>\n<script src="{src}" defer></script>\n<!-- /tts -->\n</body>', 1)
     open(path, 'w', encoding='utf-8').write(html)
     if show:
@@ -104,4 +143,4 @@ def build(path, show=False):
         for i, g in enumerate(groups): print(i, ' '.join(g))
 if __name__ == '__main__':
     for f in [os.path.join(ROOT, 'index.html')] + sorted(glob.glob(os.path.join(ROOT, '*', 'index.html'))):
-        build(f, '--print' in sys.argv)
+        build(f, '--print' in sys.argv, '--voice' in sys.argv, '--kana' in sys.argv)
