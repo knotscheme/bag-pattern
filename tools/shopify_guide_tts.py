@@ -53,32 +53,36 @@ def T(e): return re.sub(r'\s+',' ',e.get_text(' ' if e else '')).strip() if e el
 def end(t):
     t=t.strip()
     return t if not t or t[-1] in '。？！?!' else t+'。'
+MARK = '\u2063'  # 見出しの印（見出しは本文と別の口調で読む）
+def H(t): return MARK + t
 def page(path):
     s=BeautifulSoup(open(path,encoding='utf-8'),'html.parser'); m=s.find('main'); segs=[]
     if m.find(class_='hero'):
-        h=m.find(class_='hero'); segs.append([end(T(h.h1).replace(' ','')), end(T(h.p))])
+        h=m.find(class_='hero'); segs.append([H(end(T(h.h1).replace(' ',''))), end(T(h.p))])
         for c in m.find_all(class_='cat'):
-            g=[end(T(c.h2))]
-            for li in c.find_all('li'): g+= [end(T(li.find(class_='t'))), end(T(li.find(class_='s')))]
+            g=[H(end(T(c.h2)))]
+            for li in c.find_all('li'): g+= [H(end(T(li.find(class_='t')))), end(T(li.find(class_='s')))]
             segs.append(g)
         return segs
-    hd=m.find(class_='head'); segs.append([end(T(hd.h1)), end('使うツールは、'+T(hd.find(class_='tool'))), end(T(hd.find(class_='lead')))])
+    hd=m.find(class_='head'); segs.append([H(end(T(hd.h1))), end('使うツールは、'+T(hd.find(class_='tool'))), end(T(hd.find(class_='lead')))])
     for sec in m.find_all('section',class_='blk'):
-        g=[end(T(sec.h2))]
+        g=[H(end(T(sec.h2)))]
         for c in sec.find_all(recursive=False):
             if c.name=='h2': continue
             cl=c.get('class',[])
             if 'steps' in cl:
                 for i,li in enumerate(c.find_all('li',recursive=False),1):
-                    g.append(f'{i}。'+end(T(li.b))); sp=li.span
+                    g.append(H(f'{i}。'+end(T(li.b)))); sp=li.span
                     if sp: g.append(end(T(sp)))
             elif 'flow' in cl:
                 for d in c.find_all('div',recursive=False):
                     if 'arw' in d.get('class',[]): continue
-                    parts=[x.strip() for x in d.get_text('\n').split('\n') if x.strip()]
-                    g+= [end(x) for x in parts]
+                    for ch in d.children:
+                        if getattr(ch, 'name', None) == 'br': continue
+                        x = (ch.get_text() if getattr(ch, 'name', None) else str(ch)).strip()
+                        if x: g.append(H(end(x)) if getattr(ch, 'name', None) in ('small', 'b') else end(x))
             elif 'terms' in cl:
-                for d in c.find_all('div'): g+=[end(T(d.dt)), end(T(d.dd))]
+                for d in c.find_all('div'): g+=[H(end(T(d.dt))), end(T(d.dd))]
             elif c.name in('ul','ol'):
                 g+=[end(T(li)) for li in c.find_all('li')]
             else: g.append(end(T(c)))
@@ -89,7 +93,9 @@ SPEAKER = 30            # VOICEVOX No.7（アナウンス）
 CREDIT = 'VOICEVOX:No.7'
 ENGINE = 'http://localhost:50021'
 PAUSE = 0.45            # 文と文の間（秒）
-TONE = {'intonationScale': 0.85, 'speedScale': 0.95, 'volumeScale': 0.9, 'pitchScale': -0.01}  # 少しやわらかく
+TONE = {'intonationScale': 0.85, 'speedScale': 0.95, 'volumeScale': 0.9, 'pitchScale': -0.01}  # 本文：少しやわらかく
+TONE_TITLE = {'intonationScale': 1.15, 'speedScale': 0.95, 'volumeScale': 1.05, 'pitchScale': 0.0}  # 見出し：はっきり
+PAUSE_TITLE = 0.7       # 見出しのあとの間（秒）
 USER_DICT = [  # (表記, 読み, アクセント核の位置) 区切りやアクセントが崩れる語を1語として登録
     ('エスエヌエス', 'エスエヌエス', 4), ('エスイーオー', 'エスイーオー', 4), ('エルピー', 'エルピー', 3),
     ('シーアールエム', 'シーアールエム', 5), ('エムエー', 'エムエー', 2), ('ブイアイピー', 'ブイアイピー', 4),
@@ -109,15 +115,15 @@ def vv(path, speaker, text=None, body=None):
     url = f'{ENGINE}/{path}?speaker={speaker}' + (f'&text={urllib.parse.quote(text)}' if text else '')
     req = urllib.request.Request(url, data=body, method='POST', headers={'Content-Type': 'application/json'})
     return urllib.request.urlopen(req, timeout=600).read()
-def synth(sents, out):
+def synth(sents, titles, out):
     frames, params = [], None
-    for t in sents:
+    for k, t in enumerate(sents):
         q = json.loads(vv('audio_query', SPEAKER, t))
-        q.update(TONE)
+        q.update(TONE_TITLE if k in titles else TONE)
         q['outputSamplingRate'] = 24000; q['outputStereo'] = False
         w = wave.open(__import__('io').BytesIO(vv('synthesis', SPEAKER, body=json.dumps(q).encode())))
         params = w.getparams(); frames.append(w.readframes(w.getnframes()))
-        frames.append(b'\0' * int(params.framerate * PAUSE) * params.sampwidth)
+        frames.append(b'\0' * int(params.framerate * (PAUSE_TITLE if k in titles else PAUSE)) * params.sampwidth)
     with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as f: tmp = f.name
     with wave.open(tmp, 'wb') as w: w.setparams(params); w.writeframes(b''.join(frames))
     os.makedirs(os.path.dirname(out), exist_ok=True)
@@ -129,7 +135,15 @@ def build(path, show=False, voice=False, kana=False):
     html = re.sub(r' data-tts="\d+"', '', html)
     html = re.sub(r'\n?<!-- tts -->.*?<!-- /tts -->', '', html, flags=re.S)
     open(path, 'w', encoding='utf-8').write(html)
-    groups = [[s for x in g for s in sentences(yomi(x)) if x != '使うツールは、。'] for g in page(path)]
+    groups, titles = [], []
+    for g in page(path):
+        ss, ts = [], []
+        for x in g:
+            if x == '使うツールは、。': continue
+            for s_ in sentences(yomi(x.lstrip(MARK))):
+                if x.startswith(MARK): ts.append(len(ss))
+                ss.append(s_)
+        groups.append(ss); titles.append(ts)
     n = iter(range(len(groups)))
     if '<div class="hero">' in html:
         html = html.replace('<div class="hero">', f'<div class="hero" data-tts="{next(n)}">', 1)
@@ -143,12 +157,12 @@ def build(path, show=False, voice=False, kana=False):
     rel = os.path.relpath(os.path.dirname(path), ROOT)
     slug = 'index' if rel == '.' else rel
     base = './' if rel == '.' else '../'
-    audio = [f'audio/{slug}/{gi}-' + hashlib.sha1((str(SPEAKER) + json.dumps(TONE, sort_keys=True) + json.dumps(USER_DICT, ensure_ascii=False) + '|'.join(g)).encode()).hexdigest()[:8] + '.mp3' for gi, g in enumerate(groups)]
+    audio = [f'audio/{slug}/{gi}-' + hashlib.sha1((str(SPEAKER) + json.dumps([TONE, TONE_TITLE, PAUSE, PAUSE_TITLE, titles[gi]], sort_keys=True) + json.dumps(USER_DICT, ensure_ascii=False) + '|'.join(g)).encode()).hexdigest()[:8] + '.mp3' for gi, g in enumerate(groups)]
     if voice or kana:
         ensure_dict()
     if voice:
-        for g, a in zip(groups, audio):
-            if not os.path.exists(os.path.join(ROOT, a)): synth(g, os.path.join(ROOT, a)); print('作成', a, flush=True)
+        for g, ts, a in zip(groups, titles, audio):
+            if not os.path.exists(os.path.join(ROOT, a)): synth(g, ts, os.path.join(ROOT, a)); print('作成', a, flush=True)
         for old in glob.glob(os.path.join(ROOT, 'audio', slug, '*.mp3')):
             if os.path.relpath(old, ROOT) not in audio: os.remove(old); print('削除', os.path.relpath(old, ROOT))
     if kana:
