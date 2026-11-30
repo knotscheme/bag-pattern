@@ -4110,9 +4110,10 @@ three/build/three.module.js:
   const CH = S.channel, BUL = S.bulge;
   let coinK = 0;                                                      // 小銭入れの口を押して開いた量（0〜1）。動画 0〜3 秒・ユーザーの写真
   // 板バネがしなって口がレンズ形に開く。前と後ろの両方の口が離れる（前 0.6・後ろ 0.4 の割合）。口から約 22 mm までがしなる
-  function bowAt(s, y) { return coinK * 28 * Math.pow(Math.sin(Math.PI * clamp(y / H, 0, 1)), 0.7) * (1 - sstep(2, 30, s)); }
-  const BACKSHARE = 0.15;                                             // 後ろの口はリーフを押して少しだけ内側へ（最大 約 4 mm。リーフの内側にはカードと札がある）
-  const gapAt = (s, y) => 1.6 + (BUL - 1.6) * sstep(CH - 2, CH + 8, s) * (1 - sstep(LW - 18, LW - 6, s)) * sstep(1, 10, y) * sstep(1, 10, H - y);
+  const yn = (y) => clamp((y - 1) / (H - 2), 0, 1);                  // 袋の上下の脇（縫い目）で 0
+  function bowAt(s, y) { return coinK * 32 * Math.pow(Math.sin(Math.PI * yn(y)), 0.5) * (1 - sstep(3, 32, s)); }   // 両端は脇の縫い目で閉じ、真ん中は丸く大きく開く
+  const BACKSHARE = 0.12;                                             // 後ろの口はリーフを押して少しだけ内側へ（最大 約 4 mm。リーフの内側にはカードと札がある）
+  const gapAt = (s, y) => (1.6 + (BUL - 1.6) * sstep(CH - 2, CH + 8, s) * (1 - sstep(LW - 18, LW - 6, s))) * Math.pow(Math.sin(Math.PI * yn(y)), 0.35);   // 上下の脇では前と後ろが合わさる
   const TBK = (s) => 1 - sstep(CH - 2.5, CH - 1, s);                  // 口の折り返し（トンネル）の範囲は 2 枚重ね
   const thk = (s) => t + 1.8 * TBK(s);                               // 口の近くは折り返しで 2 枚＋板バネ
   const back0 = (s) => t / 2 + 0.2 + thk(s) / 2;                       // 閉じたときの小銭入れ（後ろ）の中心面：リーフに貼る
@@ -4207,7 +4208,15 @@ three/build/three.module.js:
   { const inn = (s, y) => V(s, y, -t / 2 - 2.7);
     stitchMesh(leafG, [inn(LW - ST, S.pocketH), inn(LW - ST, ST), inn(ST, ST), inn(ST, S.pocketH)], 'ステッチ（カードポケット）');
   }
-  function applyCoin(k) { coinK = k; updateStrip(); updateLip(); updateLipStitches(); gengo.forEach(m => m.position.z = lipH(m.userData.s, m.userData.y) + t / 2 + 0.7); }
+  // 中の硬貨（写真のように、開くと見える）
+  const coinMat = new THREE.MeshStandardMaterial({ name: '硬貨', color: 0xc9cbcf, roughness: 0.35, metalness: 0.9 });
+  const coins = [[24, 34, 11.5], [30, 58, 12.5], [42, 44, 11], [36, 72, 10.5]].map(([cs, cy, r], i) => {
+    const g = new THREE.CylinderGeometry(r, r, 1.7, 32); g.rotateX(Math.PI / 2);
+    const m = add(leafG, new THREE.Mesh(g, coinMat), '硬貨'); m.userData = { s: cs, y: cy, k: i }; return m;
+  });
+  function placeCoins() { coins.forEach(m => { const { s: cs, y: cy, k } = m.userData; m.position.set(cs, cy, backH(cs, cy) + thk(cs) / 2 + 0.95 + (k % 2) * coinK * 2.5); m.rotation.y = coinK * 0.35 * (k % 2 ? 1 : -1); }); }
+  placeCoins();
+  function applyCoin(k) { coinK = k; updateStrip(); updateLip(); placeCoins(); updateLipStitches(); gengo.forEach(m => m.position.z = lipH(m.userData.s, m.userData.y) + t / 2 + 0.7); }
 
   // ---------- 開閉 ----------
   let openK = 0;
@@ -4224,7 +4233,7 @@ three/build/three.module.js:
 
   // ---------------- カメラ・操作 ----------------
   let openT = 0, openTarget = 0, coinT = 0, coinTarget = 0;
-  const views = { '斜め': [-170, 120, 250], '正面': [0, 50, 340], '背面': [0, 50, -340], '左（小銭入れの口）': [-340, 50, 0], '右（フラップ）': [340, 50, 0], '上から': [0, 340, 1], '小銭入れを開く': [-250, 170, 200], '開いた内側': [-30, 300, 230] };
+  const views = { '斜め': [-170, 120, 250], '正面': [0, 50, 340], '背面': [0, 50, -340], '左（小銭入れの口）': [-340, 50, 0], '右（フラップ）': [340, 50, 0], '上から': [0, 340, 1], '小銭入れを開く': [-210, 95, 70], '開いた内側': [-30, 300, 230] };
   let lastView = '斜め';
   function setView(k) {
     lastView = k; openTarget = k === '開いた内側' ? 1 : 0; coinTarget = k === '小銭入れを開く' ? 1 : 0;
