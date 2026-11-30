@@ -50,7 +50,13 @@ def main(spec_path):
             a = Image.new("RGB", (500, 600), "white"); a.paste(src, ((500 - src.width) // 2, (600 - src.height) // 2))
             b = Image.open(Path(td) / ("v%d.png" % i)).convert("RGB")
             tile = Image.new("RGB", (1010, 600), "white"); tile.paste(a, (0, 0)); tile.paste(b, (510, 0))
-            m = compare.mask_from_photo(ROOT / v["photo"], fill=False, thr=v.get("sil_thr"))                       # 公開用：写真の部分はシルエットだけ
+            if v.get("sil_poly"):                          # 背景に模様があり明るさで切り分けられない写真は、輪郭を手でなぞった多角形（写真の px）
+                pim = Image.new("L", Image.open(ROOT / v["photo"]).size, 0)
+                for poly in v["sil_poly"]:
+                    ImageDraw.Draw(pim).polygon([tuple(q) for q in poly], fill=255)
+                m = np.asarray(pim) > 0
+            else:
+                m = compare.mask_from_photo(ROOT / v["photo"], fill=False, thr=v.get("sil_thr"))                   # 公開用：写真の部分はシルエットだけ
             sm = Image.fromarray(np.where(m, 40, 245).astype("uint8")).convert("RGB"); sm.thumbnail((500, 600))
             sa = Image.new("RGB", (500, 600), (245, 245, 245)); sa.paste(sm, ((500 - sm.width) // 2, (600 - sm.height) // 2))
             st = Image.new("RGB", (1010, 600), "white"); st.paste(sa, (0, 0)); st.paste(b, (510, 0))

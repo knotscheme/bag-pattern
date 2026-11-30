@@ -384,9 +384,11 @@ def _bell(w, h, n=24):
 from .tpl_pouch import sacoche_fold_pouch  # noqa: E402
 
 from .tpl_dopp import dopp_kit  # noqa: E402
+from .tpl_wallet import card_wallet_spring  # noqa: E402
 
 TEMPLATES = {
     "dopp_kit": dopp_kit,
+    "card_wallet_spring": card_wallet_spring,
     "sacoche_fold_pouch": sacoche_fold_pouch,
     "tote_wrap_body_side_gussets": tote_wrap_body_side_gussets,
     "tote_panels_edge_turned": tote_panels_edge_turned,

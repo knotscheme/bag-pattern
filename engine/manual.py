@@ -434,7 +434,7 @@ def write_manual(pattern: Pattern, out_dir: Path, docs_page_dir: Path | None = N
     sp = pattern.spec
     s, d = sp["settings"], sp["dimensions_cm"]
     import importlib
-    mod_name = {"sacoche_fold_pouch": "manual_pouch", "dopp_kit": "manual_dopp"}.get(sp.get("template"))
+    mod_name = {"sacoche_fold_pouch": "manual_pouch", "dopp_kit": "manual_dopp", "card_wallet_spring": "manual_wallet"}.get(sp.get("template"))
     mod = importlib.import_module("." + mod_name, __package__) if mod_name else None   # 構造ごとの工程・図
     pouch = mod is not None
     manual_pouch = mod

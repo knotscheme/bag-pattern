@@ -1,0 +1,261 @@
+{
+  "id": "wallet01",
+  "name": "カードサイズ ミニウォレット",
+  "plan": {
+    "category": "財布",
+    "status": "型紙・紙試作",
+    "season": "",
+    "material": "オイルレザー（プエブロ風・緑、厚み1.4mm）",
+    "lining": "なし（一枚革・コバ仕上げ）",
+    "hardware": "板バネ口金 10cm、バネホック×2（シルバー）",
+    "features": [
+      "カードより少し大きい縦長（閉じて 64×100×18 mm）",
+      "外装は1枚の帯：リーフ｜左の折り｜背面｜右の折り｜フラップ",
+      "リーフの内側にカードポケット（縦入れ、上辺に V の切り欠き）。閉じたままカードを上から引き出せる",
+      "リーフの外側に小銭入れ（口は左端・全高、板バネ口金で押して開く）",
+      "背面の内側に札を挟む",
+      "フラップが右から前面の 2/3 を覆い、バネホック 2 組で留める"
+    ],
+    "open_questions": [
+      "実寸（高さ 100 mm は推定。写真の縦横比どおりなら 105 mm 前後）",
+      "板バネ口金の長さ・幅",
+      "小銭入れの口の上下にマチがあるか",
+      "札入れ部は挟むだけか、ポケットがあるか"
+    ]
+  },
+  "template": "card_wallet_spring",
+  "source_photos": [
+    "photos/wallet01/1.png",
+    "photos/wallet01/2.png",
+    "photos/wallet01/3.png",
+    "photos/wallet01/4.png",
+    "photos/wallet01/5.png"
+  ],
+  "dimensions_cm": {
+    "width": 6.4,
+    "height": 10.0,
+    "gusset": 1.8
+  },
+  "settings": {
+    "stitch_inset_mm": 3,
+    "stitch_pitch_mm": 3.85,
+    "leather_thickness_mm": 1.4,
+    "leather_density_g_cm3": 0.85,
+    "material_gsm": {
+      "表革": 1190,
+      "表革（薄）": 850
+    },
+    "hardware_g": 12
+  },
+  "observations": [
+    {
+      "item": "外装は1枚の帯（リーフ→左の折り→背面→右の折り→フラップ）。折りに縫い目はない",
+      "evidence": "2 r2c2（左の折り）・1 r1c3〜r3c3（フラップから右の側面へ連続）",
+      "confidence": "高"
+    },
+    {
+      "item": "フラップは右から前面の約 2/3 を覆う。自由端の角は丸く、縁にステッチなし（コバ）",
+      "evidence": "1・4 の px 比（フラップ 365 / 前面 535）、1 r1c2・r3c2",
+      "confidence": "高"
+    },
+    {
+      "item": "バネホック 2 組。フラップの自由端から約 11 mm、上下から約 27 mm。受けはフラップの内側",
+      "evidence": "1 r2c2・r3c2、2 r1c3・r2c3",
+      "confidence": "高"
+    },
+    {
+      "item": "小銭入れはリーフの外側（閉じたとき前面）。口は左端の全高で、板バネ口金を通す。上下の端に蝶番が出る",
+      "evidence": "1 r1c1・r3c2、3 r2c2〜r3c2（口から硬貨）、5 r2c1・r3c1",
+      "confidence": "中"
+    },
+    {
+      "item": "前革の口から約 14 mm の縦ステッチ＝板バネの通し。上下の辺はその右からフラップの下へ縫う",
+      "evidence": "1 r1c2・r2c2・r3c2、4 r2c2",
+      "confidence": "中"
+    },
+    {
+      "item": "カードポケットはリーフの内側。上辺に V の切り欠き、カードは縦入れで上へ出る。左下にロゴ刻印",
+      "evidence": "2 r2c1・r3c1、5 r1c2・r2c2",
+      "confidence": "高"
+    },
+    {
+      "item": "札は背面の内側に置いてリーフで挟む（専用ポケットは見えない）",
+      "evidence": "2 r2c2・r3c2",
+      "confidence": "低"
+    },
+    {
+      "item": "一枚革（裏地なし）。プエブロ風のオイルレザー、ステッチは濃い灰",
+      "evidence": "全写真",
+      "confidence": "高"
+    }
+  ],
+  "parts": {
+    "outer": {
+      "leaf_mm": 62,
+      "fold_left_mm": 11,
+      "fold_right_mm": 19,
+      "flap_mm": 44,
+      "corner_mm": 3,
+      "flap_corner_mm": 8
+    },
+    "card_pocket": {
+      "height_mm": 68,
+      "notch_w_mm": 30,
+      "notch_d_mm": 10
+    },
+    "coin_pocket": {
+      "channel_mm": 14,
+      "open_ends_mm": 16,
+      "bulge_mm": 4.6
+    },
+    "spring": {
+      "length_mm": 100,
+      "width_mm": 8
+    },
+    "snaps": {
+      "from_flap_edge_mm": 11,
+      "from_top_mm": 27,
+      "cap_mm": 12
+    }
+  },
+  "compare": [],
+  "look3d": {
+    "color": "#48652a",
+    "finished_camera": {
+      "camera": [
+        -150,
+        120,
+        230
+      ],
+      "target": [
+        0,
+        48,
+        0
+      ]
+    }
+  },
+  "analysis": "specs/wallet01_analysis.md",
+  "views": [
+    {
+      "photo": "photos/wallet01/1.png",
+      "camera": [
+        -120,
+        55,
+        530
+      ],
+      "target": [
+        0,
+        50,
+        0
+      ],
+      "sil_poly": [
+        [
+          [
+            79,
+            95
+          ],
+          [
+            232,
+            95
+          ],
+          [
+            232,
+            303
+          ],
+          [
+            79,
+            308
+          ]
+        ]
+      ]
+    },
+    {
+      "photo": "photos/wallet01/4.png",
+      "camera": [
+        -95,
+        50,
+        420
+      ],
+      "target": [
+        0,
+        50,
+        0
+      ],
+      "sil_poly": [
+        [
+          [
+            62,
+            72
+          ],
+          [
+            211,
+            72
+          ],
+          [
+            211,
+            276
+          ],
+          [
+            62,
+            280
+          ]
+        ]
+      ]
+    },
+    {
+      "photo": "photos/wallet01/2.png",
+      "camera": [
+        -70,
+        400,
+        400
+      ],
+      "target": [
+        0,
+        0,
+        10
+      ],
+      "open": true,
+      "sil_poly": [
+        [
+          [
+            37,
+            118
+          ],
+          [
+            100,
+            95
+          ],
+          [
+            180,
+            72
+          ],
+          [
+            247,
+            47
+          ],
+          [
+            287,
+            125
+          ],
+          [
+            282,
+            133
+          ],
+          [
+            220,
+            160
+          ],
+          [
+            145,
+            182
+          ],
+          [
+            75,
+            207
+          ]
+        ]
+      ]
+    }
+  ],
+  "_comment": "写真 5 枚の分析（specs/wallet01_analysis.md）から。寸法表なし（「カードより少し大きい」）"
+}

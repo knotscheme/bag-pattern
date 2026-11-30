@@ -22,7 +22,10 @@ def measure(photo):
     ys, xs = np.where(m)
     if len(ys) == 0:
         return None
-    t, b, l, r = compare.body_box(m)
+    try:
+        t, b, l, r = compare.body_box(m)
+    except ValueError:                       # 背景が暗い・模様がある写真は自動では測れない（分析で手で測る）
+        return {"全体の範囲px": [int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max())], "本体の範囲px": None, "注意": "自動測定できず（背景が暗い）"}
     return {"全体の範囲px": [int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max())],
             "本体の範囲px": [int(l), int(t), int(r), int(b)], "本体 高さ/幅": round(float((b - t) / max(1, r - l)), 3)}
 

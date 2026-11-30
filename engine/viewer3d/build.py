@@ -9,8 +9,8 @@ from pathlib import Path
 HERE = Path(__file__).parent
 
 
-VIEWER_JS = {"pouch": "viewer_pouch.js", "dopp": "viewer_dopp.js"}      # 3D の種類 → ビューアのスクリプト
-TEMPLATE_VIEWER = {"sacoche_fold_pouch": "viewer_pouch.js", "dopp_kit": "viewer_dopp.js"}
+VIEWER_JS = {"pouch": "viewer_pouch.js", "dopp": "viewer_dopp.js", "wallet": "viewer_wallet.js"}      # 3D の種類 → ビューアのスクリプト
+TEMPLATE_VIEWER = {"sacoche_fold_pouch": "viewer_pouch.js", "dopp_kit": "viewer_dopp.js", "card_wallet_spring": "viewer_wallet.js"}
 
 
 def spec3d(spec: dict) -> dict:
@@ -24,6 +24,16 @@ def spec3d(spec: dict) -> dict:
                 "handleW": hd["width_mm"], "handleOut": hd["loop_out_mm"], "handleBottom": hd["from_bottom_mm"],
                 "pocketW": ip["opening_mm"], "pocketFromTop": ip["from_top_mm"],
                 "loopW": lp["width_mm"], "loopL": lp["length_mm"], "loopTop": lp["from_top_mm"]}
+    if spec.get("template") == "card_wallet_spring":
+        o, cp, cn, sp_, sn = P["outer"], P["card_pocket"], P["coin_pocket"], P["spring"], P["snaps"]
+        return {"kind": "wallet", "id": spec["id"], "name": spec["name"],
+                "W": d["width"] * 10, "H": d["height"] * 10, "D": d["gusset"] * 10, "t": s.get("leather_thickness_mm", 1.4),
+                "color": spec.get("look3d", {}).get("color", "#5d7d3a"),
+                "leaf": o["leaf_mm"], "foldL": o["fold_left_mm"], "foldR": o["fold_right_mm"], "flap": o["flap_mm"],
+                "rc": o["corner_mm"], "rf": o["flap_corner_mm"], "st": s["stitch_inset_mm"],
+                "pocketH": cp["height_mm"], "notchW": cp["notch_w_mm"], "notchD": cp["notch_d_mm"],
+                "channel": cn["channel_mm"], "openEnds": cn["open_ends_mm"], "bulge": cn["bulge_mm"],
+                "springW": sp_["width_mm"], "snapEdge": sn["from_flap_edge_mm"], "snapTop": sn["from_top_mm"], "snapCap": sn["cap_mm"]}
     if spec.get("template") == "sacoche_fold_pouch":
         fl = P["flap"]
         return {"kind": "pouch", "id": spec["id"], "name": spec["name"],
