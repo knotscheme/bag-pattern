@@ -9,8 +9,21 @@ from pathlib import Path
 HERE = Path(__file__).parent
 
 
+VIEWER_JS = {"pouch": "viewer_pouch.js", "dopp": "viewer_dopp.js"}      # 3D の種類 → ビューアのスクリプト
+TEMPLATE_VIEWER = {"sacoche_fold_pouch": "viewer_pouch.js", "dopp_kit": "viewer_dopp.js"}
+
+
 def spec3d(spec: dict) -> dict:
     d, s, P = spec["dimensions_cm"], spec["settings"], spec["parts"]
+    if spec.get("template") == "dopp_kit":
+        zp, hd, ip, lp = P["zip_panel"], P["handle"], P["inner_pocket"], P["inner_loop"]
+        return {"kind": "dopp", "id": spec["id"], "name": spec["name"],
+                "W": d["width"] * 10, "H": d["height"] * 10, "D": d["gusset"] * 10, "R": spec.get("look3d", {}).get("edge_radius_mm", s.get("corner_radius_mm", 12)),
+                "color": spec.get("look3d", {}).get("color", "#1e1f21"),
+                "band": zp["band_mm"], "zipW": zp["zip_mm"],
+                "handleW": hd["width_mm"], "handleOut": hd["loop_out_mm"], "handleTop": hd["attach_from_top_mm"], "handleBottom": hd["attach_from_bottom_mm"],
+                "pocketW": ip["opening_mm"], "pocketFromTop": ip["from_top_mm"],
+                "loopW": lp["width_mm"], "loopL": lp["length_mm"], "loopTop": lp["from_top_mm"]}
     if spec.get("template") == "sacoche_fold_pouch":
         fl = P["flap"]
         return {"kind": "pouch", "id": spec["id"], "name": spec["name"],
@@ -123,7 +136,7 @@ def write_viewer(spec: dict, out_html: Path, artifact: bool = False):
         "title": spec["name"], "W": s3["W"], "H": s3["H"], "G": s3.get("G", s3.get("D")),
         "spec": json.dumps(s3, ensure_ascii=False),
         "three": (HERE / "three_bundle.js").read_text(encoding="utf-8"),
-        "viewer": (HERE / ("viewer_pouch.js" if s3.get("kind") == "pouch" else "viewer.js")).read_text(encoding="utf-8"),
+        "viewer": (HERE / VIEWER_JS.get(s3.get("kind"), "viewer.js")).read_text(encoding="utf-8"),
     }
     out_html.write_text(html, encoding="utf-8")
 

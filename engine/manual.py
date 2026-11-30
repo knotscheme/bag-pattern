@@ -433,10 +433,12 @@ ol.do {{ margin:0; padding-left:1.4em; display:grid; gap:4px; }}
 def write_manual(pattern: Pattern, out_dir: Path, docs_page_dir: Path | None = None):
     sp = pattern.spec
     s, d = sp["settings"], sp["dimensions_cm"]
-    pouch = sp.get("template") == "sacoche_fold_pouch"
-    if pouch:
-        from . import manual_pouch
-    spec_items = manual_pouch.spec_items(sp) if pouch else [("ヘリ返し", "%g mm" % s["edge_turn_mm"]), ("ステッチ幅", "縁から %g mm" % s["stitch_inset_mm"]),
+    import importlib
+    mod_name = {"sacoche_fold_pouch": "manual_pouch", "dopp_kit": "manual_dopp"}.get(sp.get("template"))
+    mod = importlib.import_module("." + mod_name, __package__) if mod_name else None   # 構造ごとの工程・図
+    pouch = mod is not None
+    manual_pouch = mod
+    spec_items = mod.spec_items(sp) if mod else [("ヘリ返し", "%g mm" % s["edge_turn_mm"]), ("ステッチ幅", "縁から %g mm" % s["stitch_inset_mm"]),
                   ("漉き幅", "%g mm（端 0.4〜0.5）" % s.get("skive_width_mm", 10)), ("革の厚み", "%g mm" % s["leather_thickness_mm"]),
                   ("底中心の縫い代", "%g mm（割り）" % s.get("bottom_seam_allowance_mm", 10)), ("見返し", "%g mm" % s.get("facing_depth_mm", 15)),
                   ("内袋の縫い代", "%g mm" % s.get("lining_seam_allowance_mm", 10)), ("接着", "ゴム系")]
@@ -478,8 +480,8 @@ const { chromium } = require('playwright');
     if prev.exists():
         import base64
         finished = '<img alt="完成イメージ（3D）" src="data:image/png;base64,%s">' % base64.b64encode(prev.read_bytes()).decode()
-    html = PAGE.format(name=e(sp["name"]), W=W_, H=H_, G=G_, finished=finished, joinnote=("開いた状態。内側は1枚の通しパネルで、中央の折り山で柔らかく折れる。" if pouch else "同じ文字の辺を外表で縫う（A・C＝前面の左右、B・D＝背面の左右）。マチの下端は底の左右に回り込む。"),
-                       joinmap=(manual_pouch.overview(W_, H_) if pouch else join_map(W_, H_, G_, H_ + G_ / 2)),
+    html = PAGE.format(name=e(sp["name"]), W=W_, H=H_, G=G_, finished=finished, joinnote=(mod.JOINNOTE if mod else "同じ文字の辺を外表で縫う（A・C＝前面の左右、B・D＝背面の左右）。マチの下端は底の左右に回り込む。"),
+                       joinmap=(mod.overview(W_, H_, G_) if mod else join_map(W_, H_, G_, H_ + G_ / 2)),
                        spec=spec_html, parts="".join(rows), steps="".join(st_html))
     out_html = out_dir / "組み立て説明書.html"
     out_html.write_text(html, encoding="utf-8")

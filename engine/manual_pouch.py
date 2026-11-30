@@ -44,7 +44,10 @@ def sec_strap(sw):
     return _svg(290, 100, "".join(b), "ショルダー")
 
 
-def overview(W, H):
+JOINNOTE = "開いた状態。内側は1枚の通しパネルで、中央の折り山で柔らかく折れる。"
+
+
+def overview(W, H, *_):
     k = 0.9
     x0, w, h = 120, W * k, H * k
     o = ['<svg viewBox="0 0 %d %d" width="%d" height="%d" role="img" aria-label="開いた状態の関係図">' % (x0 * 2 + w, 2 * h + 60, x0 * 2 + w, 2 * h + 60)]

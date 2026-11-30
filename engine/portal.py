@@ -5,7 +5,7 @@ from html import escape
 from pathlib import Path
 
 from .model import Pattern
-from .viewer3d.build import spec3d
+from .viewer3d.build import spec3d, TEMPLATE_VIEWER
 
 HERE = Path(__file__).parent
 
@@ -46,7 +46,8 @@ def write_portal(pattern: Pattern, out_dir: Path, docs_dir: Path, repo_url: str 
         d.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(HERE / "viewer3d" / "three_bundle.js", assets / "three_bundle.js")
     shutil.copyfile(HERE / "viewer3d" / "viewer.js", assets / "viewer.js")
-    shutil.copyfile(HERE / "viewer3d" / "viewer_pouch.js", assets / "viewer_pouch.js")
+    for f in (HERE / "viewer3d").glob("viewer_*.js"):
+        shutil.copyfile(f, assets / f.name)
     dl = []
     for src, dst, label, note in FILES:
         if (out_dir / src).exists():
@@ -136,8 +137,8 @@ def write_portal(pattern: Pattern, out_dir: Path, docs_dir: Path, repo_url: str 
     html = PAGE.format(
         name=e(spec["name"]), chips=chips, parts=parts, hw=hw, areas=areas, checks=checks, steps=steps, obs=obs, notes=notes,
         research=research, downloads=downloads, settings=settings, compare=compare_html, manual=manual_html,
-        ver=__import__("hashlib").md5((HERE / "viewer3d" / ("viewer_pouch.js" if spec.get("template") == "sacoche_fold_pouch" else "viewer.js")).read_bytes()).hexdigest()[:8],
-        viewerjs=("viewer_pouch.js" if spec.get("template") == "sacoche_fold_pouch" else "viewer.js"),
+        ver=__import__("hashlib").md5((HERE / "viewer3d" / TEMPLATE_VIEWER.get(spec.get("template"), "viewer.js")).read_bytes()).hexdigest()[:8],
+        viewerjs=TEMPLATE_VIEWER.get(spec.get("template"), "viewer.js"),
         weight=("%s ＝ <b>約 %.0f g</b>" % (e(wtxt), total)) + ("（公称 %g g、差 %+.0f g）" % (d["weight_g"], total - d["weight_g"]) if d.get("weight_g") else ""),
         spec3d=json.dumps(spec3d(spec), ensure_ascii=False),
         repo=('<a href="%s">%s</a>' % (repo_url, e(repo_url))) if repo_url else "",

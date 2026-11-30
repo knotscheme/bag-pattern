@@ -1,0 +1,180 @@
+{
+  "id": "dopp01",
+  "name": "ダブルジップ トラベルポーチ",
+  "plan": {
+    "category": "トラベルポーチ",
+    "status": "型紙・紙試作",
+    "season": "",
+    "material": "牛革スムース（厚み1.2mm）",
+    "lining": "ナイロンツイル 黒",
+    "hardware": "金属ファスナー5号×2（シルバー）、内ポケット用ファスナー3号、スナップボタン",
+    "features": [
+      "箱形。本体は前・底・後の一枚取り",
+      "上面から左端面まで回り込むダブルジッパー（引き手は左下）",
+      "2本のファスナーの間にステッチ入りの中央ベルト",
+      "左端面に平たい革の持ち手",
+      "内側：ファスナー付き内ポケット（後面）、革ループ（前面）",
+      "稜線に玉縁"
+    ],
+    "open_questions": [
+      "稜線の玉縁がパイピング（芯入り）か中縫いの縫い目だけか",
+      "ファスナーが右端の上で止まるか、右端面にも少し回り込むか",
+      "内ポケットの大きさ"
+    ]
+  },
+  "template": "dopp_kit",
+  "source_photos": [
+    "photos/dopp01/1.png",
+    "photos/dopp01/2.png",
+    "photos/dopp01/3.png",
+    "photos/dopp01/4.png"
+  ],
+  "dimensions_cm": {
+    "width": 23,
+    "height": 13,
+    "gusset": 10
+  },
+  "settings": {
+    "seam_allowance_mm": 8,
+    "stitch_inset_mm": 3,
+    "corner_radius_mm": 20,
+    "leather_thickness_mm": 1.2,
+    "material_gsm": {
+      "表革": 1000,
+      "裏地": 90,
+      "ファスナー": 0
+    },
+    "hardware_g": 60
+  },
+  "observations": [
+    {
+      "item": "本体は前・底・後の一枚取り（底の稜線に縫い目なし）",
+      "evidence": "1 r2c2〜r3c3",
+      "confidence": "中"
+    },
+    {
+      "item": "上面と左端面は一続きのファスナーマチ（脇｜ファスナー｜中央ベルト｜ファスナー｜脇）。ファスナーは左端面を下まで回り込み、引き手は左下",
+      "evidence": "1 r1c1〜r2c1・2 r1c2〜r3c2・3・4",
+      "confidence": "高"
+    },
+    {
+      "item": "中央ベルトの両縁にステッチ",
+      "evidence": "3 r2c2・4 r1c2〜r2c2",
+      "confidence": "高"
+    },
+    {
+      "item": "左端面に平たい革の持ち手（上下2か所で縫い付けたループ）",
+      "evidence": "1 r2c1〜r3c1・2 r2c1〜r3c2",
+      "confidence": "高"
+    },
+    {
+      "item": "右端はファスナーなしの一枚マチ、角は丸い",
+      "evidence": "1 r1c3〜r2c3",
+      "confidence": "中"
+    },
+    {
+      "item": "稜線に丸い玉縁",
+      "evidence": "1 r2c2・2 r2c2",
+      "confidence": "中"
+    },
+    {
+      "item": "内装：黒い布の裏地、後面の内側にファスナーポケット、前面の内側に革ループ（スナップ）",
+      "evidence": "3 r1c2〜r2c1・4 r2c3",
+      "confidence": "中"
+    }
+  ],
+  "parts": {
+    "zip_panel": {
+      "band_mm": 50,
+      "zip_mm": 12,
+      "zip": "5号"
+    },
+    "handle": {
+      "width_mm": 20,
+      "length_mm": 150,
+      "attach_from_top_mm": 18,
+      "attach_from_bottom_mm": 18,
+      "loop_out_mm": 30
+    },
+    "inner_pocket": {
+      "opening_mm": 160,
+      "depth_mm": 90,
+      "from_top_mm": 25,
+      "zip": "3号"
+    },
+    "inner_loop": {
+      "width_mm": 15,
+      "length_mm": 70,
+      "from_top_mm": 40
+    },
+    "piping": {
+      "width_mm": 22,
+      "core_mm": 3
+    }
+  },
+  "compare": [],
+  "look3d": {
+    "color": "#1e1f21",
+    "edge_radius_mm": 20
+  },
+  "analysis": "specs/dopp01_analysis.md",
+  "views": [
+    {
+      "photo": "photos/dopp01/1.png",
+      "camera": [
+        -330,
+        200,
+        430
+      ],
+      "target": [
+        0,
+        55,
+        0
+      ]
+    },
+    {
+      "photo": "photos/dopp01/2.png",
+      "camera": [
+        -260,
+        190,
+        190
+      ],
+      "target": [
+        -80,
+        60,
+        10
+      ]
+    },
+    {
+      "photo": "photos/dopp01/3.png",
+      "camera": [
+        -170,
+        380,
+        320
+      ],
+      "target": [
+        -10,
+        40,
+        10
+      ],
+      "open": true
+    },
+    {
+      "photo": "photos/dopp01/4.png",
+      "camera": [
+        70,
+        340,
+        170
+      ],
+      "target": [
+        0,
+        70,
+        0
+      ],
+      "open": true
+    }
+  ],
+  "_comment": "新商品のひな形（tote01 の値を初期値として持つ）。写真の分析結果で上書きすること。",
+  "dimension_notes": "寸法表：高さ13 × 幅23 × マチ10 cm（商品説明）。写真1の高さ/幅≈0.6 と一致。",
+  "construction_notes": "素材は参考品どおりスムースレザー。上面〜左端面に一続きのファスナーマチ（ダブルジッパー）、左端面に持ち手。"
+}
