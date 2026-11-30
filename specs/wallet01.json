@@ -7,7 +7,7 @@
     "season": "",
     "material": "オイルレザー（プエブロ風・緑、厚み1.4mm）",
     "lining": "なし（一枚革・コバ仕上げ）",
-    "hardware": "板バネ口金 10cm、バネホック×2（シルバー）",
+    "hardware": "板バネ口金 横 90 × 高さ 15 mm、バネホック×2（シルバー）",
     "features": [
       "カードより少し大きい縦長（閉じて 64×100×18 mm）",
       "外装は1枚の帯：リーフ｜左の折り｜背面｜右の折り｜フラップ",
@@ -18,7 +18,6 @@
     ],
     "open_questions": [
       "実寸の高さ（100 mm は推定。写真の縦横比どおりなら 105 mm 前後）",
-      "板バネ口金の長さ・幅",
       "閉じた厚み（18 mm は推定）",
       "小銭入れの口の上下にマチがあるか"
     ]
@@ -114,13 +113,14 @@
       "notch_d_mm": 18
     },
     "coin_pocket": {
-      "channel_mm": 14,
-      "open_ends_mm": 16,
-      "bulge_mm": 3.4
+      "channel_mm": 18,
+      "open_ends_mm": 20,
+      "bulge_mm": 3.4,
+      "channel_len_mm": 84
     },
     "spring": {
-      "length_mm": 100,
-      "width_mm": 8
+      "length_mm": 90,
+      "width_mm": 15
     },
     "snaps": {
       "from_flap_edge_mm": 11,

@@ -48,8 +48,10 @@ def card_wallet_spring(spec: dict) -> Pattern:
         outer.holes.append(((sx, y), 1.5, "ホック 頭"))
     # リーフに付くもの：外側に小銭入れ（独立した袋）、内側にカードポケット（前＋台の 2 枚。台の下が札の差し込み）
     P = LW - 4                                             # 小銭入れの深さ（口 → 袋の折り山）
-    TB = CH                                                # 口の折り返し（板バネのトンネル）
-    HP = H - 2                                             # 小銭入れの高さ（蝶番の分だけ低く）
+    TL = cn.get("channel_len_mm", H - 8)                   # トンネルの長さ（口金を入れる革の部分の横幅）
+    TB = CH + ST                                           # 口の折り返しの長さ（トンネルの内寸 CH＋縫い目の外 ST）
+    HP = min(H - 2, TL + 12)                               # 小銭入れの高さ（トンネルの両側に 6 mm ずつ：口金の端と蝶番が出る所）
+    GAP = max(GAP, CH + 2)                                 # 上下の脇はトンネルより奥から縫う
     outer.stitches.append([(5, (H - HP) / 2 + 4), (5, H - (H - HP) / 2 - 4)])                 # 小銭入れの袋をリーフに留める縫い目（袋の折り山から 1 mm）
     outer.stitches.append([(LW - 8, H - ST), (ST, H - ST), (ST, max(ST, H - cp["height_mm"] - 10))])   # カードポケットの台をリーフに留める（自由端の側と下辺。折りの側は札の口として開ける）
     outer.places.append((rect(4, (H - HP) / 2, LW, H - (H - HP) / 2), "小銭入れの袋（外面）"))
@@ -74,15 +76,18 @@ def card_wallet_spring(spec: dict) -> Pattern:
 
     # ---- 小銭入れ（独立した袋：1 枚を折り山で二つ折り。口は両側とも折り返してトンネル） ----
     LP = 2 * TB + 2 * P
-    cpu = Piece("coin_pouch", "小銭入れ（袋）", LEA, 1, finished=rect(0, 0, LP, HP), cut=rect(0, 0, LP, HP))
+    t0, t1 = (HP - TL) / 2, (HP + TL) / 2                  # 折り返し（トンネル）は横幅 TL だけ。両側は切り落とす
+    pouch_poly = [(0, t0), (TB, t0), (TB, 0), (TB + 2 * P, 0), (TB + 2 * P, t0), (LP, t0), (LP, t1), (TB + 2 * P, t1), (TB + 2 * P, HP), (TB, HP), (TB, t1), (0, t1)]
+    cpu = Piece("coin_pouch", "小銭入れ（袋）", LEA, 1, finished=pouch_poly, cut=pouch_poly)
     cpu.folds += [((TB, 0), (TB, HP), "折り返し（口・前）"), ((TB + P, 0), (TB + P, HP), "折り山（袋の底）"), ((TB + 2 * P, 0), (TB + 2 * P, HP), "折り返し（口・後ろ）")]
     cpu.skives = [rect(0, 0, TB + 4, HP), rect(TB + 2 * P - 4, 0, LP, HP)]
-    cpu.stitches += [[(2 * TB - 2, 0), (2 * TB - 2, HP)], [(2 * P + 2, 0), (2 * P + 2, HP)]]                    # トンネル（前・後ろ）
+    cpu.stitches += [[(TB + CH, t0), (TB + CH, t1)], [(TB + 2 * P - CH, t0), (TB + 2 * P - CH, t1)]]          # トンネル（前・後ろ）：口から CH の線
+    cpu.places += [(rect(TB, t0, TB + CH, t1), "トンネル %g×%g（前）" % (TL, CH)), (rect(TB + 2 * P - CH, t0, TB + 2 * P, t1), "トンネル %g×%g（後ろ）" % (TL, CH))]
     cpu.stitches += [[(TB + GAP, ST), (TB + 2 * P - GAP, ST)], [(TB + GAP, HP - ST), (TB + 2 * P - GAP, HP - ST)]]   # 上下の脇（二つ折りにして前後を一緒に縫う）
     gx = TB + (sn["from_flap_edge_mm"] + (W - FW))          # 口からゲンコまで（前の側）
     for y in (sn["from_top_mm"] - 1, HP - sn["from_top_mm"] + 1):
         cpu.holes.append(((gx, y), 1.5, "ホック ゲンコ"))
-    cpu.notes.append("左半分が前（表に見える）、右半分が後ろ（リーフに貼る）。両端 %g mm を床面側へ折り返してトンネルにする（口から %g mm を縫う）。中央の折り山が袋の底。二つ折りにして上下の脇を縫う（口から %g mm は開ける）" % (TB, TB - 2, GAP))
+    cpu.notes.append("左半分が前（表に見える）、右半分が後ろ（リーフに貼る）。両端の折り返し（横 %g mm・長さ %g mm）を床面側へ折り返し、口から %g mm を縫ってトンネル（内寸 横 %g × 高さ %g mm）にする。口金（%g × %g）の両端 %g mm がトンネルから出て蝶番になる。中央の折り山が袋の底。二つ折りにして上下の脇を縫う（口から %g mm は開ける）" % (TL, TB, CH, TL, CH, sp["length_mm"], sp["width_mm"], (sp["length_mm"] - TL) / 2, GAP))
     pieces.append(cpu)
 
     # ---- ホックの当て革 ------------------------------------------------------
@@ -100,12 +105,13 @@ def card_wallet_spring(spec: dict) -> Pattern:
     checks.append(("フラップがホックの位置に届く", FW > sn["from_flap_edge_mm"] + 6, "フラップ %g mm が前面を覆い、自由端から %g mm にホック" % (FW, sn["from_flap_edge_mm"])))
     checks.append(("右の折り ≥ 閉じた厚み", FR >= T - 0.5, "%g ≥ %g mm" % (FR, T)))
     checks.append(("左の折り ＜ 右の折り（リーフは内側の層だけを包む）", FL < FR, "%g < %g mm" % (FL, FR)))
-    checks.append(("板バネの長さ ≒ 口の長さ（小銭入れの高さ）", abs(sp["length_mm"] - HP) <= 5, "口金 %g mm ／ 口 %g mm" % (sp["length_mm"], HP)))
-    checks.append(("トンネルの内寸 ＞ 板バネの幅", TB - 2 - 1.4 >= sp["width_mm"] + 1, "%g − 2 − 1.4 ≥ %g + 1 mm" % (TB, sp["width_mm"])))
+    checks.append(("口金の両端が蝶番の分だけトンネルから出る（片側 2〜5 mm）", 4 <= sp["length_mm"] - TL <= 10, "口金 %g − トンネル %g ＝ %g mm（片側 %g mm）" % (sp["length_mm"], TL, sp["length_mm"] - TL, (sp["length_mm"] - TL) / 2)))
+    checks.append(("口金が小銭入れの高さに収まる", sp["length_mm"] <= HP, "%g ≤ %g mm" % (sp["length_mm"], HP)))
+    checks.append(("トンネルの内寸の高さ ＞ 口金の高さ（革の厚みを引いて）", CH - 1.4 >= sp["width_mm"] + 1, "%g − 1.4 ≥ %g + 1 mm" % (CH, sp["width_mm"])))
     checks.append(("小銭入れがリーフに収まる", P + 4 <= LW and HP <= H, "深さ %g＋4 ≤ %g、高さ %g ≤ %g mm" % (P, LW, HP, H)))
 
     hardware = [
-        {"name": "板バネ口金（バネ口金）", "qty": 1, "spec": "長さ %g mm・幅 %g mm、蝶番ピン付き（シルバー）" % (sp["length_mm"], sp["width_mm"]), "use": "小銭入れの口"},
+        {"name": "板バネ口金（バネ口金）", "qty": 1, "spec": "横幅 %g mm・高さ %g mm、蝶番ピン付き（シルバー）" % (sp["length_mm"], sp["width_mm"]), "use": "小銭入れの口"},
         {"name": "バネホック", "qty": 2, "spec": "頭 φ%g mm（シルバー）" % sn["cap_mm"], "use": "フラップの留め"},
         {"name": "ろう引き糸", "qty": 1, "spec": "0.55 mm 濃い灰", "use": "ステッチ（縁から %g mm、ピッチ 3.85）" % ST},
         {"name": "刻印", "qty": 1, "spec": "ロゴ 18 × 8 mm 程度", "use": "カードポケットの右下"},

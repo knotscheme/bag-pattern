@@ -33,7 +33,7 @@ def spec3d(spec: dict) -> dict:
                 "rc": o["corner_mm"], "rf": o["flap_corner_mm"], "st": s["stitch_inset_mm"],
                 "pocketH": cp["height_mm"], "notchW": cp["notch_w_mm"], "notchD": cp["notch_d_mm"],
                 "channel": cn["channel_mm"], "openEnds": cn["open_ends_mm"], "bulge": cn["bulge_mm"],
-                "springW": sp_["width_mm"], "snapEdge": sn["from_flap_edge_mm"], "snapTop": sn["from_top_mm"], "snapCap": sn["cap_mm"]}
+                "springW": sp_["width_mm"], "springL": sp_["length_mm"], "channelLen": cn.get("channel_len_mm", 84), "snapEdge": sn["from_flap_edge_mm"], "snapTop": sn["from_top_mm"], "snapCap": sn["cap_mm"]}
     if spec.get("template") == "sacoche_fold_pouch":
         fl = P["flap"]
         return {"kind": "pouch", "id": spec["id"], "name": spec["name"],

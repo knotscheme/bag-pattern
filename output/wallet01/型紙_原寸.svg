@@ -45,7 +45,7 @@
 <path d="M536.750,38.000 L536.750,138.000" fill="none" stroke="#C0392B" stroke-width="0.25" stroke-linejoin="miter" stroke-dasharray="6,1.5,1,1.5"/>
 </g>
 <g id="P03_ステッチ線">
-<path d="M385.750,43.000 L385.750,133.000" fill="none" stroke="#8E44AD" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="0.8,0.8"/>
+<path d="M385.750,44.000 L385.750,132.000" fill="none" stroke="#8E44AD" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="0.8,0.8"/>
 <path d="M434.750,135.000 L383.750,135.000 L383.750,41.000" fill="none" stroke="#8E44AD" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="0.8,0.8"/>
 </g>
 <g id="P03_基準線">
@@ -54,7 +54,7 @@
 <path d="M558.750,38.000 L558.750,44.000" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="1,1"/>
 </g>
 <g id="P03_付け位置">
-<path d="M384.750,39.000 L442.750,39.000 L442.750,137.000 L384.750,137.000 Z" fill="none" stroke="#2E8B57" stroke-width="0.25" stroke-linejoin="miter" stroke-dasharray="2,1"/>
+<path d="M384.750,40.000 L442.750,40.000 L442.750,136.000 L384.750,136.000 Z" fill="none" stroke="#2E8B57" stroke-width="0.25" stroke-linejoin="miter" stroke-dasharray="2,1"/>
 </g>
 <g id="P03_穴">
 <circle cx="569.750" cy="65.000" r="1.5" fill="none" stroke="#000000" stroke-width="0.25" stroke-linejoin="miter"/>
@@ -73,7 +73,7 @@
 <text x="411.750" y="39.500" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">リーフ</text>
 <text x="485.750" y="39.500" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">背面</text>
 <text x="558.750" y="39.500" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">フラップ</text>
-<text x="413.750" y="140.000" font-family="sans-serif" font-size="2.2" text-anchor="middle" fill="#000">小銭入れの袋（外面）</text>
+<text x="413.750" y="139.000" font-family="sans-serif" font-size="2.2" text-anchor="middle" fill="#000">小銭入れの袋（外面）</text>
 <text x="569.750" y="69.500" font-family="sans-serif" font-size="2.2" text-anchor="middle" fill="#000">ホック 頭</text>
 <text x="569.750" y="115.500" font-family="sans-serif" font-size="2.2" text-anchor="middle" fill="#000">ホック 頭</text>
 <text x="480.750" y="82.000" font-family="sans-serif" font-size="3.5" text-anchor="middle" fill="#000">外装（リーフ・背面・フラップ）  表革 ×1</text>
@@ -83,55 +83,61 @@
 </g>
 <g id="P04_小銭入れ_袋">
 <g id="P04_裁断線">
-<path d="M598.750,38.000 L742.750,38.000 L742.750,136.000 L598.750,136.000 Z" fill="none" stroke="#000000" stroke-width="0.35" stroke-linejoin="miter"/>
+<path d="M598.750,44.000 L619.750,44.000 L619.750,38.000 L735.750,38.000 L735.750,44.000 L756.750,44.000 L756.750,128.000 L735.750,128.000 L735.750,134.000 L619.750,134.000 L619.750,128.000 L598.750,128.000 Z" fill="none" stroke="#000000" stroke-width="0.35" stroke-linejoin="miter"/>
 </g>
 <g id="P04_折り線">
-<path d="M612.750,38.000 L612.750,136.000" fill="none" stroke="#C0392B" stroke-width="0.25" stroke-linejoin="miter" stroke-dasharray="6,1.5,1,1.5"/>
-<path d="M670.750,38.000 L670.750,136.000" fill="none" stroke="#C0392B" stroke-width="0.25" stroke-linejoin="miter" stroke-dasharray="6,1.5,1,1.5"/>
-<path d="M728.750,38.000 L728.750,136.000" fill="none" stroke="#C0392B" stroke-width="0.25" stroke-linejoin="miter" stroke-dasharray="6,1.5,1,1.5"/>
+<path d="M619.750,38.000 L619.750,134.000" fill="none" stroke="#C0392B" stroke-width="0.25" stroke-linejoin="miter" stroke-dasharray="6,1.5,1,1.5"/>
+<path d="M677.750,38.000 L677.750,134.000" fill="none" stroke="#C0392B" stroke-width="0.25" stroke-linejoin="miter" stroke-dasharray="6,1.5,1,1.5"/>
+<path d="M735.750,38.000 L735.750,134.000" fill="none" stroke="#C0392B" stroke-width="0.25" stroke-linejoin="miter" stroke-dasharray="6,1.5,1,1.5"/>
 </g>
 <g id="P04_ステッチ線">
-<path d="M624.750,38.000 L624.750,136.000" fill="none" stroke="#8E44AD" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="0.8,0.8"/>
-<path d="M716.750,38.000 L716.750,136.000" fill="none" stroke="#8E44AD" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="0.8,0.8"/>
-<path d="M628.750,41.000 L712.750,41.000" fill="none" stroke="#8E44AD" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="0.8,0.8"/>
-<path d="M628.750,133.000 L712.750,133.000" fill="none" stroke="#8E44AD" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="0.8,0.8"/>
+<path d="M637.750,44.000 L637.750,128.000" fill="none" stroke="#8E44AD" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="0.8,0.8"/>
+<path d="M717.750,44.000 L717.750,128.000" fill="none" stroke="#8E44AD" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="0.8,0.8"/>
+<path d="M639.750,41.000 L715.750,41.000" fill="none" stroke="#8E44AD" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="0.8,0.8"/>
+<path d="M639.750,131.000 L715.750,131.000" fill="none" stroke="#8E44AD" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="0.8,0.8"/>
 </g>
 <g id="P04_漉き線">
-<path d="M598.750,38.000 L616.750,38.000 L616.750,136.000 L598.750,136.000" fill="none" stroke="#D68910" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="4,1,1,1,1,1"/>
-<path d="M724.750,38.000 L742.750,38.000 L742.750,136.000 L724.750,136.000" fill="none" stroke="#D68910" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="4,1,1,1,1,1"/>
+<path d="M598.750,38.000 L623.750,38.000 L623.750,134.000 L598.750,134.000" fill="none" stroke="#D68910" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="4,1,1,1,1,1"/>
+<path d="M731.750,38.000 L756.750,38.000 L756.750,134.000 L731.750,134.000" fill="none" stroke="#D68910" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="4,1,1,1,1,1"/>
+</g>
+<g id="P04_付け位置">
+<path d="M619.750,44.000 L637.750,44.000 L637.750,128.000 L619.750,128.000 Z" fill="none" stroke="#2E8B57" stroke-width="0.25" stroke-linejoin="miter" stroke-dasharray="2,1"/>
+<path d="M717.750,44.000 L735.750,44.000 L735.750,128.000 L717.750,128.000 Z" fill="none" stroke="#2E8B57" stroke-width="0.25" stroke-linejoin="miter" stroke-dasharray="2,1"/>
 </g>
 <g id="P04_穴">
-<circle cx="643.750" cy="64.000" r="1.5" fill="none" stroke="#000000" stroke-width="0.25" stroke-linejoin="miter"/>
-<circle cx="643.750" cy="110.000" r="1.5" fill="none" stroke="#000000" stroke-width="0.25" stroke-linejoin="miter"/>
+<circle cx="650.750" cy="64.000" r="1.5" fill="none" stroke="#000000" stroke-width="0.25" stroke-linejoin="miter"/>
+<circle cx="650.750" cy="108.000" r="1.5" fill="none" stroke="#000000" stroke-width="0.25" stroke-linejoin="miter"/>
 </g>
 <g id="P04_方向">
-<path d="M670.750,102.000 L670.750,142.000" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter"/>
-<path d="M668.750,106.000 L670.750,102.000 L672.750,106.000" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter"/>
-<path d="M668.750,138.000 L670.750,142.000 L672.750,138.000" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter"/>
+<path d="M677.750,101.000 L677.750,141.000" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter"/>
+<path d="M675.750,105.000 L677.750,101.000 L679.750,105.000" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter"/>
+<path d="M675.750,137.000 L677.750,141.000 L679.750,137.000" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter"/>
 </g>
 <g id="P04_文字">
-<text x="612.750" y="85.500" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">折り返し（口・前）</text>
-<text x="670.750" y="85.500" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">折り山（袋の底）</text>
-<text x="728.750" y="85.500" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">折り返し（口・後ろ）</text>
-<text x="643.750" y="68.500" font-family="sans-serif" font-size="2.2" text-anchor="middle" fill="#000">ホック ゲンコ</text>
-<text x="643.750" y="114.500" font-family="sans-serif" font-size="2.2" text-anchor="middle" fill="#000">ホック ゲンコ</text>
-<text x="670.750" y="81.000" font-family="sans-serif" font-size="3.5" text-anchor="middle" fill="#000">小銭入れ（袋）  表革 ×1</text>
-<text x="670.750" y="86.000" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#000">仕上がり 144×98 / 裁断 144×98 mm</text>
-<text x="670.750" y="91.000" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#000">左半分が前（表に見える）、右半分が後ろ（リーフに貼る）。両端 14 mm を床面側へ折り返してトンネルにする（口から 12 mm を縫う）。中央の折り山が袋の底。二つ折りにして上下の脇を縫う（口から 16 mm は開ける）</text>
+<text x="619.750" y="84.500" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">折り返し（口・前）</text>
+<text x="677.750" y="84.500" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">折り山（袋の底）</text>
+<text x="735.750" y="84.500" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">折り返し（口・後ろ）</text>
+<text x="628.750" y="131.000" font-family="sans-serif" font-size="2.2" text-anchor="middle" fill="#000">トンネル 84×18（前）</text>
+<text x="726.750" y="131.000" font-family="sans-serif" font-size="2.2" text-anchor="middle" fill="#000">トンネル 84×18（後ろ）</text>
+<text x="650.750" y="68.500" font-family="sans-serif" font-size="2.2" text-anchor="middle" fill="#000">ホック ゲンコ</text>
+<text x="650.750" y="112.500" font-family="sans-serif" font-size="2.2" text-anchor="middle" fill="#000">ホック ゲンコ</text>
+<text x="677.750" y="80.000" font-family="sans-serif" font-size="3.5" text-anchor="middle" fill="#000">小銭入れ（袋）  表革 ×1</text>
+<text x="677.750" y="85.000" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#000">仕上がり 158×96 / 裁断 158×96 mm</text>
+<text x="677.750" y="90.000" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#000">左半分が前（表に見える）、右半分が後ろ（リーフに貼る）。両端の折り返し（横 84 mm・長さ 21 mm）を床面側へ折り返し、口から 18 mm を縫ってトンネル（内寸 横 84 × 高さ 18 mm）にする。口金（90 × 15）の両端 3 mm がトンネルから出て蝶番になる。中央の折り山が袋の底。二つ折りにして上下の脇を縫う（口から 20 mm は開ける）</text>
 </g>
 </g>
 <g id="P05_ホックの当て革">
 <g id="P05_裁断線">
-<path d="M771.750,38.000 L772.526,38.102 L773.250,38.402 L773.871,38.879 L774.348,39.500 L774.648,40.224 L774.750,41.000 L774.750,49.000 L774.648,49.776 L774.348,50.500 L773.871,51.121 L773.250,51.598 L772.526,51.898 L771.750,52.000 L763.750,52.000 L762.974,51.898 L762.250,51.598 L761.629,51.121 L761.152,50.500 L760.852,49.776 L760.750,49.000 L760.750,41.000 L760.852,40.224 L761.152,39.500 L761.629,38.879 L762.250,38.402 L762.974,38.102 L763.750,38.000 Z" fill="none" stroke="#000000" stroke-width="0.35" stroke-linejoin="miter"/>
+<path d="M785.750,38.000 L786.526,38.102 L787.250,38.402 L787.871,38.879 L788.348,39.500 L788.648,40.224 L788.750,41.000 L788.750,49.000 L788.648,49.776 L788.348,50.500 L787.871,51.121 L787.250,51.598 L786.526,51.898 L785.750,52.000 L777.750,52.000 L776.974,51.898 L776.250,51.598 L775.629,51.121 L775.152,50.500 L774.852,49.776 L774.750,49.000 L774.750,41.000 L774.852,40.224 L775.152,39.500 L775.629,38.879 L776.250,38.402 L776.974,38.102 L777.750,38.000 Z" fill="none" stroke="#000000" stroke-width="0.35" stroke-linejoin="miter"/>
 </g>
 <g id="P05_穴">
-<circle cx="767.750" cy="45.000" r="1.5" fill="none" stroke="#000000" stroke-width="0.25" stroke-linejoin="miter"/>
+<circle cx="781.750" cy="45.000" r="1.5" fill="none" stroke="#000000" stroke-width="0.25" stroke-linejoin="miter"/>
 </g>
 <g id="P05_文字">
-<text x="767.750" y="49.500" font-family="sans-serif" font-size="2.2" text-anchor="middle" fill="#000">ゲンコ</text>
-<text x="760.750" y="57.000" font-family="sans-serif" font-size="3" text-anchor="start" fill="#000">ホックの当て革  表革（薄） ×2</text>
-<text x="760.750" y="61.200" font-family="sans-serif" font-size="2.5" text-anchor="start" fill="#000">仕上がり 14×14 / 裁断 14×14 mm</text>
-<text x="760.750" y="65.400" font-family="sans-serif" font-size="2.5" text-anchor="start" fill="#000">小銭入れの前の内側でゲンコの足を受ける</text>
+<text x="781.750" y="49.500" font-family="sans-serif" font-size="2.2" text-anchor="middle" fill="#000">ゲンコ</text>
+<text x="774.750" y="57.000" font-family="sans-serif" font-size="3" text-anchor="start" fill="#000">ホックの当て革  表革（薄） ×2</text>
+<text x="774.750" y="61.200" font-family="sans-serif" font-size="2.5" text-anchor="start" fill="#000">仕上がり 14×14 / 裁断 14×14 mm</text>
+<text x="774.750" y="65.400" font-family="sans-serif" font-size="2.5" text-anchor="start" fill="#000">小銭入れの前の内側でゲンコの足を受ける</text>
 </g>
 </g>
 </svg>

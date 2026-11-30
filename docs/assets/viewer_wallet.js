@@ -224,7 +224,8 @@
   const CH = S.channel, BUL = S.bulge;
   let coinK = 0;                                                      // 小銭入れの口を押して開いた量（0〜1）。動画 0〜3 秒・ユーザーの写真
   // 板バネがしなって口がレンズ形に開く。前と後ろの両方の口が離れる（前 0.6・後ろ 0.4 の割合）。口から約 22 mm までがしなる
-  const yn = (y) => clamp((y - 1) / (H - 2), 0, 1);                  // 袋の上下の脇（縫い目）で 0
+  const PH = Math.min(H - 2, S.channelLen + 12), PY0 = (H - PH) / 2, PY1 = H - PY0;   // 小銭入れの高さ（トンネル＋両側 6 mm）
+  const yn = (y) => clamp((y - PY0) / (PY1 - PY0), 0, 1);                  // 袋の上下の脇（縫い目）で 0
   const FLAPEDGE = W - FW;                                            // フラップの縁（口から）。ここから先はフラップとホックで押さえられ、ふくらまない
   function bowAt(s, y) { return coinK * 30 * Math.pow(Math.sin(Math.PI * yn(y)), 0.5) * (1 - sstep(2, FLAPEDGE - 1, s)); }   // 両端は脇の縫い目で閉じ、真ん中は丸く大きく開く
   const BACKSHARE = 0.12;                                             // 後ろの口はリーフを押して少しだけ内側へ（最大 約 4 mm。リーフの内側にはカードと札がある）
@@ -237,7 +238,7 @@
   const lip = thickSheet('小銭入れ（前）', 80, 34, [M.fabric, innerMat, edgeMat]);
   const pback = thickSheet('小銭入れ（後ろ）', 60, 30, [M.fabric, innerMat, edgeMat]);
   leafG.add(lip, pback);
-  const PD = LW - 4, PY0 = 1, PY1 = H - 1;                           // 袋の深さ（口→底）と高さ
+  const PD = LW - 4;                           // 袋の深さ（口→底）と高さ
   let mouthEdge = [], foldEdge = null;
   function tubeAlong(name, pts, r, old) {
     const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, r, 10, false);
@@ -277,8 +278,8 @@
   }
 
   // ---------- 板バネ口金の蝶番（口の上下） ----------
-  for (const yy of [-1.2, H + 1.2]) {
-    const g = new THREE.BoxGeometry(10, 2.6, 3.6); g.translate(5.6, yy, t / 2 + 1.6);
+  for (const yy of [H / 2 - S.springL / 2 + 1.2, H / 2 + S.springL / 2 - 1.2]) {   // 口金（横 springL）の両端。トンネルから片側 3 mm 出た所
+    const g = new THREE.BoxGeometry(S.springW + 1, 2.6, 3.6); g.translate((S.springW + 1) / 2 + 0.6, yy, t / 2 + 1.6);
     add(leafG, new THREE.Mesh(g, metal), '板バネ口金 蝶番');
     const p = new THREE.CylinderGeometry(0.7, 0.7, 4.4, 10); p.rotateX(Math.PI / 2); p.translate(1.2, yy, t / 2 + 1.6);
     add(leafG, new THREE.Mesh(p, metal), '蝶番ピン');
