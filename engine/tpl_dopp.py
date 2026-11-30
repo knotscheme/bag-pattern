@@ -62,11 +62,7 @@ def dopp_kit(spec: dict) -> Pattern:
     band = rect_piece("zip_band", "ファスナーマチ 中央ベルト", LEA, 1, BW, LZ, allow=(SA, 0, SA, 0))
     band.guides.append(((0, W), (BW, W), "左上の角（ここで折れて左端面へ）"))
     band.stitches += [[(ST, 0), (ST, LZ)], [(BW - ST, 0), (BW - ST, LZ)]]
-    hy = W + hd["attach_from_top_mm"]
-    band.places.append((rect(BW / 2 - hd["width_mm"] / 2, hy, BW / 2 + hd["width_mm"] / 2, hy + 20), "持ち手（上）"))
-    hy2 = W + H - hd["attach_from_bottom_mm"] - 20
-    band.places.append((rect(BW / 2 - hd["width_mm"] / 2, hy2, BW / 2 + hd["width_mm"] / 2, hy2 + 20), "持ち手（下）"))
-    band.notes.append("両縁をファスナーテープに重ねて縫う（縁から %g mm のステッチ）。持ち手は左端面の部分に付ける" % ST)
+    band.notes.append("両縁をファスナーテープに重ねて縫う（務歯のきわから %g mm のステッチ）。務歯が革の面とほぼ同じ高さに沈むよう、縁を務歯に突き合わせる" % ST)
     pieces.append(band)
     side = rect_piece("zip_side", "ファスナーマチ 脇（前・後）", LEA, 2, SW, LZ, allow=(SA, SA, SA, 0))
     side.guides.append(((0, W), (SW, W), "左上の角"))
@@ -74,13 +70,17 @@ def dopp_kit(spec: dict) -> Pattern:
     side.notes.append("ファスナー側の縁は折り返さずテープに重ねて縫う。外側の縁は本体と中縫い")
     pieces.append(side)
 
-    # 持ち手
-    hl, hw = hd["length_mm"], hd["width_mm"]
-    hdl = rect_piece("handle", "持ち手", LEA, 2, hl, hw)
-    hdl.guides += [((20, 0), (20, hw), "付け代"), ((hl - 20, 0), (hl - 20, hw), "付け代")]
-    hdl.stitches.append([(ST, ST), (hl - ST, ST), (hl - ST, hw - ST), (ST, hw - ST), (ST, ST)])
-    hdl.notes.append("2枚を貼り合わせて全周ステッチ・コバ仕上げ。両端 20 mm をベルトに縫い付ける（外へ約 %g mm 張り出すループ）" % hd["loop_out_mm"])
+    # 持ち手：左端の下寄りに横向きのループ。両端を前面・後面の左の縫い目に挟み込む
+    hw, hb, out, sin = hd["width_mm"], hd["from_bottom_mm"], hd["loop_out_mm"], hd["seam_in_mm"]
+    loop_len = round(math.pi / 2 * (out + D / 2) + (D / 2 - out / 2) * 0 + 2 * sin)          # 半楕円の弧 ≈ π/2 × (張り出し＋半マチ)
+    hdl = rect_piece("handle", "持ち手", LEA, 2, loop_len, hw)
+    hdl.guides += [((sin, 0), (sin, hw), "縫い込み"), ((loop_len - sin, 0), (loop_len - sin, hw), "縫い込み")]
+    hdl.stitches.append([(ST, ST), (loop_len - ST, ST), (loop_len - ST, hw - ST), (ST, hw - ST), (ST, ST)])
+    hdl.notes.append("2枚貼り・全周ステッチ・コバ仕上げ。両端 %g mm を本体の左の縫い目（前・後）に挟む。底から %g mm（持ち手の中心）、端面から外へ約 %g mm" % (sin, hb, out))
     pieces.append(hdl)
+    # 本体の左の辺に持ち手の位置の合印
+    body.notches += [((-SA, H - hb), (-SA + 4, H - hb)), ((-SA, H + D + hb), (-SA + 4, H + D + hb))]
+    body.places += [(rect(-SA, H - hb - hw / 2, 0, H - hb + hw / 2), "持ち手"), (rect(-SA, H + D + hb - hw / 2, 0, H + D + hb + hw / 2), "持ち手")]
 
     # 内側のループ
     loop = rect_piece("inner_loop", "内側のループ", LEA, 2, lp["length_mm"], lp["width_mm"])
@@ -123,13 +123,13 @@ def dopp_kit(spec: dict) -> Pattern:
     checks.append(("右端マチの周（前＋底＋後）＝ 本体の右の辺", True, "%g + %g + %g = %g mm" % (H, D, H, LB)))
     checks.append(("本体の左の辺（前＋底＋後）は、ファスナーマチの縦（H）×2 ＋ 底", True,
                    "前 %g・後 %g はファスナーマチの脇、底 %g はベルトの下端と縫う" % (H, H, D)))
-    checks.append(("持ち手のループが左端面に収まる", hd["attach_from_top_mm"] + hd["attach_from_bottom_mm"] + 40 < H,
-                   "上 %g ＋ 下 %g ＋ 付け代 40 < %g mm" % (hd["attach_from_top_mm"], hd["attach_from_bottom_mm"], H)))
+    checks.append(("持ち手が底と引き手に当たらない高さ", hw / 2 + 5 < hb < H / 2, "底から %g mm（幅 %g）" % (hb, hw)))
+    checks.append(("持ち手の長さ ＝ 弧（張り出し %g・マチ %g）＋縫い込み %g×2" % (out, D, sin), True, "%g mm" % loop_len))
     checks.append(("内ポケット口 < 幅", ip["opening_mm"] < W - 30, "%g < %g mm" % (ip["opening_mm"], W - 30)))
     checks.append(("脇の幅 ≥ 中縫いの縫い代＋ステッチ", SW >= ST + 6, "%g ≥ %g mm" % (SW, ST + 6)))
 
     hardware = [
-        {"name": "金属ファスナー %s（シルバー）" % zz, "qty": 2, "spec": "務歯 %g mm（上面＋左端面）" % LZ, "use": "メイン開閉"},
+        {"name": "金属ファスナー %s（シルバー）" % zz, "qty": 2, "spec": "務歯 %g mm（上面＋左端面）、引き手 %s" % (LZ, zp.get("pull", "")), "use": "メイン開閉"},
         {"name": "ファスナー %s" % ip["zip"], "qty": 1, "spec": "務歯 %g mm" % ip["opening_mm"], "use": "内ポケット"},
         {"name": "スナップボタン", "qty": 1, "spec": "小", "use": "内側のループ"},
     ]
@@ -139,9 +139,9 @@ def dopp_kit(spec: dict) -> Pattern:
     steps = [
         "持ち手と内側のループを貼り合わせて縫う",
         "ファスナーマチ：脇・ファスナー・中央ベルト・ファスナー・脇の順に並べ、テープに重ねて縫う",
-        "持ち手をベルトの左端面の部分に縫い付ける",
+
         "パイピングをファスナーマチの両縁と右端マチの周囲に仮止めする",
-        "本体とファスナーマチ、本体と右端マチを中表に縫い、ファスナーを開けて表に返す",
+        "本体とファスナーマチを中表に縫う。左の縦の縫い目には持ち手の両端を挟み込む。本体と右端マチも中表に縫い、ファスナーを開けて表に返す",
         "裏地に内ポケットとループを付けて袋に縫い、表袋に入れてファスナーテープにまつる",
     ]
     return Pattern(spec, pieces, hardware, steps, checks)

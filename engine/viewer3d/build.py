@@ -21,7 +21,7 @@ def spec3d(spec: dict) -> dict:
                 "W": d["width"] * 10, "H": d["height"] * 10, "D": d["gusset"] * 10, "R": spec.get("look3d", {}).get("edge_radius_mm", s.get("corner_radius_mm", 12)),
                 "color": spec.get("look3d", {}).get("color", "#1e1f21"),
                 "band": zp["band_mm"], "zipW": zp["zip_mm"],
-                "handleW": hd["width_mm"], "handleOut": hd["loop_out_mm"], "handleTop": hd["attach_from_top_mm"], "handleBottom": hd["attach_from_bottom_mm"],
+                "handleW": hd["width_mm"], "handleOut": hd["loop_out_mm"], "handleBottom": hd["from_bottom_mm"],
                 "pocketW": ip["opening_mm"], "pocketFromTop": ip["from_top_mm"],
                 "loopW": lp["width_mm"], "loopL": lp["length_mm"], "loopTop": lp["from_top_mm"]}
     if spec.get("template") == "sacoche_fold_pouch":

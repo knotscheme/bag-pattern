@@ -68,12 +68,20 @@ def sec_zip_panel(SW, ZW, BW):
     return _svg(280, 108, "".join(b), "ファスナーマチの断面")
 
 
-def sec_handle(hl, hw, out):
-    b = ['<path d="M30,20 V120" stroke="%s" stroke-width="5"/>' % LEATHER,
-         '<path d="M34,32 Q%d,32 %d,70 Q%d,108 34,108" fill="none" stroke="%s" stroke-width="5"/>' % (34 + out * 2, 34 + out * 2, 34 + out * 2, LEATHER),
-         '<rect x="31" y="26" width="10" height="14" fill="none" stroke="%s"/>' % STITCH, '<rect x="31" y="100" width="10" height="14" fill="none" stroke="%s"/>' % STITCH,
-         _t(110, 70, "持ち手 %g×%g（2枚貼り）" % (hl, hw)), _t(110, 86, "外へ約 %g mm 張り出す" % out), _t(10, 136, "左端面（中央ベルト）", 9)]
-    return _svg(280, 150, "".join(b), "持ち手の付け方（横から）")
+def sec_handle(D, out, hb):
+    """上から見た左端：持ち手の両端を前後の縦の縫い目に挟み、端面を回り込むループにする。"""
+    k = 1.3
+    x0, z0 = 170, 20
+    b = ['<rect x="%.1f" y="%.1f" width="80" height="%.1f" fill="#e9e5df" stroke="%s"/>' % (x0, z0, D * k, INK),
+         '<path d="M%.1f,%.1f C%.1f,%.1f %.1f,%.1f %.1f,%.1f" fill="none" stroke="%s" stroke-width="6"/>' % (
+             x0 + 2, z0 + 4, x0 - out * k * 1.3, z0 + 4, x0 - out * k * 1.3, z0 + D * k - 4, x0 + 2, z0 + D * k - 4, LEATHER),
+         '<circle cx="%.1f" cy="%.1f" r="4" fill="none" stroke="%s" stroke-width="2"/>' % (x0, z0 + 4, STITCH),
+         '<circle cx="%.1f" cy="%.1f" r="4" fill="none" stroke="%s" stroke-width="2"/>' % (x0, z0 + D * k - 4, STITCH),
+         _t(x0 + 40, z0 + 14, "前面", 9, "middle"), _t(x0 + 40, z0 + D * k - 6, "後面", 9, "middle"), _t(x0 + 40, z0 + D * k / 2, "本体", 10, "middle"),
+         _t(x0 - out * k - 6, z0 + D * k / 2 + 4, "外へ %g mm" % out, 9, "end"),
+         _t(x0 + 90, z0 + 6, "持ち手の端を前後の縦の縫い目に挟む", 9),
+         _t(140, z0 + D * k + 22, "上から見た左端。底から %g mm（持ち手の中心）の高さ" % hb, 9, "middle")]
+    return _svg(300, int(z0 + D * k + 44), "".join(b), "持ち手の付け方（上から）")
 
 
 def build_steps(pattern):
@@ -98,27 +106,23 @@ def build_steps(pattern):
         dict(title="持ち手・内側のループ", parts=["handle", "inner_loop"],
              text=["%s 2枚を貼り合わせ、全周を縫ってコバを磨く。" % ref("handle"),
                    "%s 2枚を貼り合わせて縫い、先端にスナップを打つ。" % ref("inner_loop")],
-             figs=[piece_svg(pc["handle"], max_w=280, max_h=50), sec_handle(hd["length_mm"], hd["width_mm"], hd["loop_out_mm"])],
+             figs=[piece_svg(pc["handle"], max_w=280, max_h=50), sec_handle(D, hd["loop_out_mm"], hd["from_bottom_mm"])],
              check=["持ち手のコバがなめらか"]),
         dict(title="ファスナーマチを組む", parts=["zip_side", "zip_a", "zip_b", "zip_band"],
              text=["%s 2本の引き手を、閉じたときに左端の下（左端面の下）に来る向きにそろえる。" % ref("zip_a").replace("（前）", ""),
-                   "%s（幅 %g）の両縁を2本のファスナーテープに重ねて縫う。" % (ref("zip_band"), BW),
+                   "%s（幅 %g）の両縁をファスナーテープに貼り（ゴム系、中心の印を合わせて中央から端へ）、縁を務歯に突き合わせて、務歯のきわから %g mm を縫う。務歯が革の面とほぼ同じ高さに沈むこと。" % (ref("zip_band"), BW, ST),
                    "%s（幅 %g）を外側のテープに重ねて縫う。全体の幅が %g mm（マチ）になること。" % (ref("zip_side"), SW, D),
                    "ベルトの「左上の角」の線で折り、上面と左端面に分ける。"],
              figs=[piece_svg(pc["zip_band"], max_w=80, max_h=220), sec_zip_panel(SW, ZW, BW)],
              check=["幅 %g mm、長さ %g mm（上面 %g＋左端面 %g）" % (D, W + H, W, H)]),
-        dict(title="持ち手を付ける", parts=["handle", "zip_band"],
-             text=["ベルトの左端面の部分（上から %g mm と下から %g mm）に持ち手の両端 20 mm を重ね、四角くステッチ。" % (hd["attach_from_top_mm"], hd["attach_from_bottom_mm"]),
-                   "外へ約 %g mm 張り出すループにする。" % hd["loop_out_mm"]],
-             figs=[sec_handle(hd["length_mm"], hd["width_mm"], hd["loop_out_mm"])],
-             check=["持ち手がベルトの中央に、まっすぐ付いている"]),
         dict(title="外袋を縫う（中縫い）", parts=["body", "zip_side", "end_right", "piping"],
              text=["パイピングをファスナーマチの両縁と右端マチの周囲に仮止めする（要確認：芯なしの中縫いだけの場合は省く）。",
                    "本体の上辺＝A・下辺＝B をファスナーマチの両脇に、関係図の同じ文字どうしで中表に縫う。左上の角で本体の左辺（前・後の %g mm）へ続けて縫う。" % H,
+                   "左の縦の縫い目を縫うとき、底から %g mm（合印）の位置に持ち手の端 %g mm を、前・後それぞれ中表の間に挟み込んで一緒に縫う（返すと端面を回り込むループになる）。" % (hd["from_bottom_mm"], hd["seam_in_mm"]),
                    "本体の底の左端（D）をファスナーマチの下端（ベルトの端）と縫う。",
                    "本体の右の辺（C）を右端マチの周囲と縫う（合印を合わせ、角R の縫い代に切り込み）。",
                    "ファスナーを開けて表に返し、角を整える。"],
-             figs=[piece_svg(pc["end_right"], hl=[("left", C, "C")], max_w=110, max_h=150), sec_inner_seam()],
+             figs=[piece_svg(pc["end_right"], hl=[("left", C, "C")], max_w=110, max_h=150), sec_inner_seam(), sec_handle(D, hd["loop_out_mm"], hd["from_bottom_mm"])],
              check=["寸法 幅 %g × 高さ %g × マチ %g mm（± 3 mm）" % (W, H, D), "ファスナーが左下まで開閉する"]),
         dict(title="裏地を作って付ける", parts=["lining_body", "lining_end", "lining_left", "inner_pocket", "zip_inner", "inner_loop"],
              text=["%s の後面に内ポケット（口 %g mm、%s）を付ける。" % (ref("lining_body"), ip["opening_mm"], ref("zip_inner")),

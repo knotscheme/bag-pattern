@@ -115,24 +115,26 @@
     return { p: V(-W / 2 - off, H - R - (t - LA - LB), 0), n: V(-1, 0, 0) };
   }
   // 奥行き方向の位置 z では、角の丸み（R）のぶん面が内側へ下がる
+  const dome = (t, z) => { if (t > LA) return 0; const x = W / 2 - t; return 1.5 * Math.max(0, 1 - Math.pow(x / (W / 2), 2)) * Math.max(0, 1 - Math.pow(z / (D / 2), 2)); };   // 上面の盛り上がり
   const sink = (z) => { const e = Math.abs(z) - (D / 2 - R); return e > 0 ? R - Math.sqrt(Math.max(0, R * R - e * e)) : 0; };
   function stripAlong(parent, z0, z1, off, t0, t1, mat, name) {      // 道のりに沿った帯（ベルト・脇・テープ）
     const N = 120, pos = [], idx = [];
-    for (let i = 0; i <= N; i++) { const t = t0 + (t1 - t0) * i / N, a = path(t, off - sink(z0)).p, b = path(t, off - sink(z1)).p; pos.push(a.x, a.y, z0, b.x, b.y, z1); }
+    for (let i = 0; i <= N; i++) { const t = t0 + (t1 - t0) * i / N, a = path(t, off - sink(z0) + dome(t, z0)).p, b = path(t, off - sink(z1) + dome(t, z1)).p; pos.push(a.x, a.y, z0, b.x, b.y, z1); }
     for (let i = 0; i < N; i++) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
     return add(parent, new THREE.Mesh(g, mat), name);
   }
   function teethAlong(parent, z, off, t0, t1) {
     for (let t = t0; t < t1; t += 1.7) {
-      const o = (Math.round(t / 1.7) % 2) ? 1.1 : -1.1, { p, n } = path(t, off - sink(z + o * 0.8));
+      const o = (Math.round(t / 1.7) % 2) ? 1.1 : -1.1, { p, n } = path(t, off - sink(z + o * 0.8) + dome(t, z));
       const m = rbox(parent, '務歯', 1.2, 1.1, 2.4, metal, 0.25); m.position.set(p.x, p.y, z + o * 0.8);
       m.quaternion.setFromUnitVectors(V(0, 1, 0), n);
     }
   }
   function pullAt(parent, at, down, name) {                          // 金属スライダー＋小さな引き手
-    rbox(parent, name + ' スライダー', 7, 5, 9, metal, 1.5).position.copy(at);
-    const tab = rbox(parent, name + ' 引き手', 1.6, 13, 5, metal, 0.8); tab.position.copy(at.clone().add(down.clone().multiplyScalar(11)));
+    rbox(parent, name + ' スライダー', 5, 7, 8, metal, 1.5).position.copy(at);
+    const tab = rbox(parent, name + ' 引き手（革タブ）', 6, 3, 32, M.fabric, 1.2);    // 細長い黒い革タブ
+    tab.position.copy(at.clone().add(down.clone().multiplyScalar(19))); tab.lookAt(tab.position.clone().add(down));
   }
 
   // ---------------- 閉じた状態（角の丸い一つの箱） ----------------
@@ -146,18 +148,25 @@
     g.computeVertexNormals();
     add(closed, new THREE.Mesh(g, M.fabric), '本体').position.set(0, H / 2, 0); }
   // ファスナーマチ（上面＋左端面）：ベルトのステッチ、2本のファスナー、引き手（左下）
+  // ファスナー：革と革の間に沈む（テープは面より下、務歯の頭は面とほぼ同じ高さ）。両脇の革の縁は丸く巻き込む
+  const T0 = R * 0.75;                                              // 右の上の角（丸み）の手前でファスナーマチが終わる
+  const tapeMat = new THREE.MeshStandardMaterial({ color: 0x111112, roughness: 0.9, side: THREE.DoubleSide });
   for (const s of [-1, 1]) {
-    stripAlong(closed, s * (zc - ZW / 2), s * (zc + ZW / 2), 0.15, 0, L - 8, new THREE.MeshStandardMaterial({ color: 0x111112, roughness: 0.9, side: THREE.DoubleSide }), 'ファスナーテープ');
-    teethAlong(closed, s * zc, 0.6, 2, L - 10);
-    for (const zz of [s * (BW / 2 - 3), s * (zc + ZW / 2 + 3)]) {
-      const pts = []; for (let i = 0; i <= 60; i++) pts.push(path((L - 6) * i / 60, 0.35 - sink(zz)).p.setZ(zz)); stitch(closed, pts);
+    stripAlong(closed, s * (zc - ZW / 2 - 0.5), s * (zc + ZW / 2 + 0.5), -0.2, T0, L - 6, tapeMat, 'ファスナーテープ');
+    teethAlong(closed, s * zc, 0.45, T0 + 2, L - 8);
+    for (const ze of [s * (zc - ZW / 2), s * (zc + ZW / 2)]) {       // 革の縁（ファスナーへ巻き込む）
+      const pts = []; for (let i = 0; i <= 90; i++) { const t = T0 + (L - 4 - T0) * i / 90; pts.push(path(t, 0.15 - sink(ze) + dome(t, ze)).p.setZ(ze)); }
+      add(closed, new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 240, 1.1, 6, false), M.fabric), '革の縁');
     }
-    pullAt(closed, V(-W / 2 - 3.5 + sink(zc), 9, s * zc), V(0, -0.3, 0).add(V(-0.3, 0, 0)).normalize(), s > 0 ? '前' : '後');
+    for (const zz of [s * (zc - ZW / 2 - 3), s * (zc + ZW / 2 + 3)]) {
+      const pts = []; for (let i = 0; i <= 60; i++) { const t = T0 + (L - 6 - T0) * i / 60; pts.push(path(t, 0.35 - sink(zz) + dome(t, zz)).p.setZ(zz)); } stitch(closed, pts);
+    }
+    pullAt(closed, V(-W / 2 - 1 + sink(zc), 14, s * zc), V(-0.85, -0.5, s * 0.12).normalize(), s > 0 ? '前' : '後');
   }
   // 稜線の玉縁（ファスナーマチの両縁・右端マチの周囲）
   const pip = (pts, name) => add(closed, new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 200, 1.5, 8, false), M.webbing), name);
   for (const s of [-1, 1]) {
-    const pts = []; for (let i = 0; i <= 80; i++) pts.push(path(L * i / 80, -R * 0.29).p.setZ(s * (D / 2 - R * 0.29)));
+    const pts = []; for (let i = 0; i <= 80; i++) pts.push(path(T0 + (L - T0) * i / 80, -R * 0.29).p.setZ(s * (D / 2 - R * 0.29)));
     pts.push(V(-W / 2 + R * 0.29, R * 0.29, s * (D / 2 - R * 0.29)));
     pip(pts, '玉縁（ファスナーマチ）');
   }
@@ -167,16 +176,20 @@
     pip(pts, '玉縁（右端）'); }
   // 持ち手（左端面のベルトの上、上下2か所で縫い付けたループ）
   const handle = grp('持ち手', bag);
-  { const hw = S.handleW, out = S.handleOut, yt = H - S.handleTop - 10, yb = S.handleBottom + 10, x0 = -W / 2 - 0.8;
-    const c = new THREE.CatmullRomCurve3([V(x0, yt, 0), V(x0 - out * 0.7, yt - 8, 0), V(x0 - out, (yt + yb) / 2, 0), V(x0 - out * 0.7, yb + 8, 0), V(x0, yb, 0)]);
-    const N = 80, pos = [], idx = [];
-    for (let i = 0; i <= N; i++) { const p = c.getPointAt(i / N); for (const s of [-1, 1]) pos.push(p.x, p.y, s * hw / 2); }
+  { const hw = S.handleW, out = S.handleOut, y = S.handleBottom, xe = -W / 2 + R * 0.45, xo = -W / 2 - out;
+    const c = new THREE.CatmullRomCurve3([V(xe, y, D / 2 - 1), V(-W / 2 - out * 0.45, y, D / 2 + 3), V(xo, y, D / 4), V(xo - 2, y, 0),
+      V(xo, y, -D / 4), V(-W / 2 - out * 0.45, y, -D / 2 - 3), V(xe, y, -D / 2 + 1)]);
+    const N = 120, pos = [], idx = [];
+    for (let i = 0; i <= N; i++) { const p = c.getPointAt(i / N); for (const s of [-1, 1]) pos.push(p.x, p.y + s * hw / 2, p.z); }
     for (let i = 0; i < N; i++) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
     const strapMat = M.fabric.clone(); strapMat.side = THREE.DoubleSide;
-    add(handle, new THREE.Mesh(g, strapMat), '持ち手');
-    for (const y of [yt, yb]) { rbox(handle, '持ち手の付け根', 3, 20, hw, M.fabric, 1).position.set(x0 - 1, y, 0);
-      stitch(handle, [V(x0 - 2.6, y - 8, -hw / 2 + 2.5), V(x0 - 2.6, y + 8, -hw / 2 + 2.5), V(x0 - 2.6, y + 8, hw / 2 - 2.5), V(x0 - 2.6, y - 8, hw / 2 - 2.5), V(x0 - 2.6, y - 8, -hw / 2 + 2.5)]); } }
+    add(handle, new THREE.Mesh(g, strapMat), '持ち手（縫い目に挟んだループ）');
+    for (const s of [-1, 1]) {                                     // 持ち手の両縁のステッチ（外側の面）
+      const pts = []; for (let i = 0; i <= 60; i++) { const t = 0.04 + 0.92 * i / 60, p = c.getPointAt(t), tg = c.getTangentAt(t), nrm = tg.clone().cross(V(0, 1, 0)).normalize();
+        pts.push(p.clone().add(V(0, s * (hw / 2 - 2.5), 0)).addScaledVector(nrm, -0.6)); }
+      stitch(handle, pts);
+    } }
 
   // ---------------- 開いた状態（前のファスナーを開け、前面が外へ倒れる） ----------------
   const opened = grp('開いた状態', bag); opened.visible = false;
