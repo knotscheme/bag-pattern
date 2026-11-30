@@ -1,8 +1,9 @@
 """組み立て説明書：カードサイズ ミニウォレット（card_wallet_spring）の工程・図。"""
 from .manual import piece_svg, _svg, _t, INK, MUTE, LEATHER, STITCH, JOIN
 
-JOINNOTE = ("閉じたときの重なり（上から見た断面）。外装の帯がリーフ → 左の折り → 背面 → 右の折り → フラップと回り、"
-            "リーフの内側にカードポケット、外側に小銭入れの前革が重なる。小銭入れの口は左端（板バネ口金）。フラップはホックで前革に留める。")
+JOINNOTE = ("閉じたときの重なり（上から見た断面）。外装の帯がリーフ → 左の折り → 背面 → 右の折り → フラップと回る。"
+            "リーフの外側に独立した小銭入れの袋（口は左端・板バネ）、内側にカードポケット（前＋台）を直接付ける。"
+            "二つ折りの札は左の折りをまたぎ、片側を台の下に差して固定、もう片側は背面に重なる。フラップはホックで小銭入れの前に留める。")
 
 
 def spec_items(sp):
@@ -14,52 +15,59 @@ def spec_items(sp):
 
 def overview(W, H, G):
     """閉じた状態を上から見た断面（層の重なり）。z は誇張。"""
-    k, kz = 3.2, 6.0
-    x0, y0 = 70, 40
+    k, kz = 3.2, 6.6
+    x0, y0 = 70, 34
     w = W * k
-    zb, zl, zc, zf = 0.7, 9.7, 15.7, 17.1            # 背面・リーフ・前革・フラップの中心（mm、背面の外側 0）
+    Z = dict(back=0.7, billL=2.3, cfront=3.6, cbase=7.0, billU=8.3, leaf=9.7, pback=11.1, pfront=15.7, flap=17.1)
     def Y(z): return y0 + (G - z) * kz + 10
-    o = ['<svg viewBox="0 0 420 300" width="420" height="300" role="img" aria-label="閉じた状態の断面（層の重なり）">']
-    def band(x1, x2, z, col=LEATHER, wdt=4):
-        o.append('<path d="M%.1f,%.1f H%.1f" stroke="%s" stroke-width="%g" stroke-linecap="round"/>' % (x1, Y(z), x2, col, wdt))
-    def arc(x, z1, z2, side):
+    o = ['<svg viewBox="0 0 440 320" width="440" height="320" role="img" aria-label="閉じた状態の断面（層の重なり）">']
+    def band(x1, x2, z, col=LEATHER, wdt=4, dash=None):
+        o.append('<path d="M%.1f,%.1f H%.1f" stroke="%s" stroke-width="%g"%s stroke-linecap="round"/>' % (x1, Y(z), x2, col, wdt, ' stroke-dasharray="%s"' % dash if dash else ""))
+    def arc(x, z1, z2, side, col=LEATHER, wdt=4):
         r = (z2 - z1) / 2 * kz
-        o.append('<path d="M%.1f,%.1f A%.1f,%.1f 0 0 %d %.1f,%.1f" fill="none" stroke="%s" stroke-width="4"/>' % (x, Y(z1), r * 0.9, r, 0 if side > 0 else 1, x, Y(z2), LEATHER))
-    band(x0, x0 + w, zb); arc(x0, zb, zl, -1); band(x0, x0 + w * 62 / W, zl)                       # 背面・左の折り・リーフ
-    arc(x0 + w, zb, zf, 1); band(x0 + w - 44 * k, x0 + w, zf)                                   # 右の折り・フラップ
-    band(x0 + 2, x0 + w * 62 / W, zc, "#7f9a5a")                                                # 小銭入れ 前革
-    band(x0 + 3, x0 + w * 62 / W, zl - 2.2, "#8fa86c", 3)                                       # カードポケット
-    o.append('<path d="M%.1f,%.1f H%.1f" stroke="#c9b089" stroke-width="5" stroke-dasharray="2 1"/>' % (x0 + 30, Y(3), x0 + w - 20))   # 札
-    for x in (x0 + 4, x0 + 4):
-        o.append('<rect x="%.1f" y="%.1f" width="6" height="%.1f" fill="#9aa0a6"/>' % (x0 + 1, Y(zc + 0.6), (zc - zl - 0.4) * kz))
-    sx = x0 + 31 * k
-    o.append('<circle cx="%.1f" cy="%.1f" r="5" fill="#9aa0a6" stroke="%s"/>' % (sx, Y(zf + 0.8), INK))
-    o.append('<ellipse cx="%.1f" cy="%.1f" rx="16" ry="%.1f" fill="none" stroke="%s" stroke-dasharray="2 2"/>' % (x0 + 40 * k, Y((zl + zc) / 2), (zc - zl) / 2 * kz - 3, MUTE))
-    labels = [(x0 + w + 64, Y(zf), "フラップ"), (x0 + w + 64, Y(zc), "小銭入れ 前革"), (x0 + w + 64, Y(zl), "リーフ"),
-              (x0 + w + 64, Y(zl - 2.2), "カードポケット"), (x0 + w + 64, Y(3), "札"), (x0 + w + 64, Y(zb), "背面")]
-    for i, (lx, ly, lab) in enumerate(labels):                      # 文字は等間隔に並べ、細い引き出し線で層へ
-        ty = Y(zf) - 16 + i * 16
-        o.append('<path d="M%.1f,%.1f L%.1f,%.1f" stroke="%s" stroke-width="0.6"/>' % (x0 + w - 6, ly, lx - 4, ty, MUTE))
+        o.append('<path d="M%.1f,%.1f A%.1f,%.1f 0 0 %d %.1f,%.1f" fill="none" stroke="%s" stroke-width="%g"/>' % (x, Y(z1), r * 0.9, r, 0 if side > 0 else 1, x, Y(z2), col, wdt))
+    X = lambda mm: x0 + mm * k
+    band(X(0), X(W), Z["back"]); arc(X(0), Z["back"], Z["leaf"], -1); band(X(0), X(62), Z["leaf"])          # 背面・左の折り・リーフ
+    arc(X(W), Z["back"], Z["flap"], 1); band(X(W - 44), X(W), Z["flap"])                                      # 右の折り・フラップ
+    POU = "#6f8c4a"
+    band(X(1), X(58), Z["pback"], POU); band(X(1), X(58), Z["pfront"], POU); arc(X(58), Z["pback"], Z["pfront"], 1, POU)   # 小銭入れの袋（右が袋の底）
+    for z in (Z["pback"], Z["pfront"]):                                                                       # 口の折り返し（トンネル）と板バネ
+        o.append('<rect x="%.1f" y="%.1f" width="%.1f" height="3" fill="#9aa0a6"/>' % (X(1.5), Y(z) - 1.5 + (2.4 if z == Z["pfront"] else -2.4), 9 * k))
+    CB = "#8fa86c"
+    band(X(3), X(59), Z["cbase"], CB, 3); band(X(3), X(59), Z["cfront"], CB, 3)                                # カードポケット 台・前
+    o.append('<path d="M%.1f,%.1f H%.1f" stroke="#3b6fb6" stroke-width="5" opacity="0.55"/>' % (X(6), (Y(Z["cbase"]) + Y(Z["cfront"])) / 2, X(56)))   # カード
+    BILL = "#c9a24a"
+    o.append('<path d="M%.1f,%.1f H%.1f A%.1f,%.1f 0 0 1 %.1f,%.1f H%.1f" fill="none" stroke="%s" stroke-width="3" stroke-dasharray="3 1.5"/>'
+             % (X(48), Y(Z["billU"]), X(1.5), (Z["billU"] - Z["billL"]) / 2 * kz, (Z["billU"] - Z["billL"]) / 2 * kz, X(1.5), Y(Z["billL"]), X(48), BILL))   # 二つ折りの札（左の折りをまたぐ）
+    sx = X(31)
+    o.append('<circle cx="%.1f" cy="%.1f" r="5" fill="#9aa0a6" stroke="%s"/>' % (sx, Y(Z["flap"] + 0.8), INK))
+    o.append('<ellipse cx="%.1f" cy="%.1f" rx="18" ry="%.1f" fill="none" stroke="%s" stroke-dasharray="2 2"/>' % (X(36), Y((Z["pback"] + Z["pfront"]) / 2), (Z["pfront"] - Z["pback"]) / 2 * kz - 4, MUTE))
+    o.append(_t(X(36), Y((Z["pback"] + Z["pfront"]) / 2) + 3, "硬貨", 9, "middle"))
+    labels = [("flap", "フラップ"), ("pfront", "小銭入れ（前）"), ("pback", "小銭入れ（後ろ）"), ("leaf", "リーフ"), ("billU", "札（台の下に差す側）"),
+              ("cbase", "カードポケット 台"), ("cfront", "カードポケット 前"), ("billL", "札（背面に重なる側）"), ("back", "背面")]
+    lx = x0 + w + 58
+    for i, (key, lab) in enumerate(labels):
+        ty = 26 + i * 17
+        o.append('<path d="M%.1f,%.1f L%.1f,%.1f" stroke="%s" stroke-width="0.6"/>' % (x0 + w - 4, Y(Z[key]), lx - 4, ty, MUTE))
         o.append(_t(lx, ty + 3, lab, 9.5))
-    o.append(_t(x0 - 8, Y(zc) - 14, "口（板バネ）", 9, "end")); o.append(_t(x0 - 8, Y(zb) + 16, "左の折り", 9, "end"))
-    o.append(_t(x0 + w, Y(zb) + 30, "右の折り", 9, "middle")); o.append(_t(sx, Y(zf) - 12, "ホック", 9, "middle"))
-    o.append(_t(x0 + 40 * k, Y((zl + zc) / 2) + 3, "硬貨", 9, "middle"))
-    o.append(_t(210, 288, "厚みは誇張（幅 %g mm・閉じた厚み %g mm）" % (W, G), 9, "middle", MUTE))
+    o.append(_t(x0 - 8, Y(Z["pfront"]) - 8, "口（板バネ）", 9, "end")); o.append(_t(x0 - 8, Y(Z["back"]) + 18, "左の折り", 9, "end"))
+    o.append(_t(X(W), Y(Z["back"]) + 32, "右の折り", 9, "middle")); o.append(_t(sx, Y(Z["flap"]) - 12, "ホック", 9, "middle"))
+    o.append(_t(220, 308, "厚みは誇張（幅 %g mm・閉じた厚み %g mm）。青＝カード、黄の点線＝二つ折りの札" % (W, G), 9, "middle", MUTE))
     o.append("</svg>")
     return "".join(o)
 
 
 def sec_channel(CH, SW):
-    """口の断面：前革は口の縁を折り返してトンネル、リーフ側は通しを縫い付け。左が口。"""
-    b = ['<path d="M230,40 H40 A10,10 0 0 0 40,60 H112" fill="none" stroke="%s" stroke-width="4"/>' % LEATHER,   # 前革（折り返し）
-         '<path d="M230,104 H34" stroke="%s" stroke-width="4"/>' % LEATHER,                                             # リーフ
-         '<path d="M34,94 H110" stroke="#8fa86c" stroke-width="3"/>',                                                    # 通し
-         '<rect x="46" y="47" width="54" height="5" fill="#9aa0a6"/>', '<rect x="46" y="97" width="54" height="4" fill="#9aa0a6"/>',
-         '<path d="M106,30 V70 M38,86 V112 M106,86 V112" stroke="%s" stroke-width="1.6" stroke-dasharray="3 2"/>' % STITCH]
-    b += [_t(240, 44, "前革"), _t(240, 108, "リーフ（外面）"), _t(120, 66, "折り返し %g mm" % CH, 9), _t(120, 90, "通し", 9),
-          _t(73, 80, "板バネ %g" % SW, 9, "middle"), _t(22, 54, "口", 10, "end"),
-          _t(150, 128, "前革の口は折り山（丸い縁）", anchor="middle"), _t(150, 142, "2 本の板バネを差し、上下の蝶番をピンで留める", anchor="middle")]
-    return _svg(300, 172, "".join(b), "小銭入れの口の断面")
+    """口の断面：小銭入れの前・後ろとも、口の縁を折り返してトンネルにし、板バネを通す。左が口。"""
+    b = ['<path d="M240,34 H44 A10,10 0 0 0 44,54 H112" fill="none" stroke="%s" stroke-width="4"/>' % LEATHER,          # 前
+         '<path d="M240,110 H44 A10,10 0 0 1 44,90 H112" fill="none" stroke="%s" stroke-width="4"/>' % LEATHER,         # 後ろ
+         '<rect x="50" y="41" width="54" height="5" fill="#9aa0a6"/>', '<rect x="50" y="98" width="54" height="5" fill="#9aa0a6"/>',
+         '<path d="M108,24 V64 M108,80 V120" stroke="%s" stroke-width="1.6" stroke-dasharray="3 2"/>' % STITCH,
+         '<path d="M240,124 H30" stroke="#6b6f74" stroke-width="3" stroke-dasharray="6 3"/>']
+    b += [_t(248, 38, "小銭入れ（前）"), _t(248, 114, "小銭入れ（後ろ）"), _t(248, 128, "リーフ", 9, col=MUTE), _t(120, 60, "折り返し %g mm" % CH, 9),
+          _t(77, 74, "板バネ %g" % SW, 9, "middle"), _t(26, 74, "口", 10, "end"),
+          _t(160, 148, "前・後ろとも口は折り山（丸い縁）", anchor="middle"), _t(160, 162, "2 本の板バネを差し、上下の蝶番をピンで留める", anchor="middle")]
+    return _svg(330, 186, "".join(b), "小銭入れの口の断面")
 
 
 def sec_snap():
@@ -86,34 +94,35 @@ def build_steps(pattern):
     lt = LW + FL + W + FR + FW
     return [
         dict(title="裁断・下準備", parts=list(pc),
-             text=["全パーツを型紙どおりに裁つ（裁ち切り。縫い代なし）。%s は 1.4 mm、カードポケット・通し・当て革は 1.0 mm に漉く。" % ref("outer"),
+             text=["全パーツを型紙どおりに裁つ（裁ち切り。縫い代なし）。%s は 1.4 mm、カードポケット（前・台）・当て革は 1.0 mm に漉く。" % ref("outer"),
                    "%s の折り（左 %g mm・右 %g mm）の床面を、幅いっぱいに 0.8 mm 程度へ漉くと折りやすい。" % (ref("outer"), FL, FR),
                    "床面を処理し、コバを磨く。%s の上辺（V の切り欠き）は付ける前に仕上げ、右下に刻印を打つ。" % ref("card_pocket"),
                    "型紙は内側（開いた状態で上を向く面）から見た図。ホック・ステッチの位置を銀ペンで写す。"],
              figs=[piece_svg(pc["outer"], hl=[([(LW, 0), (LW, H)], A, "折"), ([(LW + FL + W + FR, 0), (LW + FL + W + FR, H)], B, "折")], max_w=330, max_h=170)],
              check=["外装の長さ %g mm（リーフ %g＋左の折り %g＋背面 %g＋右の折り %g＋フラップ %g）、高さ %g mm" % (lt, LW, FL, W, FR, FW, H)]),
-        dict(title="板バネのトンネルを作る", parts=["coin_front", "channel", "outer"],
-             text=["%s の口側 %g mm（折り返し線から先）を 0.8 mm に漉き、床面側へ折り返して貼る。口の縁は丸い折り山になる（切り目にしない）。" % (ref("coin_front"), cn["channel_mm"]),
-                   "折り返しの縁から 2 mm（口から %g mm）を縫う。これが表から見える縦のステッチになる。" % (cn["channel_mm"] - 2),
-                   "%s を、リーフの外面の口側（左の折りのきわ）に貼り、両縁を縫う。こちらは小銭入れの中に隠れる。" % ref("channel"),
-                   "どちらにも板バネ（幅 %g）がすっと通ること。" % spr["width_mm"]],
-             figs=[sec_channel(cn["channel_mm"], spr["width_mm"]), piece_svg(pc["coin_front"], max_w=170, max_h=170)],
-             check=["板バネが両方のトンネルに引っかからずに入る（仮に差して確かめる）"]),
-        dict(title="ホックを打つ", parts=["outer", "coin_front", "snap_pad"],
-             text=["フラップの自由端から %g mm・上下から %g mm に、ホックの頭（バネ側）を打つ。" % (sn["from_flap_edge_mm"], sn["from_top_mm"]),
-                   "%s の同じ位置（口から %g mm）に、内側へ %s を当ててゲンコを打つ。" % (ref("coin_front"), W - FW + sn["from_flap_edge_mm"], ref("snap_pad")),
-                   "ゲンコの位置は、仮に折って閉じた状態でフラップの頭に合わせて決めるのが確実。"],
-             figs=[sec_snap()],
-             check=["閉じたとき、フラップが前面と平行に重なり、ホックが無理なく留まる"]),
-        dict(title="前革・リーフ・カードポケットを縫う", parts=["coin_front", "outer", "card_pocket"],
-             text=["リーフの内側に %s（下と左右をそろえる）、外側に %s を重ね、縁を貼って仮止めする。口の側（左の折りの側）の上下 %g mm には接着剤を付けない。" % (ref("card_pocket"), ref("coin_front"), cn["open_ends_mm"]),
-                   "口の上端（口から %g mm）から、上辺 → 自由端 → 下辺を U 字に、縁から %g mm で一周縫う（3 枚を一度に）。" % (cn["open_ends_mm"], ST),
-                   "カードポケットの口側の縁は、リーフ側の通しのステッチと一緒に縫われる（口から 2 mm）。",
-                   "縫い終わりは返し縫い 2 目。コバを 3 枚まとめて磨き直す。"],
-             figs=[piece_svg(pc["card_pocket"], max_w=150, max_h=170)],
-             check=["カード（54 × 85.6）が縦に入り、上へ %g mm 出る" % round(85.6 - cp["height_mm"], 1), "小銭入れの口が全高で開く"]),
-        dict(title="板バネ口金を付ける・仕上げ", parts=["outer"],
-             text=["板バネ口金（%g mm）の 2 本を、前革側とリーフ側の通しにそれぞれ差し込み、上下の蝶番をピンで留める（ピンの頭をかしめる）。" % spr["length_mm"],
+        dict(title="小銭入れの袋を作る（独立した袋）", parts=["coin_pouch", "snap_pad"],
+             text=["%s の両端 %g mm（口の折り返し）を 0.8 mm に漉き、床面側へ折り返して貼る。口の縁は丸い折り山になる。" % (ref("coin_pouch"), cn["channel_mm"]),
+                   "折り返しの縁から 2 mm（口から %g mm）を縫ってトンネルにする（前・後ろの 2 か所）。前のトンネルの縫い目が、表から見える縦のステッチになる。" % (cn["channel_mm"] - 2),
+                   "前の側（左半分）の、口から %g mm・上下から %g mm に、内側へ %s を当ててホックのゲンコを打つ。" % (W - FW + sn["from_flap_edge_mm"], sn["from_top_mm"], ref("snap_pad")),
+                   "中央の折り山で二つ折りにし、上下の脇を縁から %g mm で縫う。口から %g mm は縫わずに開けておく（板バネが開く余裕）。" % (ST, cn["open_ends_mm"])],
+             figs=[sec_channel(cn["channel_mm"], spr["width_mm"]), piece_svg(pc["coin_pouch"], max_w=300, max_h=170)],
+             check=["板バネが前・後ろのトンネルにすっと入る（仮に差して確かめる）", "袋だけで硬貨が入り、口の両端からこぼれない"]),
+        dict(title="小銭入れをリーフに付ける", parts=["coin_pouch", "outer"],
+             text=["小銭入れの後ろ（リーフに当たる面）の、袋の底から 2/3 にゴム系を塗り、口の側 15 mm は貼らずに空ける（口が開くように）。",
+                   "袋の口をリーフの口の側（左の折りのきわ）、袋の底をリーフの自由端から 4 mm にそろえて貼る。",
+                   "袋の底のきわ（リーフの自由端から 5 mm）を、後ろとリーフだけ縫って留める（前はよけておく）。"],
+             figs=[piece_svg(pc["outer"], max_w=330, max_h=150)],
+             check=["小銭入れの口が、リーフから浮かずに全高で開く"]),
+        dict(title="カードポケットを付ける（札押さえを兼ねる）", parts=["card_pocket", "card_base", "outer"],
+             text=["%s を %s に重ね、左右と下の 3 辺を縫う（カードは前と台の間。上の V から出し入れ）。" % (ref("card_pocket"), ref("card_base")),
+                   "これをリーフの内側に、下と左右をそろえて貼り、台の自由端の側（左）と下辺だけでリーフに縫い付ける。",
+                   "折りの側（右）と上は縫わない。台とリーフの間が札の差し込み口になる。",
+                   "二つ折りの札は、片側を台の下へ折りの側から差し込み、もう片側を背面に重ねる（閉じると札の折り山が左の折りに沿う）。"],
+             figs=[piece_svg(pc["card_pocket"], max_w=150, max_h=160), piece_svg(pc["card_base"], max_w=150, max_h=160)],
+             check=["カード（54 × 85.6）が縦に入り、上へ %g mm 出る" % round(85.6 - cp["height_mm"], 1), "二つ折りの札が台の下に差し込めて、振っても抜けない"]),
+        dict(title="ホック・板バネ口金を付けて仕上げ", parts=["outer", "coin_pouch"],
+             text=["フラップの自由端から %g mm・上下から %g mm にホックの頭（バネ）を打つ。" % (sn["from_flap_edge_mm"], sn["from_top_mm"]),
+                   "板バネ口金（%g mm）の 2 本を、小銭入れの前と後ろのトンネルに差し込み、上下の蝶番をピンで留める（ピンの頭をかしめる）。" % spr["length_mm"],
                    "左の折り %g mm・右の折り %g mm でクセを付け、閉じた形で一晩置く。" % (FL, FR),
                    "全体のコバを最終仕上げ。オイルレザーは乾拭きで艶を出す。"],
              figs=[],

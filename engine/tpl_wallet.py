@@ -1,9 +1,9 @@
 """構造テンプレート：カードサイズ ミニウォレット（card_wallet_spring）。一枚革・裁ち切り（コバ仕上げ）。
 
 外装は 1 枚の帯：リーフ → 左の折り → 背面 → 右の折り → フラップ。
-・リーフの内側にカードポケット（縦入れ、上辺に V の切り欠き）。リーフの外側に小銭入れの前革を重ね、
-  口（左の折りの側、全高）に板バネ口金を通す。前革・リーフ・カードポケットは外周のステッチを共通にする。
-・背面の内側に札を置き、リーフで挟む。フラップは右の折りから前面へ回り、バネホック 2 組で前革に留める。
+・リーフの内側にカードポケット（前＋台の 2 枚、上辺に V の切り欠き）を直接縫い付ける。台とリーフの間が札の差し込み口
+  （折りの側が開く）。二つ折りの札の片側をここに差して固定し、もう片側は背面に重ねる。
+・リーフの外側に小銭入れ（独立した袋：1 枚を二つ折り、口は両側とも折り返しのトンネルで板バネ口金）を貼って留める。フラップは右の折りから前面へ回り、バネホック 2 組で前革に留める。
 座標（型紙）：x＝帯の長さ方向（リーフの自由端 0 → フラップの自由端）、y＝高さ（上 0 → 下 H）。型紙は内側（開いた状態で上を向く面）から見た図。
 """
 import math
@@ -46,61 +46,62 @@ def card_wallet_spring(spec: dict) -> Pattern:
     sx = LT - sn["from_flap_edge_mm"]
     for y in (sn["from_top_mm"], H - sn["from_top_mm"]):
         outer.holes.append(((sx, y), 1.5, "ホック 頭"))
-    # リーフの外周ステッチ（前革・リーフ・カードポケットを一度に縫う）。口の側は通しの幅だけ上下を縫わない
-    outer.stitches.append([(LW - GAP, ST), (ST, ST), (ST, H - ST), (LW - GAP, H - ST)])
-    outer.stitches += [[(LW - 2, 0), (LW - 2, H)], [(LW - CH + 2, 0), (LW - CH + 2, H)]]       # リーフ側の通し（板バネのトンネル）
-    outer.places.append((rect(LW - CH, 0, LW, H), "通し（リーフ側・外面）"))
+    # リーフに付くもの：外側に小銭入れ（独立した袋）、内側にカードポケット（前＋台の 2 枚。台の下が札の差し込み）
+    P = LW - 4                                             # 小銭入れの深さ（口 → 袋の折り山）
+    TB = CH                                                # 口の折り返し（板バネのトンネル）
+    HP = H - 2                                             # 小銭入れの高さ（蝶番の分だけ低く）
+    outer.stitches.append([(5, (H - HP) / 2 + 4), (5, H - (H - HP) / 2 - 4)])                 # 小銭入れの袋をリーフに留める縫い目（袋の折り山から 1 mm）
+    outer.stitches.append([(LW - 8, H - ST), (ST, H - ST), (ST, H - cp["height_mm"] - 10)])   # カードポケットの台をリーフに留める（自由端の側と下辺。折りの側は札の口として開ける）
+    outer.places.append((rect(4, (H - HP) / 2, LW, H - (H - HP) / 2), "小銭入れの袋（外面）"))
     outer.notes.append("内側から見た図（開いた状態で上を向く面）。裁ち切り・コバ仕上げ。折りは左 %g mm（リーフと背面）、右 %g mm（フラップ、閉じた厚み）。フラップの自由端の角 R%g、リーフの自由端の角 R%g" % (FL, FR, RF, RC))
     pieces.append(outer)
 
-    # ---- カードポケット（リーフの内側） --------------------------------------
+    # ---- カードポケット（前・台の 2 枚。リーフの内側に直接付ける） --------------
     ph, nw, nd = cp["height_mm"], cp["notch_w_mm"], cp["notch_d_mm"]
+    bh = ph + 10                                            # 台の高さ（前より少し高い）
     y0 = H - ph
-    cpk = Piece("card_pocket", "カードポケット", THIN, 1,
-                finished=[(0, y0), (LW / 2 - nw / 2, y0), (LW / 2, y0 + nd), (LW / 2 + nw / 2, y0), (LW, y0), (LW, H - RC), (LW, H), (0, H)],
+    cpk = Piece("card_pocket", "カードポケット 前（V の切り欠き）", THIN, 1,
+                finished=[(0, y0), (LW / 2 - nw / 2, y0), (LW / 2, y0 + nd), (LW / 2 + nw / 2, y0), (LW, y0), (LW, H), (0, H)],
                 cut=[(0, y0), (LW / 2 - nw / 2, y0), (LW / 2, y0 + nd), (LW / 2 + nw / 2, y0), (LW, y0), (LW, H), (0, H)])
-    cpk.stitches += [[(ST, y0), (ST, H - ST), (LW - GAP, H - ST)], [(LW - 2, y0), (LW - 2, H)]]
+    cpk.stitches += [[(ST, y0), (ST, H - ST), (LW - ST, H - ST), (LW - ST, y0)]]
     cpk.places.append((rect(LW - 26, H - 16, LW - 8, H - 8), "刻印"))
-    cpk.notes.append("リーフの内側、下と左右をそろえて重ねる。上辺（V の切り欠き）は先にコバ仕上げ。カード（縦 54×85.6）が上へ %g mm 出る" % round(85.6 - ph + 2, 1))
+    cpk.notes.append("台に重ね、左右と下の 3 辺を縫う（カードは前と台の間、上の V から出し入れ）。上辺は先にコバ仕上げ。カード（縦 54×85.6）が上へ %g mm 出る" % round(85.6 - ph, 1))
     pieces.append(cpk)
+    cbs = Piece("card_base", "カードポケット 台（札押さえ）", THIN, 1, finished=rect(0, H - bh, LW, H), cut=rect(0, H - bh, LW, H))
+    cbs.stitches += [[(ST, H - bh), (ST, H - ST), (LW - 8, H - ST)]]
+    cbs.notes.append("前と縫い合わせてから、自由端の側（左）と下辺だけでリーフに縫い付ける。折りの側（右）と上は縫わない＝台とリーフの間が札の差し込み口。二つ折りの札の片側をここに差し、もう片側は背面に重ねる")
+    pieces.append(cbs)
 
-    # ---- 小銭入れ 前革（リーフの外側） ---------------------------------------
-    # 口の縁は内側へ折り返して板バネのトンネルにする（動画 2.5 秒：口の縁は丸い折り山。切り目ではない）
-    TB = CH
-    cf = Piece("coin_front", "小銭入れ 前革", LEA, 1, finished=_rrect(0, 0, LW + TB, H, RC, 0), cut=_rrect(0, 0, LW + TB, H, RC, 0))
-    cf.folds.append(((LW, 0), (LW, H), "折り返し（口・トンネル）"))
-    cf.skives = [rect(LW - 4, 0, LW + TB, H)]
-    cf.stitches.append([(LW - GAP, ST), (ST, ST), (ST, H - ST), (LW - GAP, H - ST)])
-    cf.stitches.append([(LW - TB + 2, 0), (LW - TB + 2, H)])       # トンネルの縫い目（表から見える縦のステッチ）
-    gx = LW - (sn["from_flap_edge_mm"] + (W - FW))                 # 口から（フラップの縁までの距離＋ホックの縁からの距離）
-    for y in (sn["from_top_mm"], H - sn["from_top_mm"]):
-        cf.holes.append(((gx, y), 1.5, "ホック ゲンコ"))
-    cf.notes.append("右端 %g mm を床面側へ折り返し、口から %g mm を縫って板バネのトンネルにする（折り返し部は 0.8 mm に漉く）。上下の辺は口から %g mm を縫わずに開ける" % (TB, TB - 2, GAP))
-    pieces.append(cf)
-
-    # ---- 通し（板バネのトンネル）2 枚 -----------------------------------------
-    ch = Piece("channel", "通し（リーフ側の板バネのトンネル）", THIN, 1, finished=rect(0, 0, CH, H), cut=rect(0, 0, CH, H))
-    ch.stitches += [[(2, 0), (2, H)], [(CH - 2, 0), (CH - 2, H)]]
-    ch.notes.append("リーフの外面の口側（左の折りのきわ）に縫う。両縁を縫い、間に板バネ（幅 %g）を通す。小銭入れの中に隠れる" % sp["width_mm"])
-    pieces.append(ch)
+    # ---- 小銭入れ（独立した袋：1 枚を折り山で二つ折り。口は両側とも折り返してトンネル） ----
+    LP = 2 * TB + 2 * P
+    cpu = Piece("coin_pouch", "小銭入れ（袋）", LEA, 1, finished=rect(0, 0, LP, HP), cut=rect(0, 0, LP, HP))
+    cpu.folds += [((TB, 0), (TB, HP), "折り返し（口・前）"), ((TB + P, 0), (TB + P, HP), "折り山（袋の底）"), ((TB + 2 * P, 0), (TB + 2 * P, HP), "折り返し（口・後ろ）")]
+    cpu.skives = [rect(0, 0, TB + 4, HP), rect(TB + 2 * P - 4, 0, LP, HP)]
+    cpu.stitches += [[(2 * TB - 2, 0), (2 * TB - 2, HP)], [(2 * P + 2, 0), (2 * P + 2, HP)]]                    # トンネル（前・後ろ）
+    cpu.stitches += [[(TB + GAP, ST), (TB + 2 * P - GAP, ST)], [(TB + GAP, HP - ST), (TB + 2 * P - GAP, HP - ST)]]   # 上下の脇（二つ折りにして前後を一緒に縫う）
+    gx = TB + (sn["from_flap_edge_mm"] + (W - FW))          # 口からゲンコまで（前の側）
+    for y in (sn["from_top_mm"] - 1, HP - sn["from_top_mm"] + 1):
+        cpu.holes.append(((gx, y), 1.5, "ホック ゲンコ"))
+    cpu.notes.append("左半分が前（表に見える）、右半分が後ろ（リーフに貼る）。両端 %g mm を床面側へ折り返してトンネルにする（口から %g mm を縫う）。中央の折り山が袋の底。二つ折りにして上下の脇を縫う（口から %g mm は開ける）" % (TB, TB - 2, GAP))
+    pieces.append(cpu)
 
     # ---- ホックの当て革 ------------------------------------------------------
     pad = Piece("snap_pad", "ホックの当て革", THIN, 2, finished=_rrect(0, 0, 14, 14, 3, 3), cut=_rrect(0, 0, 14, 14, 3, 3))
     pad.holes.append(((7, 7), 1.5, "ゲンコ"))
-    pad.notes.append("前革の内側（小銭入れの中）でゲンコの足を受ける")
+    pad.notes.append("小銭入れの前の内側でゲンコの足を受ける")
     pieces.append(pad)
 
     # ---- 整合チェック ---------------------------------------------------------
-    inner_w = LW - ST - 2 - 1                              # カードポケットの内寸（ステッチの内側）
+    inner_w = LW - 2 * ST - 1                              # カードポケットの内寸（ステッチの内側）
     checks.append(("カード（幅 54）がポケットに入る", inner_w >= 55, "内寸 %g mm（リーフ %g − ステッチ）" % (inner_w, LW)))
     checks.append(("カードの頭が本体からはみ出さない", 85.6 + 1 <= H, "カード 85.6 mm ≤ 高さ %g mm、ポケットから %g mm 出る" % (H, round(85.6 - ph, 1))))
-    checks.append(("フラップがホックの位置に届く", abs(FW - ((W - FW) + sn["from_flap_edge_mm"]) - (FW - (W - FW) - sn["from_flap_edge_mm"])) >= 0 and FW > sn["from_flap_edge_mm"] + 6,
-                   "フラップ %g mm が前面を覆い、自由端から %g mm にホック" % (FW, sn["from_flap_edge_mm"])))
+    checks.append(("札押さえの深さ ≥ 二つ折りの札の片側の 1/2", LW - ST - 8 >= 35, "台の下 %g mm（折りの側から）" % (LW - ST - 8)))
+    checks.append(("フラップがホックの位置に届く", FW > sn["from_flap_edge_mm"] + 6, "フラップ %g mm が前面を覆い、自由端から %g mm にホック" % (FW, sn["from_flap_edge_mm"])))
     checks.append(("右の折り ≥ 閉じた厚み", FR >= T - 0.5, "%g ≥ %g mm" % (FR, T)))
     checks.append(("左の折り ＜ 右の折り（リーフは内側の層だけを包む）", FL < FR, "%g < %g mm" % (FL, FR)))
-    checks.append(("板バネの長さ ≒ 口の長さ（高さ）", abs(sp["length_mm"] - H) <= 5, "口金 %g mm ／ 高さ %g mm" % (sp["length_mm"], H)))
-    checks.append(("通しの幅 ＞ 板バネの幅＋ステッチ", CH - 4 >= sp["width_mm"] + 1, "%g − 4 ≥ %g + 1 mm" % (CH, sp["width_mm"])))
-    checks.append(("リーフの幅 ≤ 背面の幅（閉じたとき内に収まる）", LW <= W, "%g ≤ %g mm" % (LW, W)))
+    checks.append(("板バネの長さ ≒ 口の長さ（小銭入れの高さ）", abs(sp["length_mm"] - HP) <= 5, "口金 %g mm ／ 口 %g mm" % (sp["length_mm"], HP)))
+    checks.append(("トンネルの内寸 ＞ 板バネの幅", TB - 2 - 1.4 >= sp["width_mm"] + 1, "%g − 2 − 1.4 ≥ %g + 1 mm" % (TB, sp["width_mm"])))
+    checks.append(("小銭入れがリーフに収まる", P + 4 <= LW and HP <= H, "深さ %g＋4 ≤ %g、高さ %g ≤ %g mm" % (P, LW, HP, H)))
 
     hardware = [
         {"name": "板バネ口金（バネ口金）", "qty": 1, "spec": "長さ %g mm・幅 %g mm、蝶番ピン付き（シルバー）" % (sp["length_mm"], sp["width_mm"]), "use": "小銭入れの口"},
@@ -109,11 +110,11 @@ def card_wallet_spring(spec: dict) -> Pattern:
         {"name": "刻印", "qty": 1, "spec": "ロゴ 18 × 8 mm 程度", "use": "カードポケットの右下"},
     ]
     steps = [
-        "裁断し、全パーツの床面とコバを磨く。カードポケットの上辺（V）は先に仕上げ、刻印を打つ",
-        "前革の口側を折り返して縫い（トンネル）、リーフの外面の口側に通しを縫う",
-        "ホック：フラップに頭（バネ）、前革にゲンコ（内側に当て革）を打つ",
-        "前革（外）・リーフ・カードポケット（内）を重ね、口の側を残して U 字に一周縫う（上下は口から %g mm 開ける）" % GAP,
-        "板バネを両側の通しに差し、上下の蝶番をピンで留める",
+        "裁断し、全パーツの床面とコバを磨く。カードポケット前の上辺（V）を先に仕上げ、刻印を打つ",
+        "小銭入れ：両端を折り返してトンネルを縫い、前にゲンコ（当て革）を打ち、二つ折りにして上下の脇を縫う（独立した袋）",
+        "小銭入れの後ろをリーフの外面に貼り、袋の底のきわを縫って留める",
+        "カードポケット：前を台に重ねて 3 辺を縫い、台の自由端の側と下辺でリーフの内側に縫い付ける（折りの側は札の口）",
+        "フラップにホックの頭を打ち、板バネを小銭入れの両側のトンネルに差して蝶番をピンで留める",
         "左の折り %g mm・右の折り %g mm にクセを付け、コバを仕上げる" % (FL, FR),
     ]
     return Pattern(spec, pieces, hardware, steps, checks)

@@ -222,21 +222,36 @@
   // ---------- 小銭入れ 前革（リーフの外側。口は s=0 側、板バネで平らに閉じる） ----------
   const CH = S.channel, BUL = S.bulge;
   let coinK = 0;                                                      // 小銭入れの口を押して開いた量（0〜1）。動画 0〜3 秒
-  const gapAt = (s, y) => 1.6 + (BUL - 1.6) * sstep(CH - 2, CH + 8, s) * (1 - sstep(LW - 14, LW - 2, s)) * sstep(0, 9, y) * sstep(0, 9, H - y)
+  const gapAt = (s, y) => 1.6 + (BUL - 1.6) * sstep(CH - 2, CH + 8, s) * (1 - sstep(LW - 18, LW - 6, s)) * sstep(1, 10, y) * sstep(1, 10, H - y)
     + coinK * 13 * Math.pow(Math.sin(Math.PI * clamp(y / H, 0, 1)), 0.8) * (1 - sstep(2, 22, s));      // フラップの手前（口から約 20 mm）だけがしなる     // 板バネがしなって口がレンズ形に開く
   const TBK = (s) => 1 - sstep(CH - 2.5, CH - 1, s);                  // 口の折り返し（トンネル）の範囲は 2 枚重ね
-  const lipH = (s, y) => t / 2 + gapAt(s, y) + t / 2 + 0.9 * TBK(s);  // 前革の中心面の高さ（リーフの中心面から外へ）
-  const lip = thickSheet('小銭入れ 前革', 80, 34, [M.fabric, innerMat, edgeMat]);
-  leafG.add(lip);
-  let mouthEdge = null;                                               // 口の折り山（丸い縁）
+  const thk = (s) => t + 1.8 * TBK(s);                               // 口の近くは折り返しで 2 枚＋板バネ
+  const backH = (s) => t / 2 + 0.2 + thk(s) / 2;                       // 小銭入れ（後ろ）の中心面：リーフに貼る
+  const lipH = (s, y) => backH(s) + thk(s) / 2 + gapAt(s, y) + thk(s) / 2;   // 小銭入れ（前）の中心面
+  const lip = thickSheet('小銭入れ（前）', 80, 34, [M.fabric, innerMat, edgeMat]);
+  const pback = thickSheet('小銭入れ（後ろ）', 60, 30, [M.fabric, innerMat, edgeMat]);
+  leafG.add(lip, pback);
+  const PD = LW - 4, PY0 = 1, PY1 = H - 1;                           // 袋の深さ（口→底）と高さ
+  let mouthEdge = [], foldEdge = null;
+  function tubeAlong(name, pts, r, old) {
+    const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, r, 10, false);
+    if (old) { old.geometry.dispose(); old.geometry = g; return old; }
+    return add(leafG, new THREE.Mesh(g, M.fabric), name);
+  }
   function updateLip() {
     lip.userData.update((i, j) => {
-      const s = 1.6 + (LW - 1.6) * Math.pow(i / 79, 1.15), off = cornerOff(LW - s, RC), y = off + (H - 2 * off) * j / 33;
-      return { p: V(s, y, lipH(s, y)), n: V(0, 0, 1), th: t + 1.8 * TBK(s), uv: [s + 300, y] };
+      const s = 1.6 + (PD - 1.6) * Math.pow(i / 79, 1.15), y = PY0 + (PY1 - PY0) * j / 33;
+      return { p: V(s, y, lipH(s, y)), n: V(0, 0, 1), th: thk(s), uv: [s + 300, y] };
     });
-    const pts = []; for (let j = 0; j <= 40; j++) { const y = H * j / 40; pts.push(V(1.6, y, lipH(1.6, y))); }
-    const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, (t + 1.8) / 2, 10, false);
-    if (mouthEdge) { mouthEdge.geometry.dispose(); mouthEdge.geometry = g; } else mouthEdge = add(leafG, new THREE.Mesh(g, M.fabric), '小銭入れの口（折り山）');
+    pback.userData.update((i, j) => {
+      const s = 1.6 + (PD - 1.6) * i / 59, y = PY0 + (PY1 - PY0) * j / 29;
+      return { p: V(s, y, backH(s)), n: V(0, 0, 1), th: thk(s), uv: [s + 500, y] };
+    });
+    const mf = [], mb = [], fd = [];
+    for (let j = 0; j <= 40; j++) { const y = PY0 + (PY1 - PY0) * j / 40; mf.push(V(1.6, y, lipH(1.6, y))); mb.push(V(1.6, y, backH(1.6))); fd.push(V(PD, y, (lipH(PD, y) + backH(PD)) / 2)); }
+    mouthEdge[0] = tubeAlong('小銭入れの口（前の折り山）', mf, thk(0) / 2, mouthEdge[0]);
+    mouthEdge[1] = tubeAlong('小銭入れの口（後ろの折り山）', mb, thk(0) / 2, mouthEdge[1]);
+    foldEdge = tubeAlong('小銭入れの底（折り山）', fd, (lipH(PD, H / 2) - backH(PD) + t) / 2, foldEdge);
   }
   updateLip();
 
@@ -246,10 +261,12 @@
     sh.moveTo(0.6, 0); sh.lineTo(LW - 0.6, 0); sh.lineTo(LW - 0.6, ph); sh.lineTo(LW / 2 + nw / 2, ph);
     sh.quadraticCurveTo(LW / 2 + 4, ph - nd, LW / 2, ph - nd); sh.quadraticCurveTo(LW / 2 - 4, ph - nd, LW / 2 - nw / 2, ph); sh.lineTo(0.6, ph); sh.closePath();
     const g = new THREE.ExtrudeGeometry(sh, { depth: 1.0, bevelEnabled: true, bevelThickness: 0.2, bevelSize: 0.2, bevelSegments: 1 });
-    g.translate(0, 0, -t / 2 - 1.25);
-    add(leafG, new THREE.Mesh(g, [innerMat, edgeMat]), 'カードポケット');
+    g.translate(0, 0, -t / 2 - 2.45);
+    add(leafG, new THREE.Mesh(g, [innerMat, edgeMat]), 'カードポケット 前');
+    const bg = new THREE.BoxGeometry(LW - 1.2, ph + 10, 1.0); bg.translate(LW / 2, (ph + 10) / 2, -t / 2 - 0.75);
+    add(leafG, new THREE.Mesh(bg, innerMat), 'カードポケット 台（札押さえ）');
     // 刻印（ロゴ）：浅いへこみの色
-    const lg = new THREE.PlaneGeometry(16, 6); lg.rotateY(Math.PI); lg.translate(17, 12, -t / 2 - 1.47);
+    const lg = new THREE.PlaneGeometry(16, 6); lg.rotateY(Math.PI); lg.translate(17, 12, -t / 2 - 2.67);
     add(leafG, new THREE.Mesh(lg, new THREE.MeshStandardMaterial({ name: '刻印', color: col.clone().multiplyScalar(0.55), roughness: 0.8 })), '刻印');
   }
 
@@ -291,13 +308,14 @@
   function updateLipStitches() {
     lipStitches.forEach(m => { leafG.remove(m); m.dispose(); });
     const G = S.openEnds, line = [];
-    for (let s = G; s <= LW - ST; s += 2) line.push(onLip(s, ST)); for (let y = ST; y <= H - ST; y += 2) line.push(onLip(LW - ST, y)); for (let s = LW - ST; s >= G; s -= 2) line.push(onLip(s, H - ST));
-    const tl = []; for (let y = 1; y <= H - 1; y += 2) tl.push(onLip(CH - 2, y));
-    lipStitches = [stitchMesh(leafG, line, 'ステッチ（前革の周囲）'), stitchMesh(leafG, tl, 'ステッチ（板バネのトンネル）')];
+    const top = [], bot = [];
+    for (let s = G; s <= PD - 2; s += 2) { top.push(onLip(s, PY0 + ST)); bot.push(onLip(s, PY1 - ST)); }
+    const tl = []; for (let y = PY0 + 1; y <= PY1 - 1; y += 2) tl.push(onLip(CH - 2, y));
+    lipStitches = [stitchMesh(leafG, top, 'ステッチ（小銭入れの脇）'), stitchMesh(leafG, bot, 'ステッチ（小銭入れの脇）'), stitchMesh(leafG, tl, 'ステッチ（板バネのトンネル）')];
   }
   updateLipStitches();
-  { const G = S.openEnds, inn = (s, y) => V(s, y, -t / 2 - 1.5), l2 = [inn(LW - ST, S.pocketH), inn(LW - ST, ST), inn(G, ST)];
-    stitchMesh(leafG, l2, 'ステッチ（カードポケット）'); stitchMesh(leafG, [inn(LW - 2, S.pocketH), inn(LW - 2, ST)], 'ステッチ（カードポケット）');
+  { const inn = (s, y) => V(s, y, -t / 2 - 2.7);
+    stitchMesh(leafG, [inn(LW - ST, S.pocketH), inn(LW - ST, ST), inn(ST, ST), inn(ST, S.pocketH)], 'ステッチ（カードポケット）');
   }
   function applyCoin(k) { coinK = k; updateLip(); updateLipStitches(); gengo.forEach(m => m.position.z = lipH(m.userData.s, m.userData.y) + t / 2 + 0.7); }
 
