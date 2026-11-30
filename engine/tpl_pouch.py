@@ -111,9 +111,9 @@ def sacoche_fold_pouch(spec: dict) -> Pattern:
     ft.notes.append("2枚貼り。内側通しパネルの折り山に重ねて縫い、両端にDカンを通して折り返す")
     pieces.append(ft)
     sw, sl = stp["width_mm"], stp["cut_length_mm"]
-    strap = rect_piece("strap", "ショルダー", LEA, 2, sl, sw, grain=False)
-    strap.guides += [((30, 0), (30, sw), "ナスカン折り返し"), ((sl - 60, 0), (sl - 60, sw), "尾錠・調節")]
-    strap.notes.append("2枚貼り・コバ仕上げ。長尺なので型紙は使わず直線で裁つ（つなぐ場合は斜めに漉いて継ぐ）")
+    strap = rect_piece("strap", "ショルダー ウェビング", "テープ", 1, sl, sw, grain=False)
+    strap.guides += [((30, 0), (30, sw), "ナスカン折り返し"), ((sl - 60, 0), (sl - 60, sw), "コキ")]
+    strap.notes.append("ナイロンウェビング。端はホットカッターで切る。片端はナスカンを通して折り返し縫い、他端はコキ→ナスカン→コキで長さ調節")
     pieces.append(strap)
 
     pieces += [
@@ -145,7 +145,8 @@ def sacoche_fold_pouch(spec: dict) -> Pattern:
         {"name": "マグネットホック（薄型・貼り付け）", "qty": 1, "spec": "φ%g mm（凸凹1組）" % mag["d_mm"], "use": "フラップの留め"},
         {"name": "Dカン", "qty": 2, "spec": "内径 %g mm" % hw, "use": "折り山"},
         {"name": "ナスカン（回転式）", "qty": 2, "spec": "%g mm" % sw, "use": "ショルダー"},
-        {"name": "尾錠 または コキ", "qty": 1, "spec": "%g mm" % sw, "use": "ショルダーの長さ調節"},
+        {"name": "コキ（送りカン）", "qty": 1, "spec": "%g mm" % sw, "use": "ショルダーの長さ調節"},
+        {"name": "ナイロンウェビング", "qty": 1, "spec": "%g mm × %g mm" % (sw, sl), "use": "ショルダー"},
         {"name": "メッシュ", "qty": 1, "spec": "%g × %g mm" % (W - 8, mh), "use": "フラップ内側"},
         {"name": "革用接着剤（ゴム系）・コバ剤", "qty": 1, "spec": "", "use": "貼り合わせ・コバ仕上げ"},
     ]
@@ -157,6 +158,6 @@ def sacoche_fold_pouch(spec: dict) -> Pattern:
         "背面ポケットを背面パネルに重ね、背面パネルを内側通しパネルの上半分に貼り合わせて3辺を縫う",
         "サイドファスナーをファスナーマチで挟み、通しマチとつないで輪にする",
         "表パネルとマチ、マチと内側通しパネルの下半分を外表に縫う",
-        "全体のコバを磨く。ショルダーを作り、Dカンに掛ける",
+        "全体のコバを磨く。ショルダー（ウェビング）にコキ・ナスカンを付け、Dカンに掛ける",
     ]
     return Pattern(spec, pieces, hardware, steps, checks)

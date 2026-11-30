@@ -301,7 +301,7 @@
 <text x="18.000" y="640.400" font-family="sans-serif" font-size="2.5" text-anchor="start" fill="#000">上辺120＋右辺190＋下辺120。両縁を外表に縫う（コバ仕上げ）</text>
 </g>
 </g>
-<g id="P16_ショルダー">
+<g id="P16_ショルダー_ウェビング">
 <g id="P16_裁断線">
 <path d="M18.000,661.000 L1418.000,661.000 L1418.000,676.000 L18.000,676.000 Z" fill="none" stroke="#000000" stroke-width="0.35" stroke-linejoin="miter"/>
 </g>
@@ -311,10 +311,10 @@
 </g>
 <g id="P16_文字">
 <text x="48.000" y="667.000" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">ナスカン折り返し</text>
-<text x="1358.000" y="667.000" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">尾錠・調節</text>
-<text x="18.000" y="681.000" font-family="sans-serif" font-size="3" text-anchor="start" fill="#000">ショルダー  表革 ×2</text>
+<text x="1358.000" y="667.000" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">コキ</text>
+<text x="18.000" y="681.000" font-family="sans-serif" font-size="3" text-anchor="start" fill="#000">ショルダー ウェビング  テープ ×1</text>
 <text x="18.000" y="685.200" font-family="sans-serif" font-size="2.5" text-anchor="start" fill="#000">仕上がり 1400×15 / 裁断 1400×15 mm</text>
-<text x="18.000" y="689.400" font-family="sans-serif" font-size="2.5" text-anchor="start" fill="#000">2枚貼り・コバ仕上げ。長尺なので型紙は使わず直線で裁つ（つなぐ場合は斜めに漉いて継ぐ）</text>
+<text x="18.000" y="689.400" font-family="sans-serif" font-size="2.5" text-anchor="start" fill="#000">ナイロンウェビング。端はホットカッターで切る。片端はナスカンを通して折り返し縫い、他端はコキ→ナスカン→コキで長さ調節</text>
 </g>
 </g>
 <g id="P17_前ポーチ_ファスナーマチ_左">
