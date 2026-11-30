@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>商品登録｜Shopifyで主にやる事</title>
+<meta name="description" content="商品情報やバリエーション、検索対策（SEO）のテキストを設定し、販売チャネルへ公開する。">
+<meta property="og:title" content="商品登録｜Shopifyで主にやる事">
+<meta property="og:description" content="商品情報やバリエーション、検索対策（SEO）のテキストを設定し、販売チャネルへ公開する。">
+<meta property="og:type" content="article">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 落ち着いた社内マニュアル。説明は短く、手順は具体的に
+   IDEA: スマホで1項目ずつめくる作業ノート
+   PICTURE: 一覧は分類ごとの目次、各項目は手順とチェックリストが主役
+   COLOUR and TYPE: 白地に分類ごとの色（緑・青・オレンジ・紫）。文字は濃いグレー。Noto Sans JP
+   LAYOUT: 1カラム最大640px、上部に戻るバー、下部に前後の項目ボタン */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#141414);--ink:light-dark(#1c1c1c,#ececec);--sub:light-dark(#666,#a8a8a8);
+  --mute:light-dark(#8a8a8a,#8a8a8a);--panel:light-dark(#f4f4f4,#1f1f1f);--line:light-dark(#e3e3e3,#2e2e2e);--strong:light-dark(#1c1c1c,#ececec);
+  --accent:light-dark(#2E63A8,#7FB0EE);--tint:light-dark(#EEF3FA,#1A2433);--bad:light-dark(#C2413A,#F08A84);--badtint:light-dark(#FDF0EF,#2E1B1A)}
+.c0{--accent:light-dark(#2F7A55,#6FCB9C);--tint:light-dark(#EAF5EF,#1B2A22)}
+.c1{--accent:light-dark(#2E63A8,#7FB0EE);--tint:light-dark(#EAF1FA,#1A2433)}
+.c2{--accent:light-dark(#C0602E,#F0A070);--tint:light-dark(#FBEFE7,#2E2119)}
+.c3{--accent:light-dark(#7A55B0,#B79BEA);--tint:light-dark(#F2EDFA,#251F31)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+a{color:inherit}
+.wrap{max-width:640px;margin:0 auto;padding:0 20px}
+.bar{position:sticky;top:0;z-index:5;border-top:3px solid var(--accent);background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;height:56px;gap:12px}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 4px;text-decoration:none;font-weight:500;font-size:15px}
+.back svg{width:18px;height:18px}
+.pos{font-size:13px;color:var(--sub);white-space:nowrap}
+.brand{font-weight:700;font-size:15px}
+
+/* 一覧 */
+.hero{padding:40px 0 28px;border-bottom:1px solid var(--line)}
+.stripe{display:flex;gap:6px;margin:0 0 20px}.stripe i{height:6px;flex:1;border-radius:3px;background:var(--accent)}
+.hero h1{font-size:clamp(32px,9vw,44px);line-height:1.2;margin:0 0 16px;letter-spacing:.01em;text-wrap:balance}
+.hero p{margin:0;color:var(--sub);font-size:15.5px}
+.cat{padding:28px 0 8px}
+.cat h2{display:inline-block;font-size:13px;font-weight:700;color:var(--accent);background:var(--tint);padding:4px 12px;border-radius:999px;margin:0 0 6px;letter-spacing:.04em}
+.cat ul{list-style:none;margin:0;padding:0}
+.cat li a{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 2px;border-bottom:1px solid var(--line);text-decoration:none;min-height:60px}
+.cat li a:focus-visible,.nav a:focus-visible,.back:focus-visible{outline:2px solid var(--strong);outline-offset:2px;border-radius:6px}
+.cat .t{font-weight:700;font-size:17px;line-height:1.45}
+.cat .s{display:block;font-weight:400;font-size:13.5px;color:var(--sub);line-height:1.6;margin-top:2px}
+.cat svg{flex:none;width:18px;height:18px;color:var(--accent)}
+.cat li a{border-left:3px solid var(--accent);padding-left:14px;margin:8px 0;border-bottom:0;background:linear-gradient(90deg,var(--tint),transparent 70%);border-radius:0 10px 10px 0}
+.note{margin:28px 0 48px;padding:16px 18px;background:var(--panel);border-radius:12px;font-size:13.5px;color:var(--sub)}
+
+/* 項目ページ */
+.head{margin-top:16px;padding:24px 20px 22px;background:var(--tint);border-radius:16px}
+.kicker{display:inline-block;font-size:12.5px;color:#fff;background:var(--accent);font-weight:700;padding:3px 12px;border-radius:999px}
+:root[data-theme=dark] .kicker{color:#141414}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .kicker{color:#141414}}
+.head h1{font-size:clamp(28px,8vw,38px);line-height:1.3;margin:6px 0 4px;text-wrap:balance}
+.head .tool{font-size:14px;color:var(--sub);margin:0 0 16px}
+.lead{font-size:17px;line-height:1.85;margin:0}
+section.blk{padding:28px 0 4px}
+section.blk h2{font-size:20px;line-height:1.4;margin:0 0 14px;padding-left:12px;border-left:4px solid var(--accent)}
+.why{font-size:16px;margin:0}
+ul.dots{margin:0;padding:0;list-style:none}
+ul.dots li{position:relative;padding:8px 0 8px 18px;border-bottom:1px dashed var(--line)}
+ul.dots li:last-child{border-bottom:0}
+ul.dots li::before{content:"";position:absolute;left:2px;top:19px;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+ul.dots b{font-weight:700}
+ol.steps{counter-reset:s;margin:0;padding:0;list-style:none}
+ol.steps li{counter-increment:s;position:relative;padding:0 0 18px 44px}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border:1.5px solid var(--accent);color:var(--accent);background:var(--tint);border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700;line-height:1}
+ol.steps li::after{content:"";position:absolute;left:14.5px;top:34px;bottom:4px;width:1px;background:var(--line)}
+ol.steps li:last-child::after{display:none}
+ol.steps b{display:block;font-weight:700;line-height:1.5;padding-top:3px}
+ol.steps span{display:block;color:var(--sub);font-size:15px;margin-top:2px}
+.flow{display:grid;gap:8px}
+.flow div{background:var(--tint);border-radius:10px;padding:12px 14px;border-left:3px solid var(--accent)}
+.flow small{display:block;font-size:12.5px;color:var(--accent);font-weight:700}
+.flow .arw{background:none;border:0;padding:0;text-align:center;color:var(--accent);line-height:1}
+.checks{list-style:none;margin:0;padding:0}
+.checks label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer;min-height:44px}
+.checks input{appearance:none;flex:none;width:22px;height:22px;margin:3px 0 0;border:1.5px solid var(--accent);border-radius:5px;display:grid;place-items:center;cursor:pointer;background:var(--bg)}
+.checks input:checked{background:var(--accent)}
+.checks input:checked::after{content:"";width:6px;height:11px;border:solid var(--bg);border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+.checks input:focus-visible{outline:2px solid var(--strong);outline-offset:2px}
+.checks input:checked+span{color:var(--mute);text-decoration:line-through}
+.ng{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.ng li{background:var(--badtint);border-radius:10px;padding:12px 14px 12px 40px;position:relative;font-size:15px}
+.ng li::before{content:"";position:absolute;left:15px;top:20px;width:12px;height:2px;background:var(--bad);transform:rotate(45deg)}
+.ng li::after{content:"";position:absolute;left:15px;top:20px;width:12px;height:2px;background:var(--bad);transform:rotate(-45deg)}
+.memo{margin-top:14px;padding:12px 14px;border:1px solid var(--accent);background:var(--tint);border-radius:10px;font-size:14.5px;color:var(--sub)}
+.memo b{color:var(--ink)}
+dl.terms{margin:0;background:var(--tint);border-radius:12px;padding:6px 16px}
+dl.terms div{padding:12px 0;border-bottom:1px solid var(--line)}
+dl.terms div:last-child{border-bottom:0}
+dl.terms dt{font-weight:700;font-size:15px;color:var(--accent)}
+dl.terms dd{margin:2px 0 0;font-size:14.5px;color:var(--sub)}
+.nav{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding:36px 0 16px}
+.nav a{display:block;border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-decoration:none;min-height:64px}
+.nav a.next{text-align:right}
+.nav small{display:block;font-size:12px;color:var(--accent);font-weight:500}
+.nav span{display:block;font-weight:700;font-size:14.5px;line-height:1.45}
+.nav .empty{border:0}
+.foot{padding:8px 0 48px;text-align:center}
+.foot a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid var(--accent);color:var(--accent);font-weight:500;border-radius:999px;text-decoration:none;font-size:14px}
+.urlhint{font-size:12.5px;color:var(--mute);text-align:center;margin:0 0 8px}
+@media (prefers-reduced-motion:no-preference){main{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
+</style>
+</head>
+<body class="c0">
+<div class="bar"><div class="wrap"><a class="back" href="../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>一覧</a><span class="pos">1 / 11</span></div></div>
+<main class="wrap"><div class="head"><div class="kicker">基本的な作業</div><h1>商品登録</h1><p class="tool">画像・説明文・販売チャネル・メタディスクリプション等の設定</p><p class="lead">商品情報やバリエーション、検索対策（SEO）のテキストを設定し、販売チャネルへ公開する。</p></div><section class="blk"><h2>なぜ大事？</h2><p class="why">商品ページは、お客様が「買うかどうか」を決める場所です。情報が足りなかったり検索対策が抜けていたりすると、そもそも見つけてもらえず、見つけてもらっても購入に至りません。</p></section><section class="blk"><h2>登録の手順</h2><ol class="steps"><li><b>商品名と説明文を入力</b><span>素材・サイズ・使い方・お手入れ方法など、お客様が購入前に知りたいことを書く</span></li><li><b>画像・動画を登録</b><span>1枚目がメイン画像として一覧や検索に表示される。各画像に代替テキストも入れる</span></li><li><b>価格・在庫・SKU・重量を設定</b><span>重量は送料の計算に使われるため、必ず入れる</span></li><li><b>バリエーションを作成</b><span>色・サイズなどを作り、それぞれに対応する画像を紐づける</span></li><li><b>分類情報を設定</b><span>商品タイプ・タグ・コレクションを設定し、絞り込みや特集ページで使えるようにする</span></li><li><b>SEO欄を編集</b><span>商品編集画面の下部で、検索結果に出るページタイトル・メタディスクリプション・URLを整える</span></li><li><b>販売チャネルを選んで公開</b><span>オンラインストア、Shop、Instagram/Facebook、Googleなど、出したい場所を選ぶ</span></li></ol></section><section class="blk"><h2>チェックリスト</h2><ul class="checks"><li><label><input type="checkbox" id="ck-0" data-k="0"><span>商品名に、お客様が検索しそうな言葉が入っている</span></label></li><li><label><input type="checkbox" id="ck-1" data-k="1"><span>説明文はスマホで読みやすいよう、見出しや箇条書きで区切っている</span></label></li><li><label><input type="checkbox" id="ck-2" data-k="2"><span>すべての画像に代替テキストを入れた</span></label></li><li><label><input type="checkbox" id="ck-3" data-k="3"><span>重量を設定した（送料に影響）</span></label></li><li><label><input type="checkbox" id="ck-4" data-k="4"><span>公開前にプレビューでスマホ表示を確認した</span></label></li></ul></section><section class="blk"><h2>よくある失敗</h2><ul class="ng"><li>メタディスクリプションを空のままにして、説明文の冒頭がそのまま検索結果に出てしまう</li><li>バリエーションに画像を紐づけておらず、色を選んでも画像が切り替わらない</li><li>販売チャネルの選択漏れで、ストアに商品が表示されない</li></ul></section><section class="blk"><h2>用語解説</h2><dl class="terms"><div><dt>SEO</dt><dd>Googleなどの検索結果で上位に表示されるための対策</dd></div><div><dt>メタディスクリプション</dt><dd>検索結果でページタイトルの下に表示される説明文</dd></div><div><dt>販売チャネル</dt><dd>オンラインストア・Instagram・Googleなど、商品を売る場所</dd></div><div><dt>SKU</dt><dd>在庫を管理するために商品ごとに付けるコード</dd></div><div><dt>代替テキスト</dt><dd>画像の内容を説明する文字。検索対策や読み上げ機能に使われる</dd></div><div><dt>コレクション</dt><dd>商品をテーマごとにまとめたグループ（例：新商品、ギフト）</dd></div></dl></section><nav class="nav" aria-label="前後の項目"><span class="empty"></span><a class="next" href="../landing-page/"><small>次の項目</small><span>LP製作</span></a></nav><div class="foot"><a href="../">一覧に戻る</a></div></main>
+<script>
+{
+const KEY = "shopify-guide-checks", ID = "product-listing";
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { return {}; } };
+const boxes = [...document.querySelectorAll(".checks input")];
+const done = load()[ID] || [];
+boxes.forEach(b => { if (done.includes(+b.dataset.k)) b.checked = true; b.addEventListener("change", () => {
+  const s = load(); s[ID] = boxes.filter(x => x.checked).map(x => +x.dataset.k);
+  try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+}); });
+}
+</script>
+</body>
+</html>
