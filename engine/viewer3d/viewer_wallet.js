@@ -204,7 +204,8 @@
       const q = samples[i], e0 = q.u, e1 = path.U - q.u;
       const off = Math.max(cornerOff(e0, RC), cornerOff(e1, RF));
       const y = off + (H - 2 * off) * j / (NV - 1), nl = Math.hypot(q.nx, q.nz);
-      return { p: V(q.x, y, q.z), n: V(q.nx / nl, 0, q.nz / nl), th: t, uv: [q.u, y] };
+      const dent = q.u < LW ? BACKSHARE * bowAt(LW - q.u, y) : 0;     // 小銭入れの口が開くと、後ろの口に押されてリーフも内側へ少したわむ
+      return { p: V(q.x - q.nx / nl * dent, y, q.z - q.nz / nl * dent), n: V(q.nx / nl, 0, q.nz / nl), th: t, uv: [q.u, y] };
     });
   }
 
@@ -221,13 +222,16 @@
 
   // ---------- 小銭入れ 前革（リーフの外側。口は s=0 側、板バネで平らに閉じる） ----------
   const CH = S.channel, BUL = S.bulge;
-  let coinK = 0;                                                      // 小銭入れの口を押して開いた量（0〜1）。動画 0〜3 秒
-  const gapAt = (s, y) => 1.6 + (BUL - 1.6) * sstep(CH - 2, CH + 8, s) * (1 - sstep(LW - 18, LW - 6, s)) * sstep(1, 10, y) * sstep(1, 10, H - y)
-    + coinK * 13 * Math.pow(Math.sin(Math.PI * clamp(y / H, 0, 1)), 0.8) * (1 - sstep(2, 22, s));      // フラップの手前（口から約 20 mm）だけがしなる     // 板バネがしなって口がレンズ形に開く
+  let coinK = 0;                                                      // 小銭入れの口を押して開いた量（0〜1）。動画 0〜3 秒・ユーザーの写真
+  // 板バネがしなって口がレンズ形に開く。前と後ろの両方の口が離れる（前 0.6・後ろ 0.4 の割合）。口から約 22 mm までがしなる
+  function bowAt(s, y) { return coinK * 28 * Math.pow(Math.sin(Math.PI * clamp(y / H, 0, 1)), 0.7) * (1 - sstep(2, 30, s)); }
+  const BACKSHARE = 0.15;                                             // 後ろの口はリーフを押して少しだけ内側へ（最大 約 4 mm。リーフの内側にはカードと札がある）
+  const gapAt = (s, y) => 1.6 + (BUL - 1.6) * sstep(CH - 2, CH + 8, s) * (1 - sstep(LW - 18, LW - 6, s)) * sstep(1, 10, y) * sstep(1, 10, H - y);
   const TBK = (s) => 1 - sstep(CH - 2.5, CH - 1, s);                  // 口の折り返し（トンネル）の範囲は 2 枚重ね
   const thk = (s) => t + 1.8 * TBK(s);                               // 口の近くは折り返しで 2 枚＋板バネ
-  const backH = (s) => t / 2 + 0.2 + thk(s) / 2;                       // 小銭入れ（後ろ）の中心面：リーフに貼る
-  const lipH = (s, y) => backH(s) + thk(s) / 2 + gapAt(s, y) + thk(s) / 2;   // 小銭入れ（前）の中心面
+  const back0 = (s) => t / 2 + 0.2 + thk(s) / 2;                       // 閉じたときの小銭入れ（後ろ）の中心面：リーフに貼る
+  const backH = (s, y) => back0(s) - BACKSHARE * bowAt(s, y);          // 開くと後ろの口は内側へ
+  const lipH = (s, y) => back0(s) + thk(s) / 2 + gapAt(s, y) + thk(s) / 2 + (1 - BACKSHARE) * bowAt(s, y);   // 小銭入れ（前）の中心面
   const lip = thickSheet('小銭入れ（前）', 80, 34, [M.fabric, innerMat, edgeMat]);
   const pback = thickSheet('小銭入れ（後ろ）', 60, 30, [M.fabric, innerMat, edgeMat]);
   leafG.add(lip, pback);
@@ -245,13 +249,13 @@
     });
     pback.userData.update((i, j) => {
       const s = 1.6 + (PD - 1.6) * i / 59, y = PY0 + (PY1 - PY0) * j / 29;
-      return { p: V(s, y, backH(s)), n: V(0, 0, 1), th: thk(s), uv: [s + 500, y] };
+      return { p: V(s, y, backH(s, y)), n: V(0, 0, 1), th: thk(s), uv: [s + 500, y] };
     });
     const mf = [], mb = [], fd = [];
-    for (let j = 0; j <= 40; j++) { const y = PY0 + (PY1 - PY0) * j / 40; mf.push(V(1.6, y, lipH(1.6, y))); mb.push(V(1.6, y, backH(1.6))); fd.push(V(PD, y, (lipH(PD, y) + backH(PD)) / 2)); }
+    for (let j = 0; j <= 40; j++) { const y = PY0 + (PY1 - PY0) * j / 40; mf.push(V(1.6, y, lipH(1.6, y))); mb.push(V(1.6, y, backH(1.6, y))); fd.push(V(PD, y, (lipH(PD, y) + backH(PD, y)) / 2)); }
     mouthEdge[0] = tubeAlong('小銭入れの口（前の折り山）', mf, thk(0) / 2, mouthEdge[0]);
     mouthEdge[1] = tubeAlong('小銭入れの口（後ろの折り山）', mb, thk(0) / 2, mouthEdge[1]);
-    foldEdge = tubeAlong('小銭入れの底（折り山）', fd, (lipH(PD, H / 2) - backH(PD) + t) / 2, foldEdge);
+    foldEdge = tubeAlong('小銭入れの底（折り山）', fd, (lipH(PD, H / 2) - backH(PD, H / 2) + t) / 2, foldEdge);
   }
   updateLip();
 
@@ -317,7 +321,7 @@
   { const inn = (s, y) => V(s, y, -t / 2 - 2.7);
     stitchMesh(leafG, [inn(LW - ST, S.pocketH), inn(LW - ST, ST), inn(ST, ST), inn(ST, S.pocketH)], 'ステッチ（カードポケット）');
   }
-  function applyCoin(k) { coinK = k; updateLip(); updateLipStitches(); gengo.forEach(m => m.position.z = lipH(m.userData.s, m.userData.y) + t / 2 + 0.7); }
+  function applyCoin(k) { coinK = k; updateStrip(); updateLip(); updateLipStitches(); gengo.forEach(m => m.position.z = lipH(m.userData.s, m.userData.y) + t / 2 + 0.7); }
 
   // ---------- 開閉 ----------
   let openK = 0;
