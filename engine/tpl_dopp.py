@@ -27,15 +27,27 @@ def _round_rect(w, h, r, n=8):
     return pts
 
 
-def _body_outline(w, lb, r, off=0.0, n=8):
-    """本体（前・底・後）の外形。前面の上の2角（y=0）と後面の上の2角（y=lb）だけ半径 r で丸める。off は外への縫い代。"""
-    R = r + off
-    pts = []
-    for cx, cy, a0 in ((w - r, r, -90), (w - r, lb - r, 0), (r, lb - r, 90), (r, r, 180)):
-        for k in range(n + 1):
-            a = math.radians(a0 + 90 * k / n)
-            pts.append((cx + R * math.cos(a), cy + R * math.sin(a)))
+def _arc(cx, cy, r, a0, a1, n=6):
+    return [(cx + r * math.cos(math.radians(a0 + (a1 - a0) * k / n)), cy + r * math.sin(math.radians(a0 + (a1 - a0) * k / n))) for k in range(n + 1)]
+
+
+def _body_outline(W, H, LB, SW, r):
+    """本体の仕上がり線（I 字）。前面・底・後面（W×LB）の上端（y=0）と下端（y=LB）に、ファスナーマチの脇（幅 SW、左右へ H ずつ張り出す）が
+    切らずに続く。脇と前面・後面の左右の辺がつくる入隅は半径 r の丸み。"""
+    pts = [(-H, -SW), (W + H, -SW), (W + H, 0)]
+    pts += _arc(W + r, r, r, 270, 180)
+    pts += _arc(W + r, LB - r, r, 180, 90)
+    pts += [(W + H, LB), (W + H, LB + SW), (-H, LB + SW), (-H, LB)]
+    pts += _arc(-r, LB - r, r, 90, 0)
+    pts += _arc(-r, r, r, 0, -90)
+    pts += [(-H, 0)]
     return pts
+
+
+def _body_cut(W, H, LB, SW, SA):
+    """裁断線。ファスナー側の縁（y=-SW, LB+SW）は縫い代なし（テープに重ねて縫う）。他は SA。"""
+    return [(-H - SA, -SW), (W + H + SA, -SW), (W + H + SA, SA), (W + SA, SA), (W + SA, LB - SA), (W + H + SA, LB - SA),
+            (W + H + SA, LB + SW), (-H - SA, LB + SW), (-H - SA, LB - SA), (-SA, LB - SA), (-SA, SA), (-H - SA, SA)]
 
 
 def dopp_kit(spec: dict) -> Pattern:
@@ -45,37 +57,30 @@ def dopp_kit(spec: dict) -> Pattern:
     zp, hd, ip, lp, pp = P["zip_panel"], P["handle"], P["inner_pocket"], P["inner_loop"], P.get("piping", {})
     BW, ZW = zp["band_mm"], zp["zip_mm"]
     SW = (D - BW - 2 * ZW) / 2
-    R = s.get("corner_radius_mm", 20)                  # 前面・後面の上の角の丸み（ファスナーマチがここで折れる）
-    ARC = math.pi * R / 2
-    LZ = round(2 * (H - R) + (W - 2 * R) + 2 * ARC, 1)  # ファスナーマチの長さ ＝ 前面の左辺＋上辺＋右辺（角の丸みに沿って）
+    r = zp.get("corner_r_mm", 8)                       # 脇と前面・後面の左右の辺がつくる入隅の丸み
+    LZ = 2 * H + W                                     # ファスナーマチの長さ（左端面＋上面＋右端面）
     LEA = "表革"
     pieces, checks = [], []
 
-    # 本体（前・底・後）
+    # 本体（前・底・後）＋ファスナーマチの脇（前・後）を切らずに一枚で取る（I 字）
     LB = 2 * H + D
-    body = Piece("body", "本体（前・底・後）", LEA, 1, finished=_body_outline(W, LB, R), cut=_body_outline(W, LB, R, SA))
+    body = Piece("body", "本体（前・底・後）＋脇", LEA, 1, finished=_body_outline(W, H, LB, SW, r), cut=_body_cut(W, H, LB, SW, SA))
     for y, lab in ((H, "底線（前）"), (H + D, "底線（後）")):
         body.guides.append(((0, y), (W, y), lab))
         body.notches += notch_pair(-SA, W + SA, y, 3)
-    body.notches += [((W / 2, -SA), (W / 2, -SA + 3)), ((W / 2, LB + SA), (W / 2, LB + SA - 3))]
-    body.notes.append("前面（後面も同じ）は上の2角を R%g で丸める。前面の左辺→上辺→右辺（丸みに沿って %g mm）をファスナーマチの脇と中表に縫う。底の左右の辺 %g mm はベルトの下端と縫う" % (R, LZ, D))
-    for y0, sg in ((0, 1), (LB, -1)):                  # 丸みの始まりに合印
-        body.notches += [((-SA, y0 + sg * R), (-SA + 3, y0 + sg * R)), ((W + SA, y0 + sg * R), (W + SA - 3, y0 + sg * R)),
-                         ((R, y0 - sg * SA), (R, y0 - sg * SA + sg * 3)), ((W - R, y0 - sg * SA), (W - R, y0 - sg * SA + sg * 3))]
+    for y0 in (0, LB):
+        body.folds.append(((0, y0), (W, y0), "折り（上面の稜線・切らない）"))
+        body.guides += [((0, y0), (0, y0 - SW if y0 == 0 else y0 + SW), "左上の角"), ((W, y0), (W, y0 - SW if y0 == 0 else y0 + SW), "右上の角")]
+    body.stitches += [[(-H, -SW + ST), (W + H, -SW + ST)], [(-H, LB + SW - ST), (W + H, LB + SW - ST)]]
+    body.notes.append("前面・後面と脇は切り離さず一枚（点線＝折り）。脇の両端は左右へ %g mm 張り出し、左右の端面を下る。張り出した脇の縁と前面・後面の左右の辺を中表に縫う（入隅 R%g は縫い代に切り込み）。底の左右の辺 %g mm はベルトの下端と縫う" % (H, r, D))
     pieces.append(body)
 
-    # ファスナーマチ
+    # ファスナーマチ 中央ベルト
     band = rect_piece("zip_band", "ファスナーマチ 中央ベルト", LEA, 1, BW, LZ, allow=(SA, 0, SA, 0))
-    cg = [(H - R, "角の丸み 始まり"), (H - R + ARC, "角の丸み 終わり"), (H - R + ARC + W - 2 * R, "角の丸み 始まり"), (LZ - (H - R), "角の丸み 終わり")]
-    band.guides += [((0, y), (BW, y), lab) for y, lab in cg]
+    band.guides += [((0, H), (BW, H), "左上の角"), ((0, H + W), (BW, H + W), "右上の角")]
     band.stitches += [[(ST, 0), (ST, LZ)], [(BW - ST, 0), (BW - ST, LZ)]]
     band.notes.append("両縁をファスナーテープに重ねて縫う（務歯のきわから %g mm のステッチ）。務歯が革の面とほぼ同じ高さに沈むよう、縁を務歯に突き合わせる" % ST)
     pieces.append(band)
-    side = rect_piece("zip_side", "ファスナーマチ 脇（前・後）", LEA, 2, SW, LZ, allow=(SA, SA, SA, 0))
-    side.guides += [((0, y), (SW, y), lab) for y, lab in cg]
-    side.stitches.append([(ST, 0), (ST, LZ)])
-    side.notes.append("ファスナー側の縁は折り返さずテープに重ねて縫う。外側の縁は本体と中縫い")
-    pieces.append(side)
 
     # 持ち手：左端の下寄りに横向きのループ。両端を前面・後面の左の縫い目に挟み込む
     hw, hb, out, sin = hd["width_mm"], hd["from_bottom_mm"], hd["loop_out_mm"], hd["seam_in_mm"]
@@ -97,9 +102,9 @@ def dopp_kit(spec: dict) -> Pattern:
 
     # パイピング
     if pp:
-        PL = 2 * LZ + 2 * D
+        PL = 4 * H + 2 * D
         pip = rect_piece("piping", "パイピング（玉縁）", LEA, 1, PL, pp["width_mm"], grain=False)
-        pip.notes.append("芯 φ%g を包む。ファスナーマチの両脇の縁（本体との縫い目）と、両端の底の縫い目に挟む。長いので2〜3本に分けて裁ち、斜めに漉いて継ぐ" % pp["core_mm"])
+        pip.notes.append("芯 φ%g を包む。左右の端面の縦の縫い目（脇と前面・後面の左右の辺）4 本と、両端の底の縫い目に挟む。上面の前後の稜線は折りなので入れない。長いので2〜3本に分けて裁ち、斜めに漉いて継ぐ" % pp["core_mm"])
         pieces.append(pip)
 
     # 裏地
@@ -124,11 +129,9 @@ def dopp_kit(spec: dict) -> Pattern:
     # 整合チェック
     checks.append(("ファスナーマチの幅 ＝ マチ（脇×2＋ファスナー×2＋ベルト）", abs(2 * SW + 2 * ZW + BW - D) < 0.5,
                    "%g×2 + %g×2 + %g = %g mm" % (SW, ZW, BW, D)))
-    checks.append(("ファスナーマチの長さ ＝ 前面の左辺＋上辺＋右辺（上の角 R%g の弧を含む）" % R,
-                   abs(LZ - (2 * (H - R) + W - 2 * R + 2 * ARC)) < 0.5, "(%g−%g)×2 + (%g−%g×2) + %.1f×2 = %g mm" % (H, R, W, R, ARC, LZ)))
-    checks.append(("角の丸み ≤ 高さ・幅の半分、≥ マチの脇の幅", SW <= R < min(H, W) / 2, "R%g（脇 %g mm）" % (R, SW)))
-    checks.append(("本体の左右の辺（前＋底＋後）は、ファスナーマチの縦（H）×2 ＋ 底", True,
-                   "前 %g・後 %g はファスナーマチの脇、底 %g はベルトの下端と縫う" % (H, H, D)))
+    checks.append(("ファスナーマチの長さ ＝ 左端面＋上面＋右端面（脇の長さと同じ）", LZ == W + 2 * H, "%g + %g + %g = %g mm" % (H, W, H, LZ)))
+    checks.append(("脇の張り出し ＝ 前面・後面の左右の辺（高さ）", True, "%g mm（入隅 R%g）" % (H, r)))
+    checks.append(("本体の左右の辺：前 H・後 H は脇の張り出し、底 D はベルトの下端と縫う", True, "%g + %g + %g mm" % (H, D, H)))
     checks.append(("持ち手が底と引き手に当たらない高さ", hw / 2 + 5 < hb < H / 2, "底から %g mm（幅 %g）" % (hb, hw)))
     checks.append(("持ち手の長さ ＝ 弧（張り出し %g・マチ %g）＋縫い込み %g×2" % (out, D, sin), True, "%g mm" % loop_len))
     checks.append(("内ポケット口 < 幅", ip["opening_mm"] < W - 30, "%g < %g mm" % (ip["opening_mm"], W - 30)))
@@ -140,14 +143,14 @@ def dopp_kit(spec: dict) -> Pattern:
         {"name": "スナップボタン", "qty": 1, "spec": "小", "use": "内側のループ"},
     ]
     if pp:
-        hardware.append({"name": "パイピング芯（ロープ芯）", "qty": 1, "spec": "φ%g × 約 %g mm" % (pp["core_mm"], 2 * LZ + 2 * D), "use": "稜線の玉縁"})
+        hardware.append({"name": "パイピング芯（ロープ芯）", "qty": 1, "spec": "φ%g × 約 %g mm" % (pp["core_mm"], 4 * H + 2 * D), "use": "稜線の玉縁"})
     hardware.append({"name": "裏地（ナイロンツイル 黒）", "qty": 1, "spec": "約 50 × 50 cm", "use": "内装"})
     steps = [
         "持ち手と内側のループを貼り合わせて縫う",
-        "ファスナーマチ：脇・ファスナー・中央ベルト・ファスナー・脇の順に並べ、テープに重ねて縫う",
+        "ファスナー2本の外側のテープに本体の脇（前・後）を、内側のテープに中央ベルトを重ねて縫う",
 
-        "パイピングをファスナーマチの両縁と両端の底の縫い目に仮止めする",
-        "本体とファスナーマチを中表に縫う（左右の端も）。左の縦の縫い目には持ち手の両端を挟み込む。ファスナーを開けて表に返す",
+        "パイピングを端面の縦の縫い目と両端の底の縫い目に仮止めする",
+        "脇の張り出しと前面・後面の左右の辺、底の端とベルトの下端を中表に縫う。左の縦の縫い目には持ち手の両端を挟み込む。ファスナーを開けて表に返す",
         "裏地に内ポケットとループを付けて袋に縫い、表袋に入れてファスナーテープにまつる",
     ]
     return Pattern(spec, pieces, hardware, steps, checks)

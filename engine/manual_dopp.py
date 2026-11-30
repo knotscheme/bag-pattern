@@ -3,7 +3,7 @@ import math
 
 from .manual import piece_svg, _svg, _t, _stitch_v, INK, MUTE, LEATHER, LINING, STITCH, JOIN
 
-JOINNOTE = "展開した関係。前面（後面も同じ）は上の2角を丸めた形。その左辺→上辺→右辺（A・B）に、ファスナーマチ（左端面＋上面＋右端面のコの字）の脇を、同じ文字どうしで中縫いする。底の左右の端（C・D）はベルトの下端と縫う。"
+JOINNOTE = "展開した関係。本体（前面・底・後面）とファスナーマチの脇は切り離さず一枚（点線＝折り）。脇は左右へ高さ分張り出し、端面を下る。同じ文字の辺どうしを中縫いする。A：脇の張り出しと前面の左右の辺　B：後面側の同じ辺　C・D：底の左右の端とベルトの下端。"
 
 
 def spec_items(sp):
@@ -14,38 +14,54 @@ def spec_items(sp):
 
 
 def overview(W, H, G):
-    k = 0.6
+    """ユーザーの展開図と同じ並び：前面（＋脇）｜ファスナー｜中央ベルト｜ファスナー｜脇（＋後面）。"""
+    k = 0.52
+    w, h, L = W * k, H * k, (2 * H + W) * k
+    x0 = (420 - L) / 2; px = x0 + H * k
+    sw, zw, bw = 7, 9, 24
     o = ['<svg viewBox="0 0 420 330" width="420" height="330" role="img" aria-label="展開と接合の関係図">']
-    bx, by, bw, bh = 150, 20, W * k * 0.6, (2 * H + G) * k * 0.6     # 本体（前・底・後）
-    rr = 20 * k * 0.6; hf = bh * H / (2 * H + G)
-    o.append('<path d="M%.1f,%.1f A%.1f,%.1f 0 0 1 %.1f,%.1f H%.1f A%.1f,%.1f 0 0 1 %.1f,%.1f V%.1f A%.1f,%.1f 0 0 1 %.1f,%.1f H%.1f A%.1f,%.1f 0 0 1 %.1f,%.1f Z" fill="#e9e5df" stroke="%s"/>'
-             % (bx, by + rr, rr, rr, bx + rr, by, bx + bw - rr, rr, rr, bx + bw, by + rr, by + bh - rr, rr, rr, bx + bw - rr, by + bh, bx + rr, rr, rr, bx, by + bh - rr, INK))
-    for f, lab in ((H / (2 * H + G), "底線"), ((H + G) / (2 * H + G), "底線")):
-        y = by + bh * f
-        o.append('<path d="M%.1f,%.1f H%.1f" stroke="%s" stroke-dasharray="2 2"/>' % (bx, y, bx + bw, MUTE))
-    o.append(_t(bx + bw / 2, by + bh * 0.2, "前面", 10, "middle")); o.append(_t(bx + bw / 2, by + bh * 0.5 + 4, "底", 10, "middle")); o.append(_t(bx + bw / 2, by + bh * 0.8, "後面", 10, "middle"))
-
-    def edge(x1, y1, x2, y2, col, lab, d=None, mx=None, my=None):
-        o.append('<path d="%s" stroke="%s" stroke-width="4" fill="none"/>' % (d or "M%.1f,%.1f L%.1f,%.1f" % (x1, y1, x2, y2), col))
-        mx, my = (x1 + x2) / 2 if mx is None else mx, (y1 + y2) / 2 if my is None else my
-        o.append('<circle cx="%.1f" cy="%.1f" r="8" fill="%s"/>' % (mx, my, col) + _t(mx, my + 3.5, lab, 10, "middle", "#fff"))
-    uA = "M%.1f,%.1f V%.1f A%.1f,%.1f 0 0 1 %.1f,%.1f H%.1f A%.1f,%.1f 0 0 1 %.1f,%.1f V%.1f" % (bx, by + hf, by + rr, rr, rr, bx + rr, by, bx + bw - rr, rr, rr, bx + bw, by + rr, by + hf)
-    uB = "M%.1f,%.1f V%.1f A%.1f,%.1f 0 0 0 %.1f,%.1f H%.1f A%.1f,%.1f 0 0 0 %.1f,%.1f V%.1f" % (bx, by + bh - hf, by + bh - rr, rr, rr, bx + rr, by + bh, bx + bw - rr, rr, rr, bx + bw, by + bh - rr, by + bh - hf)
-    edge(0, 0, 0, 0, JOIN[0], "A", uA, bx + bw / 2, by); edge(0, 0, 0, 0, JOIN[1], "B", uB, bx + bw / 2, by + bh)
-    edge(bx + bw, by + hf, bx + bw, by + bh - hf, JOIN[2], "C"); edge(bx, by + hf, bx, by + bh - hf, JOIN[3], "D")
-    o.append(_t(bx + bw / 2, by + bh + 14, "本体（前・底・後）", 9, "middle"))
-    # ファスナーマチ（左端面＋上面＋右端面）
-    zx, zw, zh = 20, G * k * 0.6, (2 * H + W) * k * 0.45
-    o.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="#e9e5df" stroke="%s"/>' % (zx, by, zw, zh, INK))
-    for f in (0.13, 0.25, 0.75, 0.87):
-        o.append('<path d="M%.1f,%.1f V%.1f" stroke="%s" stroke-dasharray="%s"/>' % (zx + zw * f, by, by + zh, "#8a8f97", "1 2"))
-    for f_ in (H / (2 * H + W), (H + W) / (2 * H + W)):
-        o.append('<path d="M%.1f,%.1f H%.1f" stroke="%s" stroke-dasharray="4 2"/>' % (zx, by + zh * f_, zx + zw, MUTE))
-    o.append(_t(zx + zw / 2, by + zh * 0.12, "左端面", 9, "middle")); o.append(_t(zx + zw / 2, by + zh * 0.5, "上面", 9, "middle")); o.append(_t(zx + zw / 2, by + zh * 0.88, "右端面", 9, "middle"))
-    edge(zx, by, zx, by + zh, JOIN[0], "A"); edge(zx + zw, by, zx + zw, by + zh, JOIN[1], "B")
-    o.append(_t(zx + zw / 2, by + zh + 14, "ファスナーマチ", 9, "middle"))
-    o.append(_t(210, 306, "A：前面の左辺・上辺・右辺（上の角は丸み）　B：後面の同じ辺（ファスナーマチの脇）", 8.5, "middle"))
-    o.append(_t(210, 320, "C・D：底の左右の端（ベルトの下端）", 8.5, "middle"))
+    y = 14
+    fill = 'fill="#e9e5df" stroke="%s"' % INK
+    def body_half(y_panel, y_strip, up):
+        r = 5
+        if up:   # 前面が上、脇が下
+            d = "M%.1f,%.1f V%.1f H%.1f V%.1f Q%.1f,%.1f %.1f,%.1f H%.1f V%.1f H%.1f V%.1f H%.1f Q%.1f,%.1f %.1f,%.1f Z" % (
+                px, y_panel, y_strip - r, px + w, y_strip - r, px + w, y_strip, px + w + r, y_strip, x0 + L, y_strip + sw, x0, y_strip, px - r, px, y_strip, px, y_strip - r)
+            d = "M%.1f,%.1f H%.1f V%.1f Q%.1f,%.1f %.1f,%.1f H%.1f V%.1f H%.1f V%.1f H%.1f Q%.1f,%.1f %.1f,%.1f Z" % (
+                px, y_panel, px + w, y_strip - r, px + w, y_strip, px + w + r, y_strip, x0 + L, y_strip + sw, x0, y_strip, px - r, px, y_strip, px, y_strip - r)
+        else:
+            d = "M%.1f,%.1f H%.1f V%.1f Q%.1f,%.1f %.1f,%.1f H%.1f V%.1f H%.1f V%.1f H%.1f Q%.1f,%.1f %.1f,%.1f Z" % (
+                px, y_panel, px + w, y_strip + sw + r, px + w, y_strip + sw, px + w + r, y_strip + sw, x0 + L, y_strip, x0, y_strip + sw, px - r, px, y_strip + sw, px, y_strip + sw + r)
+        o.append('<path d="%s" %s/>' % (d, fill))
+    ys = y + h                      # 前面の下端＝脇の上端
+    body_half(y, ys, True)
+    o.append('<path d="M%.1f,%.1f H%.1f" stroke="%s" stroke-dasharray="5 4"/>' % (px, ys, px + w, MUTE))
+    yz1 = ys + sw + 2
+    o.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="#c9ccd1" stroke="%s" stroke-dasharray="2 2"/>' % (x0, yz1, L, zw, INK))
+    yb = yz1 + zw + 2
+    o.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" %s/>' % (x0, yb, L, bw, fill))
+    yz2 = yb + bw + 2
+    o.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="#c9ccd1" stroke="%s" stroke-dasharray="2 2"/>' % (x0, yz2, L, zw, INK))
+    ys2 = yz2 + zw + 2
+    body_half(ys2 + sw + h, ys2, False)
+    o.append('<path d="M%.1f,%.1f H%.1f" stroke="%s" stroke-dasharray="5 4"/>' % (px, ys2 + sw, px + w, MUTE))
+    o.append(_t(px + w / 2, y + h / 2, "前面（底へ続く）", 10, "middle")); o.append(_t(px + w / 2, ys2 + sw + h / 2 + 4, "後面（底へ続く）", 10, "middle"))
+    o.append(_t(x0 + L / 2, yz1 + zw - 2, "ファスナー", 7.5, "middle")); o.append(_t(x0 + L / 2, yb + bw - 4, "中央ベルト", 9, "middle")); o.append(_t(x0 + L / 2, yz2 + zw - 2, "ファスナー", 7.5, "middle"))
+    for xx, lab in ((x0 + H * k / 2, "左端面"), (px + w / 2, "上面"), (px + w + H * k / 2, "右端面")):
+        o.append(_t(xx, yb - 1 - zw - 4 if False else yb + bw + zw + sw + 14 if lab != "上面" else yb + bw + zw + sw + 14, "", 8, "middle"))
+        o.append(_t(xx, yb + 8, lab, 7.5, "middle", "#555"))
+    # 縫い合わせる辺
+    def mark(x1, y1, x2, y2, col, lab, lx, ly):
+        o.append('<path d="M%.1f,%.1f L%.1f,%.1f" stroke="%s" stroke-width="3.5"/>' % (x1, y1, x2, y2, col))
+        o.append('<circle cx="%.1f" cy="%.1f" r="7" fill="%s"/>' % (lx, ly, col) + _t(lx, ly + 3.5, lab, 9.5, "middle", "#fff"))
+    mark(px, y + 4, px, ys - 5, JOIN[0], "A", px - 10, y + h / 2); mark(x0, ys, px - 5, ys, JOIN[0], "A", x0 + H * k / 2, ys - 9)
+    mark(px + w, y + 4, px + w, ys - 5, JOIN[0], "A", px + w + 10, y + h / 2); mark(px + w + 5, ys, x0 + L, ys, JOIN[0], "A", px + w + H * k / 2, ys - 9)
+    yb2 = ys2 + sw
+    mark(px, yb2 + 5, px, yb2 + h - 4, JOIN[1], "B", px - 10, yb2 + h / 2); mark(x0, yb2, px - 5, yb2, JOIN[1], "B", x0 + H * k / 2, yb2 + 9)
+    mark(px + w, yb2 + 5, px + w, yb2 + h - 4, JOIN[1], "B", px + w + 10, yb2 + h / 2); mark(px + w + 5, yb2, x0 + L, yb2, JOIN[1], "B", px + w + H * k / 2, yb2 + 9)
+    mark(x0, yb, x0, yb + bw, JOIN[3], "D", x0 - 10, yb + bw / 2); mark(x0 + L, yb, x0 + L, yb + bw, JOIN[2], "C", x0 + L + 10, yb + bw / 2)
+    o.append(_t(210, yb2 + h + 18, "点線＝折り（切らない）。A・B：張り出した脇の縁と前面・後面の左右の辺", 8.5, "middle"))
+    o.append(_t(210, yb2 + h + 31, "C・D：中央ベルトの両端と、本体の底の左右の端", 8.5, "middle"))
     o.append("</svg>")
     return "".join(o)
 
@@ -100,43 +116,38 @@ def build_steps(pattern):
     num = {p.pid: i for i, p in enumerate(pattern.pieces, 1)}
     ref = lambda pid: "【%d】%s" % (num[pid], pc[pid].name)
     A, B, C, Dc = JOIN[:4]
-    R = s.get("corner_radius_mm", 20); LB = 2 * H + D
-    LZ = round(2 * (H - R) + (W - 2 * R) + math.pi * R, 1)
-
-    def uedge(y0, sg):                                 # 前面（y0=0）・後面（y0=LB）の左辺→上辺（丸み）→右辺
-        pts = [(0, y0 + sg * H)]
-        for cx, a0, a1 in ((R, 180, 270), (W - R, 270, 360)):
-            for i in range(9):
-                a = math.radians(a0 + (a1 - a0) * i / 8)
-                pts.append((cx + R * math.cos(a), y0 + sg * (R + R * math.sin(a))))
-        return pts + [(W, y0 + sg * H)]
+    LB = 2 * H + D; LZ = 2 * H + W; r = zp.get("corner_r_mm", 8)
+    aL = [(-H, 0), (-r, 0)] ; aR = [(W + r, 0), (W + H, 0)]
     return [
         dict(title="裁断・漉き・印つけ", parts=list(pc),
              text=["全パーツを型紙どおりに裁つ（中縫いの縫い代 %g mm 込み）。パイピングは長いので2〜3本に分けて裁つ。" % SA,
                    "漉き：中縫いの縫い代は全体を 0.6 mm 程度に。持ち手・ループの貼り合わせ面は縁を 0.5 mm。",
-                   "合印：本体の底線（前後 2 か所）、上下辺の中央、角の丸みの始まり（4 か所×2）、持ち手の位置。ファスナーマチの「角の丸み 始まり／終わり」。"],
-             figs=[piece_svg(pc["body"], hl=[(uedge(0, 1), A, "A"), (uedge(LB, -1), B, "B"), ([(W, H), (W, H + D)], C, "C"), ([(0, H), (0, H + D)], Dc, "D")], max_h=200)],
-             check=["本体の長さ %g mm（前 %g＋底 %g＋後 %g）" % (2 * H + D, H, D, H)]),
+                   "本体は前面・底・後面とファスナーマチの脇（前・後）を切らずに一枚で取る（I 字）。脇と前面の境は折り線（切らない）。入隅 R%g まで裁ち、角は切り込まない。" % r,
+                   "合印：本体の底線（前後 2 か所）、上面の左右の角（折り線の両端）、持ち手の位置。中央ベルトの「左上の角」「右上の角」。"],
+             figs=[piece_svg(pc["body"], hl=[([(0, r), (0, H)], A, "A"), (aL, A, "A"), ([(W, r), (W, H)], A, "A"), (aR, A, "A"),
+                                             ([(0, LB - H), (0, LB - r)], B, "B"), ([(-H, LB), (-r, LB)], B, "B"), ([(W, LB - H), (W, LB - r)], B, "B"), ([(W + r, LB), (W + H, LB)], B, "B"),
+                                             ([(W, H), (W, H + D)], C, "C"), ([(0, H), (0, H + D)], Dc, "D")], max_w=300, max_h=230)],
+             check=["本体の長さ %g mm（脇 %g＋前 %g＋底 %g＋後 %g＋脇 %g）、脇の全長 %g mm" % (2 * H + D + 2 * SW, SW, H, D, H, SW, LZ)]),
         dict(title="持ち手・内側のループ", parts=["handle", "inner_loop"],
              text=["%s 2枚を貼り合わせ、全周を縫ってコバを磨く。" % ref("handle"),
                    "%s 2枚を貼り合わせて縫い、先端にスナップを打つ。" % ref("inner_loop")],
              figs=[piece_svg(pc["handle"], max_w=280, max_h=50), sec_handle(D, hd["loop_out_mm"], hd["from_bottom_mm"])],
              check=["持ち手のコバがなめらか"]),
-        dict(title="ファスナーマチを組む", parts=["zip_side", "zip_a", "zip_b", "zip_band"],
+        dict(title="ファスナーを付ける", parts=["body", "zip_a", "zip_b", "zip_band"],
              text=["%s 2本の引き手を、閉じたときに左端の下（左端面の下）に来る向きにそろえる。" % ref("zip_a").replace("（前）", ""),
                    "%s（幅 %g）の両縁をファスナーテープに貼り（ゴム系、中心の印を合わせて中央から端へ）、縁を務歯に突き合わせて、務歯のきわから %g mm を縫う。務歯が革の面とほぼ同じ高さに沈むこと。" % (ref("zip_band"), BW, ST),
-                   "%s（幅 %g）を外側のテープに重ねて縫う。全体の幅が %g mm（マチ）になること。" % (ref("zip_side"), SW, D),
-                   "「角の丸み 始まり／終わり」の間を本体の角 R%g に沿わせて曲げ、左端面・上面・右端面のコの字にする（折り目は付けない）。" % R],
-             figs=[piece_svg(pc["zip_band"], max_w=80, max_h=220), sec_zip_panel(SW, ZW, BW)],
-             check=["幅 %g mm、長さ %g mm（前面の左辺＋上辺＋右辺を角の丸みに沿って測った長さ）" % (D, LZ)]),
-        dict(title="外袋を縫う（中縫い）", parts=["body", "zip_side", "zip_band", "piping"],
-             text=["パイピングをファスナーマチの両縁と両端の底の縫い目に仮止めする（要確認：芯なしの中縫いだけの場合は省く）。",
-                   "前面の左辺→上辺→右辺（A）と後面の同じ辺（B）を、ファスナーマチの両脇に中表で縫う。角の丸みの合印を合わせ、丸みの所は縫い代に 5 mm 間隔で切り込みを入れて沿わせる。",
+                   "本体の脇（前・後、幅 %g）の縁を、それぞれのファスナーの外側のテープに同じように重ねて縫う。脇・ファスナー・ベルト・ファスナー・脇の合計が %g mm（マチ）になること。" % (SW, D),
+                   "ここまでで、前面と後面がファスナーマチでつながった一枚になる（関係図の並び）。"],
+             figs=[sec_zip_panel(SW, ZW, BW)],
+             check=["ファスナーマチの幅 %g mm、長さ %g mm（左端面 %g＋上面 %g＋右端面 %g）" % (D, LZ, H, W, H)]),
+        dict(title="外袋を縫う（中縫い）", parts=["body", "zip_band", "piping"],
+             text=["パイピングを端面の縦の縫い目（A・B の 4 本）と両端の底の縫い目（C・D）に仮止めする（要確認：芯なしの中縫いだけの場合は省く）。上面の前後の稜線は折りなので入れない。",
+                   "前面・後面を脇の折り線で折り、張り出した脇（左右の端面を下る部分）の縁と前面・後面の左右の辺（A・B）を中表に縫う。入隅 R%g は縫い代に切り込みを入れて沿わせる。" % r,
                    "左の縦の縫い目を縫うとき、底から %g mm（合印）の位置に持ち手の端 %g mm を、前・後それぞれ中表の間に挟み込んで一緒に縫う（返すと端面を回り込むループになる）。" % (hd["from_bottom_mm"], hd["seam_in_mm"]),
-                   "本体の底の左右の端（C・D）を、ファスナーマチの両端（ベルトの下端）と縫う。",
+                   "本体の底の左右の端（C・D）を、中央ベルトの両端と縫う。",
                    "ファスナーを開けて表に返し、角を整える。"],
              figs=[sec_inner_seam(), sec_handle(D, hd["loop_out_mm"], hd["from_bottom_mm"])],
-             check=["寸法 幅 %g × 高さ %g × マチ %g mm（± 3 mm）" % (W, H, D), "ファスナーが左下まで開閉する"]),
+             check=["寸法 幅 %g × 高さ %g × マチ %g mm（± 3 mm）" % (W, H, D), "ファスナーが左下から右下まで開閉する"]),
         dict(title="裏地を作って付ける", parts=["lining_body", "lining_end", "inner_pocket", "zip_inner", "inner_loop"],
              text=["%s の後面に内ポケット（口 %g mm、%s）を付ける。" % (ref("lining_body"), ip["opening_mm"], ref("zip_inner")),
                    "前面の内側にループを縫い付ける（スナップの受けを打つ）。",

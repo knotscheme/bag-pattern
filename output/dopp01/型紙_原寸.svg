@@ -1,265 +1,243 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="900mm" height="932.8mm" viewBox="0 0 900 932.8">
+<svg xmlns="http://www.w3.org/2000/svg" width="900mm" height="1210mm" viewBox="0 0 900 1210">
 <g id="タイトル">
 <text x="18" y="24" font-family="sans-serif" font-size="7" fill="#000">ダブルジップ トラベルポーチ  型紙（原寸 1:1・単位 mm）</text>
 <text x="18" y="31" font-family="sans-serif" font-size="3.2" fill="#333">凡例：実線=裁断線 / 青破線=仕上がり線 / 赤一点鎖線=折り線 / 紫点線=ステッチ / 橙鎖線=漉き幅 / 灰点線=基準線 / 緑破線=付け位置 / 短線=合印</text>
 </g>
 <g id="P01_ファスナーマチ_中央ベルト">
 <g id="P01_裁断線">
-<path d="M18.000,38.000 L68.000,38.000 L68.000,526.800 L18.000,526.800 Z" fill="none" stroke="#000000" stroke-width="0.35" stroke-linejoin="miter"/>
+<path d="M18.000,38.000 L68.000,38.000 L68.000,544.000 L18.000,544.000 Z" fill="none" stroke="#000000" stroke-width="0.35" stroke-linejoin="miter"/>
 </g>
 <g id="P01_仕上がり線">
-<path d="M18.000,46.000 L68.000,46.000 L68.000,518.800 L18.000,518.800 Z" fill="none" stroke="#1F5FBF" stroke-width="0.25" stroke-linejoin="miter" stroke-dasharray="3,1.5"/>
+<path d="M18.000,46.000 L68.000,46.000 L68.000,536.000 L18.000,536.000 Z" fill="none" stroke="#1F5FBF" stroke-width="0.25" stroke-linejoin="miter" stroke-dasharray="3,1.5"/>
 </g>
 <g id="P01_ステッチ線">
-<path d="M21.000,46.000 L21.000,518.800" fill="none" stroke="#8E44AD" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="0.8,0.8"/>
-<path d="M65.000,46.000 L65.000,518.800" fill="none" stroke="#8E44AD" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="0.8,0.8"/>
+<path d="M21.000,46.000 L21.000,536.000" fill="none" stroke="#8E44AD" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="0.8,0.8"/>
+<path d="M65.000,46.000 L65.000,536.000" fill="none" stroke="#8E44AD" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="0.8,0.8"/>
 </g>
 <g id="P01_基準線">
-<path d="M18.000,156.000 L68.000,156.000" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="1,1"/>
-<path d="M18.000,187.416 L68.000,187.416" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="1,1"/>
-<path d="M18.000,377.416 L68.000,377.416" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="1,1"/>
-<path d="M18.000,408.800 L68.000,408.800" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="1,1"/>
+<path d="M18.000,176.000 L68.000,176.000" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="1,1"/>
+<path d="M18.000,406.000 L68.000,406.000" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="1,1"/>
 </g>
 <g id="P01_文字">
-<text x="43.000" y="154.500" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">角の丸み 始まり</text>
-<text x="43.000" y="185.916" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">角の丸み 終わり</text>
-<text x="43.000" y="375.916" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">角の丸み 始まり</text>
-<text x="43.000" y="407.300" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">角の丸み 終わり</text>
-<text x="18.000" y="531.800" font-family="sans-serif" font-size="3" text-anchor="start" fill="#000">ファスナーマチ 中央ベルト  表革 ×1</text>
-<text x="18.000" y="536.000" font-family="sans-serif" font-size="2.5" text-anchor="start" fill="#000">仕上がり 50×472.8 / 裁断 50×488.8 mm</text>
-<text x="18.000" y="540.200" font-family="sans-serif" font-size="2.5" text-anchor="start" fill="#000">両縁をファスナーテープに重ねて縫う（務歯のきわから 3 mm のステッチ）。務歯が革の面とほぼ同じ高さに沈むよう、縁を務歯に突き合わせる</text>
+<text x="43.000" y="174.500" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">左上の角</text>
+<text x="43.000" y="404.500" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">右上の角</text>
+<text x="18.000" y="549.000" font-family="sans-serif" font-size="3" text-anchor="start" fill="#000">ファスナーマチ 中央ベルト  表革 ×1</text>
+<text x="18.000" y="553.200" font-family="sans-serif" font-size="2.5" text-anchor="start" fill="#000">仕上がり 50×490 / 裁断 50×506 mm</text>
+<text x="18.000" y="557.400" font-family="sans-serif" font-size="2.5" text-anchor="start" fill="#000">両縁をファスナーテープに重ねて縫う（務歯のきわから 3 mm のステッチ）。務歯が革の面とほぼ同じ高さに沈むよう、縁を務歯に突き合わせる</text>
 </g>
 </g>
-<g id="P02_ファスナーマチ_脇_前_後">
+<g id="P02_本体_前_底_後＋脇">
 <g id="P02_裁断線">
-<path d="M199.250,38.000 L220.250,38.000 L220.250,526.800 L199.250,526.800 Z" fill="none" stroke="#000000" stroke-width="0.35" stroke-linejoin="miter"/>
+<path d="M199.250,38.000 L705.250,38.000 L705.250,59.000 L575.250,59.000 L575.250,403.000 L705.250,403.000 L705.250,424.000 L199.250,424.000 L199.250,403.000 L329.250,403.000 L329.250,59.000 L199.250,59.000 Z" fill="none" stroke="#000000" stroke-width="0.35" stroke-linejoin="miter"/>
 </g>
 <g id="P02_仕上がり線">
-<path d="M199.250,46.000 L212.250,46.000 L212.250,518.800 L199.250,518.800 Z" fill="none" stroke="#1F5FBF" stroke-width="0.25" stroke-linejoin="miter" stroke-dasharray="3,1.5"/>
+<path d="M207.250,38.000 L697.250,38.000 L697.250,51.000 L575.250,51.000 L573.179,51.273 L571.250,52.072 L569.593,53.343 L568.322,55.000 L567.523,56.929 L567.250,59.000 L567.250,403.000 L567.523,405.071 L568.322,407.000 L569.593,408.657 L571.250,409.928 L573.179,410.727 L575.250,411.000 L697.250,411.000 L697.250,424.000 L207.250,424.000 L207.250,411.000 L329.250,411.000 L331.321,410.727 L333.250,409.928 L334.907,408.657 L336.178,407.000 L336.977,405.071 L337.250,403.000 L337.250,59.000 L336.977,56.929 L336.178,55.000 L334.907,53.343 L333.250,52.072 L331.321,51.273 L329.250,51.000 L207.250,51.000 Z" fill="none" stroke="#1F5FBF" stroke-width="0.25" stroke-linejoin="miter" stroke-dasharray="3,1.5"/>
+</g>
+<g id="P02_折り線">
+<path d="M337.250,51.000 L567.250,51.000" fill="none" stroke="#C0392B" stroke-width="0.25" stroke-linejoin="miter" stroke-dasharray="6,1.5,1,1.5"/>
+<path d="M337.250,411.000 L567.250,411.000" fill="none" stroke="#C0392B" stroke-width="0.25" stroke-linejoin="miter" stroke-dasharray="6,1.5,1,1.5"/>
 </g>
 <g id="P02_ステッチ線">
-<path d="M202.250,46.000 L202.250,518.800" fill="none" stroke="#8E44AD" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="0.8,0.8"/>
+<path d="M207.250,41.000 L697.250,41.000" fill="none" stroke="#8E44AD" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="0.8,0.8"/>
+<path d="M207.250,421.000 L697.250,421.000" fill="none" stroke="#8E44AD" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="0.8,0.8"/>
 </g>
 <g id="P02_基準線">
-<path d="M199.250,156.000 L212.250,156.000" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="1,1"/>
-<path d="M199.250,187.416 L212.250,187.416" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="1,1"/>
-<path d="M199.250,377.416 L212.250,377.416" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="1,1"/>
-<path d="M199.250,408.800 L212.250,408.800" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="1,1"/>
+<path d="M337.250,181.000 L567.250,181.000" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="1,1"/>
+<path d="M337.250,281.000 L567.250,281.000" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="1,1"/>
+<path d="M337.250,51.000 L337.250,38.000" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="1,1"/>
+<path d="M567.250,51.000 L567.250,38.000" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="1,1"/>
+<path d="M337.250,411.000 L337.250,424.000" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="1,1"/>
+<path d="M567.250,411.000 L567.250,424.000" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="1,1"/>
+</g>
+<g id="P02_合印">
+<path d="M329.250,181.000 L326.250,181.000" fill="none" stroke="#000000" stroke-width="0.35" stroke-linejoin="miter"/>
+<path d="M575.250,181.000 L578.250,181.000" fill="none" stroke="#000000" stroke-width="0.35" stroke-linejoin="miter"/>
+<path d="M329.250,281.000 L326.250,281.000" fill="none" stroke="#000000" stroke-width="0.35" stroke-linejoin="miter"/>
+<path d="M575.250,281.000 L578.250,281.000" fill="none" stroke="#000000" stroke-width="0.35" stroke-linejoin="miter"/>
+<path d="M329.250,153.000 L333.250,153.000" fill="none" stroke="#000000" stroke-width="0.35" stroke-linejoin="miter"/>
+<path d="M329.250,309.000 L333.250,309.000" fill="none" stroke="#000000" stroke-width="0.35" stroke-linejoin="miter"/>
+</g>
+<g id="P02_付け位置">
+<path d="M329.250,143.000 L337.250,143.000 L337.250,163.000 L329.250,163.000 Z" fill="none" stroke="#2E8B57" stroke-width="0.25" stroke-linejoin="miter" stroke-dasharray="2,1"/>
+<path d="M329.250,299.000 L337.250,299.000 L337.250,319.000 L329.250,319.000 Z" fill="none" stroke="#2E8B57" stroke-width="0.25" stroke-linejoin="miter" stroke-dasharray="2,1"/>
+</g>
+<g id="P02_方向">
+<path d="M452.250,246.000 L452.250,286.000" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter"/>
+<path d="M450.250,250.000 L452.250,246.000 L454.250,250.000" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter"/>
+<path d="M450.250,282.000 L452.250,286.000 L454.250,282.000" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter"/>
 </g>
 <g id="P02_文字">
-<text x="205.750" y="154.500" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">角の丸み 始まり</text>
-<text x="205.750" y="185.916" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">角の丸み 終わり</text>
-<text x="205.750" y="375.916" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">角の丸み 始まり</text>
-<text x="205.750" y="407.300" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">角の丸み 終わり</text>
-<text x="199.250" y="531.800" font-family="sans-serif" font-size="3" text-anchor="start" fill="#000">ファスナーマチ 脇（前・後）  表革 ×2</text>
-<text x="199.250" y="536.000" font-family="sans-serif" font-size="2.5" text-anchor="start" fill="#000">仕上がり 13×472.8 / 裁断 21×488.8 mm</text>
-<text x="199.250" y="540.200" font-family="sans-serif" font-size="2.5" text-anchor="start" fill="#000">ファスナー側の縁は折り返さずテープに重ねて縫う。外側の縁は本体と中縫い</text>
+<text x="452.250" y="49.500" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">折り（上面の稜線・切らない）</text>
+<text x="452.250" y="409.500" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">折り（上面の稜線・切らない）</text>
+<text x="452.250" y="179.500" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">底線（前）</text>
+<text x="452.250" y="279.500" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">底線（後）</text>
+<text x="337.250" y="43.000" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">左上の角</text>
+<text x="567.250" y="43.000" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">右上の角</text>
+<text x="337.250" y="416.000" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">左上の角</text>
+<text x="567.250" y="416.000" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">右上の角</text>
+<text x="333.250" y="166.000" font-family="sans-serif" font-size="2.2" text-anchor="middle" fill="#000">持ち手</text>
+<text x="333.250" y="322.000" font-family="sans-serif" font-size="2.2" text-anchor="middle" fill="#000">持ち手</text>
+<text x="452.250" y="225.000" font-family="sans-serif" font-size="3.5" text-anchor="middle" fill="#000">本体（前・底・後）＋脇  表革 ×1</text>
+<text x="452.250" y="230.000" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#000">仕上がり 490×386 / 裁断 506×386 mm</text>
+<text x="452.250" y="235.000" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#000">前面・後面と脇は切り離さず一枚（点線＝折り）。脇の両端は左右へ 130 mm 張り出し、左右の端面を下る。張り出した脇の縁と前面・後面の左右の辺を中表に縫う（入隅 R8 は縫い代に切り込み）。底の左右の辺 100 mm はベルトの下端と縫う</text>
 </g>
 </g>
-<g id="P03_本体_前_底_後">
+<g id="P03_裏地_本体_前_底_後">
 <g id="P03_裁断線">
-<path d="M525.750,38.000 L531.213,38.538 L536.465,40.131 L541.306,42.719 L545.549,46.201 L549.031,50.444 L551.619,55.285 L553.212,60.537 L553.750,66.000 L553.750,386.000 L553.212,391.463 L551.619,396.715 L549.031,401.556 L545.549,405.799 L541.306,409.281 L536.465,411.869 L531.213,413.462 L525.750,414.000 L335.750,414.000 L330.287,413.462 L325.035,411.869 L320.194,409.281 L315.951,405.799 L312.469,401.556 L309.881,396.715 L308.288,391.463 L307.750,386.000 L307.750,66.000 L308.288,60.537 L309.881,55.285 L312.469,50.444 L315.951,46.201 L320.194,42.719 L325.035,40.131 L330.287,38.538 L335.750,38.000 Z" fill="none" stroke="#000000" stroke-width="0.35" stroke-linejoin="miter"/>
+<path d="M18.000,578.000 L264.000,578.000 L264.000,954.000 L18.000,954.000 Z" fill="none" stroke="#000000" stroke-width="0.35" stroke-linejoin="miter"/>
 </g>
 <g id="P03_仕上がり線">
-<path d="M525.750,46.000 L529.652,46.384 L533.404,47.522 L536.861,49.371 L539.892,51.858 L542.379,54.889 L544.228,58.346 L545.366,62.098 L545.750,66.000 L545.750,386.000 L545.366,389.902 L544.228,393.654 L542.379,397.111 L539.892,400.142 L536.861,402.629 L533.404,404.478 L529.652,405.616 L525.750,406.000 L335.750,406.000 L331.848,405.616 L328.096,404.478 L324.639,402.629 L321.608,400.142 L319.121,397.111 L317.272,393.654 L316.134,389.902 L315.750,386.000 L315.750,66.000 L316.134,62.098 L317.272,58.346 L319.121,54.889 L321.608,51.858 L324.639,49.371 L328.096,47.522 L331.848,46.384 L335.750,46.000 Z" fill="none" stroke="#1F5FBF" stroke-width="0.25" stroke-linejoin="miter" stroke-dasharray="3,1.5"/>
-</g>
-<g id="P03_基準線">
-<path d="M315.750,176.000 L545.750,176.000" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="1,1"/>
-<path d="M315.750,276.000 L545.750,276.000" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="1,1"/>
-</g>
-<g id="P03_合印">
-<path d="M307.750,176.000 L304.750,176.000" fill="none" stroke="#000000" stroke-width="0.35" stroke-linejoin="miter"/>
-<path d="M553.750,176.000 L556.750,176.000" fill="none" stroke="#000000" stroke-width="0.35" stroke-linejoin="miter"/>
-<path d="M307.750,276.000 L304.750,276.000" fill="none" stroke="#000000" stroke-width="0.35" stroke-linejoin="miter"/>
-<path d="M553.750,276.000 L556.750,276.000" fill="none" stroke="#000000" stroke-width="0.35" stroke-linejoin="miter"/>
-<path d="M430.750,38.000 L430.750,41.000" fill="none" stroke="#000000" stroke-width="0.35" stroke-linejoin="miter"/>
-<path d="M430.750,414.000 L430.750,411.000" fill="none" stroke="#000000" stroke-width="0.35" stroke-linejoin="miter"/>
-<path d="M307.750,66.000 L310.750,66.000" fill="none" stroke="#000000" stroke-width="0.35" stroke-linejoin="miter"/>
-<path d="M553.750,66.000 L550.750,66.000" fill="none" stroke="#000000" stroke-width="0.35" stroke-linejoin="miter"/>
-<path d="M335.750,38.000 L335.750,41.000" fill="none" stroke="#000000" stroke-width="0.35" stroke-linejoin="miter"/>
-<path d="M525.750,38.000 L525.750,41.000" fill="none" stroke="#000000" stroke-width="0.35" stroke-linejoin="miter"/>
-<path d="M307.750,386.000 L310.750,386.000" fill="none" stroke="#000000" stroke-width="0.35" stroke-linejoin="miter"/>
-<path d="M553.750,386.000 L550.750,386.000" fill="none" stroke="#000000" stroke-width="0.35" stroke-linejoin="miter"/>
-<path d="M335.750,414.000 L335.750,411.000" fill="none" stroke="#000000" stroke-width="0.35" stroke-linejoin="miter"/>
-<path d="M525.750,414.000 L525.750,411.000" fill="none" stroke="#000000" stroke-width="0.35" stroke-linejoin="miter"/>
-<path d="M307.750,148.000 L311.750,148.000" fill="none" stroke="#000000" stroke-width="0.35" stroke-linejoin="miter"/>
-<path d="M307.750,304.000 L311.750,304.000" fill="none" stroke="#000000" stroke-width="0.35" stroke-linejoin="miter"/>
+<path d="M26.000,586.000 L256.000,586.000 L256.000,946.000 L26.000,946.000 Z" fill="none" stroke="#1F5FBF" stroke-width="0.25" stroke-linejoin="miter" stroke-dasharray="3,1.5"/>
 </g>
 <g id="P03_付け位置">
-<path d="M307.750,138.000 L315.750,138.000 L315.750,158.000 L307.750,158.000 Z" fill="none" stroke="#2E8B57" stroke-width="0.25" stroke-linejoin="miter" stroke-dasharray="2,1"/>
-<path d="M307.750,294.000 L315.750,294.000 L315.750,314.000 L307.750,314.000 Z" fill="none" stroke="#2E8B57" stroke-width="0.25" stroke-linejoin="miter" stroke-dasharray="2,1"/>
+<path d="M61.000,837.000 L221.000,837.000 L221.000,845.000 L61.000,845.000 Z" fill="none" stroke="#2E8B57" stroke-width="0.25" stroke-linejoin="miter" stroke-dasharray="2,1"/>
+<path d="M146.000,668.000 L216.000,668.000 L216.000,684.000 L146.000,684.000 Z" fill="none" stroke="#2E8B57" stroke-width="0.25" stroke-linejoin="miter" stroke-dasharray="2,1"/>
 </g>
 <g id="P03_方向">
-<path d="M430.750,241.000 L430.750,281.000" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter"/>
-<path d="M428.750,245.000 L430.750,241.000 L432.750,245.000" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter"/>
-<path d="M428.750,277.000 L430.750,281.000 L432.750,277.000" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter"/>
+<path d="M141.000,778.000 L141.000,818.000" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter"/>
+<path d="M139.000,782.000 L141.000,778.000 L143.000,782.000" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter"/>
+<path d="M139.000,814.000 L141.000,818.000 L143.000,814.000" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter"/>
 </g>
 <g id="P03_文字">
-<text x="430.750" y="174.500" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">底線（前）</text>
-<text x="430.750" y="274.500" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">底線（後）</text>
-<text x="311.750" y="161.000" font-family="sans-serif" font-size="2.2" text-anchor="middle" fill="#000">持ち手</text>
-<text x="311.750" y="317.000" font-family="sans-serif" font-size="2.2" text-anchor="middle" fill="#000">持ち手</text>
-<text x="430.750" y="220.000" font-family="sans-serif" font-size="3.5" text-anchor="middle" fill="#000">本体（前・底・後）  表革 ×1</text>
-<text x="430.750" y="225.000" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#000">仕上がり 230×360 / 裁断 252×376 mm</text>
-<text x="430.750" y="230.000" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#000">前面（後面も同じ）は上の2角を R20 で丸める。前面の左辺→上辺→右辺（丸みに沿って 472.8 mm）をファスナーマチの脇と中表に縫う。底の左右の辺 100 mm はベルトの下端と縫う</text>
+<text x="141.000" y="848.000" font-family="sans-serif" font-size="2.2" text-anchor="middle" fill="#000">内ポケット口（後面）</text>
+<text x="181.000" y="687.000" font-family="sans-serif" font-size="2.2" text-anchor="middle" fill="#000">ループ位置（前面）</text>
+<text x="141.000" y="762.000" font-family="sans-serif" font-size="3.5" text-anchor="middle" fill="#000">裏地 本体（前・底・後）  裏地 ×1</text>
+<text x="141.000" y="767.000" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#000">仕上がり 230×360 / 裁断 246×376 mm</text>
 </g>
 </g>
-<g id="P04_裏地_本体_前_底_後">
+<g id="P04_内ポケット袋布">
 <g id="P04_裁断線">
-<path d="M574.750,38.000 L820.750,38.000 L820.750,414.000 L574.750,414.000 Z" fill="none" stroke="#000000" stroke-width="0.35" stroke-linejoin="miter"/>
+<path d="M282.000,578.000 L462.000,578.000 L462.000,758.000 L282.000,758.000 Z" fill="none" stroke="#000000" stroke-width="0.35" stroke-linejoin="miter"/>
 </g>
-<g id="P04_仕上がり線">
-<path d="M582.750,46.000 L812.750,46.000 L812.750,406.000 L582.750,406.000 Z" fill="none" stroke="#1F5FBF" stroke-width="0.25" stroke-linejoin="miter" stroke-dasharray="3,1.5"/>
-</g>
-<g id="P04_付け位置">
-<path d="M617.750,297.000 L777.750,297.000 L777.750,305.000 L617.750,305.000 Z" fill="none" stroke="#2E8B57" stroke-width="0.25" stroke-linejoin="miter" stroke-dasharray="2,1"/>
-<path d="M702.750,128.000 L772.750,128.000 L772.750,144.000 L702.750,144.000 Z" fill="none" stroke="#2E8B57" stroke-width="0.25" stroke-linejoin="miter" stroke-dasharray="2,1"/>
+<g id="P04_折り線">
+<path d="M282.000,668.000 L462.000,668.000" fill="none" stroke="#C0392B" stroke-width="0.25" stroke-linejoin="miter" stroke-dasharray="6,1.5,1,1.5"/>
 </g>
 <g id="P04_方向">
-<path d="M697.750,238.000 L697.750,278.000" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter"/>
-<path d="M695.750,242.000 L697.750,238.000 L699.750,242.000" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter"/>
-<path d="M695.750,274.000 L697.750,278.000 L699.750,274.000" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter"/>
+<path d="M372.000,680.000 L372.000,720.000" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter"/>
+<path d="M370.000,684.000 L372.000,680.000 L374.000,684.000" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter"/>
+<path d="M370.000,716.000 L372.000,720.000 L374.000,716.000" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter"/>
 </g>
 <g id="P04_文字">
-<text x="697.750" y="308.000" font-family="sans-serif" font-size="2.2" text-anchor="middle" fill="#000">内ポケット口（後面）</text>
-<text x="737.750" y="147.000" font-family="sans-serif" font-size="2.2" text-anchor="middle" fill="#000">ループ位置（前面）</text>
-<text x="697.750" y="222.000" font-family="sans-serif" font-size="3.5" text-anchor="middle" fill="#000">裏地 本体（前・底・後）  裏地 ×1</text>
-<text x="697.750" y="227.000" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#000">仕上がり 230×360 / 裁断 246×376 mm</text>
+<text x="372.000" y="666.500" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">底（わ）</text>
+<text x="372.000" y="664.000" font-family="sans-serif" font-size="3.5" text-anchor="middle" fill="#000">内ポケット袋布  裏地 ×1</text>
+<text x="372.000" y="669.000" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#000">仕上がり 180×180 / 裁断 180×180 mm</text>
 </g>
 </g>
-<g id="P05_内ポケット袋布">
+<g id="P05_裏地_端_左右">
 <g id="P05_裁断線">
-<path d="M18.000,560.800 L198.000,560.800 L198.000,740.800 L18.000,740.800 Z" fill="none" stroke="#000000" stroke-width="0.35" stroke-linejoin="miter"/>
+<path d="M480.000,578.000 L546.000,578.000 L546.000,724.000 L480.000,724.000 Z" fill="none" stroke="#000000" stroke-width="0.35" stroke-linejoin="miter"/>
 </g>
-<g id="P05_折り線">
-<path d="M18.000,650.800 L198.000,650.800" fill="none" stroke="#C0392B" stroke-width="0.25" stroke-linejoin="miter" stroke-dasharray="6,1.5,1,1.5"/>
-</g>
-<g id="P05_方向">
-<path d="M108.000,662.800 L108.000,702.800" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter"/>
-<path d="M106.000,666.800 L108.000,662.800 L110.000,666.800" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter"/>
-<path d="M106.000,698.800 L108.000,702.800 L110.000,698.800" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter"/>
+<g id="P05_仕上がり線">
+<path d="M488.000,586.000 L538.000,586.000 L538.000,716.000 L488.000,716.000 Z" fill="none" stroke="#1F5FBF" stroke-width="0.25" stroke-linejoin="miter" stroke-dasharray="3,1.5"/>
 </g>
 <g id="P05_文字">
-<text x="108.000" y="649.300" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">底（わ）</text>
-<text x="108.000" y="646.800" font-family="sans-serif" font-size="3.5" text-anchor="middle" fill="#000">内ポケット袋布  裏地 ×1</text>
-<text x="108.000" y="651.800" font-family="sans-serif" font-size="2.8" text-anchor="middle" fill="#000">仕上がり 180×180 / 裁断 180×180 mm</text>
+<text x="480.000" y="729.000" font-family="sans-serif" font-size="3" text-anchor="start" fill="#000">裏地 端（左右）  裏地 ×2</text>
+<text x="480.000" y="733.200" font-family="sans-serif" font-size="2.5" text-anchor="start" fill="#000">仕上がり 50×130 / 裁断 66×146 mm</text>
+<text x="480.000" y="737.400" font-family="sans-serif" font-size="2.5" text-anchor="start" fill="#000">両端面のファスナーマチ（ベルト）の裏</text>
 </g>
 </g>
-<g id="P06_裏地_端_左右">
+<g id="P06_ファスナー_前5号">
 <g id="P06_裁断線">
-<path d="M216.000,560.800 L282.000,560.800 L282.000,706.800 L216.000,706.800 Z" fill="none" stroke="#000000" stroke-width="0.35" stroke-linejoin="miter"/>
+<path d="M18.000,972.000 L532.000,972.000 L532.000,1002.000 L18.000,1002.000 Z" fill="none" stroke="#000000" stroke-width="0.35" stroke-linejoin="miter"/>
 </g>
-<g id="P06_仕上がり線">
-<path d="M224.000,568.800 L274.000,568.800 L274.000,698.800 L224.000,698.800 Z" fill="none" stroke="#1F5FBF" stroke-width="0.25" stroke-linejoin="miter" stroke-dasharray="3,1.5"/>
+<g id="P06_基準線">
+<path d="M30.000,972.000 L30.000,1002.000" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="1,1"/>
+<path d="M520.000,972.000 L520.000,1002.000" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="1,1"/>
+</g>
+<g id="P06_付け位置">
+<path d="M30.000,984.000 L520.000,984.000 L520.000,990.000 L30.000,990.000 Z" fill="none" stroke="#2E8B57" stroke-width="0.25" stroke-linejoin="miter" stroke-dasharray="2,1"/>
 </g>
 <g id="P06_文字">
-<text x="216.000" y="711.800" font-family="sans-serif" font-size="3" text-anchor="start" fill="#000">裏地 端（左右）  裏地 ×2</text>
-<text x="216.000" y="716.000" font-family="sans-serif" font-size="2.5" text-anchor="start" fill="#000">仕上がり 50×130 / 裁断 66×146 mm</text>
-<text x="216.000" y="720.200" font-family="sans-serif" font-size="2.5" text-anchor="start" fill="#000">両端面のファスナーマチ（ベルト）の裏</text>
+<text x="30.000" y="985.500" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">止め</text>
+<text x="520.000" y="985.500" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">止め</text>
+<text x="275.000" y="993.000" font-family="sans-serif" font-size="2.2" text-anchor="middle" fill="#000">務歯 490 mm</text>
+<text x="18.000" y="1007.000" font-family="sans-serif" font-size="3" text-anchor="start" fill="#000">ファスナー（前）5号  ファスナー ×1</text>
+<text x="18.000" y="1011.200" font-family="sans-serif" font-size="2.5" text-anchor="start" fill="#000">仕上がり 514×30 / 裁断 514×30 mm</text>
+<text x="18.000" y="1015.400" font-family="sans-serif" font-size="2.5" text-anchor="start" fill="#000">左下から上面を通って右下まで（コの字）。スライダーは左下で閉じる</text>
 </g>
 </g>
-<g id="P07_ファスナー_前5号">
+<g id="P07_ファスナー_後5号">
 <g id="P07_裁断線">
-<path d="M300.000,560.800 L796.800,560.800 L796.800,590.800 L300.000,590.800 Z" fill="none" stroke="#000000" stroke-width="0.35" stroke-linejoin="miter"/>
+<path d="M18.000,1036.000 L532.000,1036.000 L532.000,1066.000 L18.000,1066.000 Z" fill="none" stroke="#000000" stroke-width="0.35" stroke-linejoin="miter"/>
 </g>
 <g id="P07_基準線">
-<path d="M312.000,560.800 L312.000,590.800" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="1,1"/>
-<path d="M784.800,560.800 L784.800,590.800" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="1,1"/>
+<path d="M30.000,1036.000 L30.000,1066.000" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="1,1"/>
+<path d="M520.000,1036.000 L520.000,1066.000" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="1,1"/>
 </g>
 <g id="P07_付け位置">
-<path d="M312.000,572.800 L784.800,572.800 L784.800,578.800 L312.000,578.800 Z" fill="none" stroke="#2E8B57" stroke-width="0.25" stroke-linejoin="miter" stroke-dasharray="2,1"/>
+<path d="M30.000,1048.000 L520.000,1048.000 L520.000,1054.000 L30.000,1054.000 Z" fill="none" stroke="#2E8B57" stroke-width="0.25" stroke-linejoin="miter" stroke-dasharray="2,1"/>
 </g>
 <g id="P07_文字">
-<text x="312.000" y="574.300" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">止め</text>
-<text x="784.800" y="574.300" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">止め</text>
-<text x="548.400" y="581.800" font-family="sans-serif" font-size="2.2" text-anchor="middle" fill="#000">務歯 472.8 mm</text>
-<text x="300.000" y="595.800" font-family="sans-serif" font-size="3" text-anchor="start" fill="#000">ファスナー（前）5号  ファスナー ×1</text>
-<text x="300.000" y="600.000" font-family="sans-serif" font-size="2.5" text-anchor="start" fill="#000">仕上がり 496.8×30 / 裁断 496.8×30 mm</text>
-<text x="300.000" y="604.200" font-family="sans-serif" font-size="2.5" text-anchor="start" fill="#000">左下から上面を通って右下まで（コの字）。スライダーは左下で閉じる</text>
+<text x="30.000" y="1049.500" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">止め</text>
+<text x="520.000" y="1049.500" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">止め</text>
+<text x="275.000" y="1057.000" font-family="sans-serif" font-size="2.2" text-anchor="middle" fill="#000">務歯 490 mm</text>
+<text x="18.000" y="1071.000" font-family="sans-serif" font-size="3" text-anchor="start" fill="#000">ファスナー（後）5号  ファスナー ×1</text>
+<text x="18.000" y="1075.200" font-family="sans-serif" font-size="2.5" text-anchor="start" fill="#000">仕上がり 514×30 / 裁断 514×30 mm</text>
+<text x="18.000" y="1079.400" font-family="sans-serif" font-size="2.5" text-anchor="start" fill="#000">前と同じ</text>
 </g>
 </g>
-<g id="P08_ファスナー_後5号">
+<g id="P08_内ポケット用ファスナー_3号">
 <g id="P08_裁断線">
-<path d="M18.000,758.800 L514.800,758.800 L514.800,788.800 L18.000,788.800 Z" fill="none" stroke="#000000" stroke-width="0.35" stroke-linejoin="miter"/>
+<path d="M550.000,1036.000 L734.000,1036.000 L734.000,1066.000 L550.000,1066.000 Z" fill="none" stroke="#000000" stroke-width="0.35" stroke-linejoin="miter"/>
 </g>
 <g id="P08_基準線">
-<path d="M30.000,758.800 L30.000,788.800" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="1,1"/>
-<path d="M502.800,758.800 L502.800,788.800" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="1,1"/>
+<path d="M562.000,1036.000 L562.000,1066.000" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="1,1"/>
+<path d="M722.000,1036.000 L722.000,1066.000" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="1,1"/>
 </g>
 <g id="P08_付け位置">
-<path d="M30.000,770.800 L502.800,770.800 L502.800,776.800 L30.000,776.800 Z" fill="none" stroke="#2E8B57" stroke-width="0.25" stroke-linejoin="miter" stroke-dasharray="2,1"/>
+<path d="M562.000,1048.000 L722.000,1048.000 L722.000,1054.000 L562.000,1054.000 Z" fill="none" stroke="#2E8B57" stroke-width="0.25" stroke-linejoin="miter" stroke-dasharray="2,1"/>
 </g>
 <g id="P08_文字">
-<text x="30.000" y="772.300" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">止め</text>
-<text x="502.800" y="772.300" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">止め</text>
-<text x="266.400" y="779.800" font-family="sans-serif" font-size="2.2" text-anchor="middle" fill="#000">務歯 472.8 mm</text>
-<text x="18.000" y="793.800" font-family="sans-serif" font-size="3" text-anchor="start" fill="#000">ファスナー（後）5号  ファスナー ×1</text>
-<text x="18.000" y="798.000" font-family="sans-serif" font-size="2.5" text-anchor="start" fill="#000">仕上がり 496.8×30 / 裁断 496.8×30 mm</text>
-<text x="18.000" y="802.200" font-family="sans-serif" font-size="2.5" text-anchor="start" fill="#000">前と同じ</text>
+<text x="562.000" y="1049.500" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">止め</text>
+<text x="722.000" y="1049.500" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">止め</text>
+<text x="642.000" y="1057.000" font-family="sans-serif" font-size="2.2" text-anchor="middle" fill="#000">務歯 160 mm</text>
+<text x="550.000" y="1071.000" font-family="sans-serif" font-size="3" text-anchor="start" fill="#000">内ポケット用ファスナー 3号  ファスナー ×1</text>
+<text x="550.000" y="1075.200" font-family="sans-serif" font-size="2.5" text-anchor="start" fill="#000">仕上がり 184×30 / 裁断 184×30 mm</text>
+<text x="550.000" y="1079.400" font-family="sans-serif" font-size="2.5" text-anchor="start" fill="#000">後面の内側</text>
 </g>
 </g>
-<g id="P09_内ポケット用ファスナー_3号">
+<g id="P09_パイピング_玉縁">
 <g id="P09_裁断線">
-<path d="M532.800,758.800 L716.800,758.800 L716.800,788.800 L532.800,788.800 Z" fill="none" stroke="#000000" stroke-width="0.35" stroke-linejoin="miter"/>
-</g>
-<g id="P09_基準線">
-<path d="M544.800,758.800 L544.800,788.800" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="1,1"/>
-<path d="M704.800,758.800 L704.800,788.800" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="1,1"/>
-</g>
-<g id="P09_付け位置">
-<path d="M544.800,770.800 L704.800,770.800 L704.800,776.800 L544.800,776.800 Z" fill="none" stroke="#2E8B57" stroke-width="0.25" stroke-linejoin="miter" stroke-dasharray="2,1"/>
+<path d="M18.000,1100.000 L738.000,1100.000 L738.000,1122.000 L18.000,1122.000 Z" fill="none" stroke="#000000" stroke-width="0.35" stroke-linejoin="miter"/>
 </g>
 <g id="P09_文字">
-<text x="544.800" y="772.300" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">止め</text>
-<text x="704.800" y="772.300" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">止め</text>
-<text x="624.800" y="779.800" font-family="sans-serif" font-size="2.2" text-anchor="middle" fill="#000">務歯 160 mm</text>
-<text x="532.800" y="793.800" font-family="sans-serif" font-size="3" text-anchor="start" fill="#000">内ポケット用ファスナー 3号  ファスナー ×1</text>
-<text x="532.800" y="798.000" font-family="sans-serif" font-size="2.5" text-anchor="start" fill="#000">仕上がり 184×30 / 裁断 184×30 mm</text>
-<text x="532.800" y="802.200" font-family="sans-serif" font-size="2.5" text-anchor="start" fill="#000">後面の内側</text>
+<text x="18.000" y="1127.000" font-family="sans-serif" font-size="3" text-anchor="start" fill="#000">パイピング（玉縁）  表革 ×1</text>
+<text x="18.000" y="1131.200" font-family="sans-serif" font-size="2.5" text-anchor="start" fill="#000">仕上がり 720×22 / 裁断 720×22 mm</text>
+<text x="18.000" y="1135.400" font-family="sans-serif" font-size="2.5" text-anchor="start" fill="#000">芯 φ3 を包む。左右の端面の縦の縫い目（脇と前面・後面の左右の辺）4 本と、両端の底の縫い目に挟む。上面の前後の稜線は折りなので入れない。長いので2〜3本に分けて裁ち、斜めに漉いて継ぐ</text>
 </g>
 </g>
-<g id="P10_パイピング_玉縁">
+<g id="P10_持ち手">
 <g id="P10_裁断線">
-<path d="M18.000,822.800 L1163.600,822.800 L1163.600,844.800 L18.000,844.800 Z" fill="none" stroke="#000000" stroke-width="0.35" stroke-linejoin="miter"/>
+<path d="M18.000,1156.000 L182.000,1156.000 L182.000,1176.000 L18.000,1176.000 Z" fill="none" stroke="#000000" stroke-width="0.35" stroke-linejoin="miter"/>
+</g>
+<g id="P10_ステッチ線">
+<path d="M21.000,1159.000 L179.000,1159.000 L179.000,1173.000 L21.000,1173.000 L21.000,1159.000" fill="none" stroke="#8E44AD" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="0.8,0.8"/>
+</g>
+<g id="P10_基準線">
+<path d="M33.000,1156.000 L33.000,1176.000" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="1,1"/>
+<path d="M167.000,1156.000 L167.000,1176.000" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="1,1"/>
 </g>
 <g id="P10_文字">
-<text x="18.000" y="849.800" font-family="sans-serif" font-size="3" text-anchor="start" fill="#000">パイピング（玉縁）  表革 ×1</text>
-<text x="18.000" y="854.000" font-family="sans-serif" font-size="2.5" text-anchor="start" fill="#000">仕上がり 1145.6×22 / 裁断 1145.6×22 mm</text>
-<text x="18.000" y="858.200" font-family="sans-serif" font-size="2.5" text-anchor="start" fill="#000">芯 φ3 を包む。ファスナーマチの両脇の縁（本体との縫い目）と、両端の底の縫い目に挟む。長いので2〜3本に分けて裁ち、斜めに漉いて継ぐ</text>
+<text x="33.000" y="1164.500" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">縫い込み</text>
+<text x="167.000" y="1164.500" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">縫い込み</text>
+<text x="18.000" y="1181.000" font-family="sans-serif" font-size="3" text-anchor="start" fill="#000">持ち手  表革 ×2</text>
+<text x="18.000" y="1185.200" font-family="sans-serif" font-size="2.5" text-anchor="start" fill="#000">仕上がり 164×20 / 裁断 164×20 mm</text>
+<text x="18.000" y="1189.400" font-family="sans-serif" font-size="2.5" text-anchor="start" fill="#000">2枚貼り・全周ステッチ・コバ仕上げ。両端 15 mm を本体の左の縫い目（前・後）に挟む。底から 28 mm（持ち手の中心）、端面から外へ約 35 mm</text>
 </g>
 </g>
-<g id="P11_持ち手">
+<g id="P11_内側のループ">
 <g id="P11_裁断線">
-<path d="M18.000,878.800 L182.000,878.800 L182.000,898.800 L18.000,898.800 Z" fill="none" stroke="#000000" stroke-width="0.35" stroke-linejoin="miter"/>
+<path d="M203.500,1156.000 L273.500,1156.000 L273.500,1171.000 L203.500,1171.000 Z" fill="none" stroke="#000000" stroke-width="0.35" stroke-linejoin="miter"/>
 </g>
-<g id="P11_ステッチ線">
-<path d="M21.000,881.800 L179.000,881.800 L179.000,895.800 L21.000,895.800 L21.000,881.800" fill="none" stroke="#8E44AD" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="0.8,0.8"/>
-</g>
-<g id="P11_基準線">
-<path d="M33.000,878.800 L33.000,898.800" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="1,1"/>
-<path d="M167.000,878.800 L167.000,898.800" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="1,1"/>
+<g id="P11_付け位置">
+<path d="M255.500,1159.500 L263.500,1159.500 L263.500,1167.500 L255.500,1167.500 Z" fill="none" stroke="#2E8B57" stroke-width="0.25" stroke-linejoin="miter" stroke-dasharray="2,1"/>
 </g>
 <g id="P11_文字">
-<text x="33.000" y="887.300" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">縫い込み</text>
-<text x="167.000" y="887.300" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">縫い込み</text>
-<text x="18.000" y="903.800" font-family="sans-serif" font-size="3" text-anchor="start" fill="#000">持ち手  表革 ×2</text>
-<text x="18.000" y="908.000" font-family="sans-serif" font-size="2.5" text-anchor="start" fill="#000">仕上がり 164×20 / 裁断 164×20 mm</text>
-<text x="18.000" y="912.200" font-family="sans-serif" font-size="2.5" text-anchor="start" fill="#000">2枚貼り・全周ステッチ・コバ仕上げ。両端 15 mm を本体の左の縫い目（前・後）に挟む。底から 28 mm（持ち手の中心）、端面から外へ約 35 mm</text>
-</g>
-</g>
-<g id="P12_内側のループ">
-<g id="P12_裁断線">
-<path d="M203.500,878.800 L273.500,878.800 L273.500,893.800 L203.500,893.800 Z" fill="none" stroke="#000000" stroke-width="0.35" stroke-linejoin="miter"/>
-</g>
-<g id="P12_付け位置">
-<path d="M255.500,882.300 L263.500,882.300 L263.500,890.300 L255.500,890.300 Z" fill="none" stroke="#2E8B57" stroke-width="0.25" stroke-linejoin="miter" stroke-dasharray="2,1"/>
-</g>
-<g id="P12_文字">
-<text x="259.500" y="893.300" font-family="sans-serif" font-size="2.2" text-anchor="middle" fill="#000">スナップ</text>
-<text x="203.500" y="898.800" font-family="sans-serif" font-size="3" text-anchor="start" fill="#000">内側のループ  表革 ×2</text>
-<text x="203.500" y="903.000" font-family="sans-serif" font-size="2.5" text-anchor="start" fill="#000">仕上がり 70×15 / 裁断 70×15 mm</text>
-<text x="203.500" y="907.200" font-family="sans-serif" font-size="2.5" text-anchor="start" fill="#000">2枚貼り。前面の内側（裏地）に縫い付け、スナップで留める</text>
+<text x="259.500" y="1170.500" font-family="sans-serif" font-size="2.2" text-anchor="middle" fill="#000">スナップ</text>
+<text x="203.500" y="1176.000" font-family="sans-serif" font-size="3" text-anchor="start" fill="#000">内側のループ  表革 ×2</text>
+<text x="203.500" y="1180.200" font-family="sans-serif" font-size="2.5" text-anchor="start" fill="#000">仕上がり 70×15 / 裁断 70×15 mm</text>
+<text x="203.500" y="1184.400" font-family="sans-serif" font-size="2.5" text-anchor="start" fill="#000">2枚貼り。前面の内側（裏地）に縫い付け、スナップで留める</text>
 </g>
 </g>
 </svg>

@@ -4117,9 +4117,9 @@ three/build/three.module.js:
   }
   // 玉縁：肩（本体とファスナーマチの縫い目：上面の前後の稜線＋左端の前後の縦の稜線＋左端の底の稜線）、右端マチの周囲
   function edgeLine(pts, out = 0.6) { return pts.map(p => { const s = surf(p); return s.pos.addScaledVector(s.n, out); }); }
-  for (const zs of [1, -1]) {                                          // 肩の玉縁：左端の縦→上面→右端の縦（本体とファスナーマチの縫い目）
-    const pts = []; for (let i = 0; i <= 40; i++) pts.push(V(-W / 2, H * i / 40, zs * D / 2)); for (let i = 1; i <= 80; i++) pts.push(V(-W / 2 + W * i / 80, H, zs * D / 2)); for (let i = 1; i <= 40; i++) pts.push(V(W / 2, H - H * i / 40, zs * D / 2));
-    tube('玉縁（肩）', edgeLine(pts), 1.4, M.webbing, zs);
+  for (const zs of [1, -1]) {                                          // 端面の縦の玉縁（脇の張り出しと前面・後面の左右の辺の縫い目）
+    for (const xs of [-1, 1]) { const pts = []; for (let i = 0; i <= 40; i++) pts.push(V(xs * W / 2, (H - 4) * i / 40, zs * D / 2));   // 端面の縦の縫い目だけ（上面の稜線は折りなので玉縁なし）
+      tube('玉縁（端の縦）', edgeLine(pts), 1.4, M.webbing, zs); }
   }
   for (const xs of [-1, 1]) { const pts = []; for (let i = 0; i <= 30; i++) pts.push(V(xs * W / 2, 0, -D / 2 + D * i / 30)); tube('玉縁（端の底）', edgeLine(pts), 1.4, M.webbing, 0); }
 
