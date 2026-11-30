@@ -219,12 +219,12 @@
       "photo": "photos/sacoche01/7.png",
       "camera": [
         0,
-        190,
-        -900
+        1000,
+        260
       ],
       "target": [
         0,
-        190,
+        0,
         0
       ],
       "open": true,

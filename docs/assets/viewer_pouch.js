@@ -211,27 +211,36 @@
 
   // ---------- 開閉 ----------
   let openT = 0, openTarget = 0;
-  function applyOpen(t) {                                        // 0：閉じる（後ろに重なる）／1：上へ開いて1枚に
-    hinge.rotation.x = -Math.PI * t;
-    hinge.position.z = -D / 2 - FT / 2 - 0.5 + t * (D / 2 + FT / 2);
-    fold.visible = t < 0.05;
+  // 0：閉じて立てた状態／1：開いて机に平置き（写真7のように内側＝メッシュとスリットポケットが上を向く）
+  const ease = (x) => x * x * (3 - 2 * x);
+  function applyOpen(t) {
+    const a = ease(Math.min(1, t * 1.6)), b = ease(Math.max(0, (t - 0.25) / 0.75));
+    hinge.rotation.x = -Math.PI * b;                                  // フラップを折り山で開く
+    hinge.position.z = (-D / 2 - FT / 2 - 0.5) * (1 - b) + (D / 2 - FT / 2 - 0.5) * b;
+    fold.visible = b < 0.05;
+    const th = -Math.PI / 2 * a, cx_ = ringPos[1].x, cy_ = ringPos[1].y;   // ショルダーは右のDカンを軸に横へ逃がす
+    strapG.rotation.z = th;
+    strapG.position.set(cx_ - (cx_ * Math.cos(th) - cy_ * Math.sin(th)), cy_ - (cx_ * Math.sin(th) + cy_ * Math.cos(th)), 0);
+    bag.rotation.x = (Math.PI / 2) * a;                               // 本体を寝かせる（内側が上）
+    bag.position.set(0, (D / 2) * a, -H * a);
   }
-  window.__setOpen = (o) => { openTarget = o ? 1 : 0; openT = openTarget; applyOpen(openT); };
+  window.__setOpen = (o) => { openTarget = o ? 1 : 0; openT = openTarget; applyOpen(openT); };   // 比較画像用（すぐに切り替え）
 
   // ---------- カメラ・操作 ----------
   const cy = (H + 330) * 0.45;
-  const views = { '斜め': [-330, 240, 430], '正面': [0, cy, 1150], '背面': [0, cy, -1150], '側面（ファスナー）': [-1150, cy, 0], '開いた内側': [0, H, -1000] };
+  const views = { '斜め': [-330, 240, 430], '正面': [0, cy, 1150], '背面': [0, cy, -1150], '側面（ファスナー）': [-1150, cy, 0], '開いた内側': [0, 1000, 260] };
   let lastView = '斜め';
   function setView(k) {
     lastView = k;
-    if (k === '開いた内側') window.__setOpen(true);
-    const tg = V(0, k === '開いた内側' ? H : (k === '斜め' ? H * 0.62 : cy), 0), f = Math.max(1, 1.05 / camera.aspect);   // 縦長の画面では引いて全体を入れる
+    const open = k === '開いた内側';
+    if (open !== (openTarget === 1)) openTarget = open ? 1 : 0;          // 開いた内側だけ開く。他の視点では閉じる
+    const tg = V(0, open ? 0 : (k === '斜め' ? H * 0.62 : cy), 0), f = Math.max(1, 1.05 / camera.aspect);   // 縦長の画面では引いて全体を入れる
     camera.position.copy(tg.clone().add(V(...views[k]).sub(tg).multiplyScalar(f))); controls.target.copy(tg); controls.update();
   }
   setView('斜め');
   const bar = document.getElementById('views');
   for (const k of Object.keys(views)) { const b = document.createElement('button'); b.textContent = k; b.onclick = () => setView(k); bar.appendChild(b); }
-  const ob = document.createElement('button'); ob.textContent = '開く／閉じる'; ob.onclick = () => { openTarget = openTarget ? 0 : 1; }; bar.appendChild(ob);
+  const ob = document.createElement('button'); ob.textContent = '開く／閉じる'; ob.onclick = () => setView(openTarget ? '斜め' : '開いた内側'); bar.appendChild(ob);
   document.getElementById('toggle-rotate').onclick = (e) => { controls.autoRotate = !controls.autoRotate; e.target.setAttribute('aria-pressed', controls.autoRotate); };
 
   function exportGLB() { return new Promise((res, rej) => new GLTFExporter().parse(bag, res, rej, { binary: true })); }
