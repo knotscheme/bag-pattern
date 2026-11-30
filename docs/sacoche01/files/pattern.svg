@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="900mm" height="755.5mm" viewBox="0 0 900 755.5">
+<svg xmlns="http://www.w3.org/2000/svg" width="900mm" height="703mm" viewBox="0 0 900 703">
 <g id="タイトル">
 <text x="18" y="24" font-family="sans-serif" font-size="7" fill="#000">折りたたみスマホショルダー（革）  型紙（原寸 1:1・単位 mm）</text>
 <text x="18" y="31" font-family="sans-serif" font-size="3.2" fill="#333">凡例：実線=裁断線 / 青破線=仕上がり線 / 赤一点鎖線=折り線 / 紫点線=ステッチ / 橙鎖線=漉き幅 / 灰点線=基準線 / 緑破線=付け位置 / 短線=合印</text>
@@ -285,46 +285,46 @@
 <text x="377.000" y="587.400" font-family="sans-serif" font-size="2.5" text-anchor="start" fill="#000">2枚貼り。内側通しパネルの折り山に重ねて縫い、両端にDカンを通して折り返す</text>
 </g>
 </g>
-<g id="P15_前ポーチ_マチ_上_右_下">
+<g id="P15_ショルダー_ウェビング">
 <g id="P15_裁断線">
-<path d="M18.000,612.000 L448.000,612.000 L448.000,627.000 L18.000,627.000 Z" fill="none" stroke="#000000" stroke-width="0.35" stroke-linejoin="miter"/>
+<path d="M18.000,612.000 L1418.000,612.000 L1418.000,627.000 L18.000,627.000 Z" fill="none" stroke="#000000" stroke-width="0.35" stroke-linejoin="miter"/>
 </g>
 <g id="P15_基準線">
-<path d="M138.000,612.000 L138.000,627.000" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="1,1"/>
-<path d="M328.000,612.000 L328.000,627.000" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="1,1"/>
+<path d="M48.000,612.000 L48.000,627.000" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="1,1"/>
+<path d="M1358.000,612.000 L1358.000,627.000" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="1,1"/>
 </g>
 <g id="P15_文字">
-<text x="138.000" y="618.000" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">角</text>
-<text x="328.000" y="618.000" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">角</text>
-<text x="18.000" y="632.000" font-family="sans-serif" font-size="3" text-anchor="start" fill="#000">前ポーチ マチ（上・右・下）  表革 ×1</text>
-<text x="18.000" y="636.200" font-family="sans-serif" font-size="2.5" text-anchor="start" fill="#000">仕上がり 430×15 / 裁断 430×15 mm</text>
-<text x="18.000" y="640.400" font-family="sans-serif" font-size="2.5" text-anchor="start" fill="#000">上辺120＋右辺190＋下辺120。両縁を外表に縫う（コバ仕上げ）</text>
+<text x="48.000" y="618.000" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">ナスカン折り返し</text>
+<text x="1358.000" y="618.000" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">コキ</text>
+<text x="18.000" y="632.000" font-family="sans-serif" font-size="3" text-anchor="start" fill="#000">ショルダー ウェビング  テープ ×1</text>
+<text x="18.000" y="636.200" font-family="sans-serif" font-size="2.5" text-anchor="start" fill="#000">仕上がり 1400×15 / 裁断 1400×15 mm</text>
+<text x="18.000" y="640.400" font-family="sans-serif" font-size="2.5" text-anchor="start" fill="#000">ナイロンウェビング。端はホットカッターで切る。片端はナスカンを通して折り返し縫い、他端はコキ→ナスカン→コキで長さ調節</text>
 </g>
 </g>
-<g id="P16_ショルダー_ウェビング">
+<g id="P16_前ポーチ_マチ_上_右_下">
 <g id="P16_裁断線">
-<path d="M18.000,661.000 L1418.000,661.000 L1418.000,676.000 L18.000,676.000 Z" fill="none" stroke="#000000" stroke-width="0.35" stroke-linejoin="miter"/>
+<path d="M18.000,661.000 L448.000,661.000 L448.000,669.000 L18.000,669.000 Z" fill="none" stroke="#000000" stroke-width="0.35" stroke-linejoin="miter"/>
 </g>
 <g id="P16_基準線">
-<path d="M48.000,661.000 L48.000,676.000" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="1,1"/>
-<path d="M1358.000,661.000 L1358.000,676.000" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="1,1"/>
+<path d="M138.000,661.000 L138.000,669.000" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="1,1"/>
+<path d="M328.000,661.000 L328.000,669.000" fill="none" stroke="#7A7A7A" stroke-width="0.2" stroke-linejoin="miter" stroke-dasharray="1,1"/>
 </g>
 <g id="P16_文字">
-<text x="48.000" y="667.000" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">ナスカン折り返し</text>
-<text x="1358.000" y="667.000" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">コキ</text>
-<text x="18.000" y="681.000" font-family="sans-serif" font-size="3" text-anchor="start" fill="#000">ショルダー ウェビング  テープ ×1</text>
-<text x="18.000" y="685.200" font-family="sans-serif" font-size="2.5" text-anchor="start" fill="#000">仕上がり 1400×15 / 裁断 1400×15 mm</text>
-<text x="18.000" y="689.400" font-family="sans-serif" font-size="2.5" text-anchor="start" fill="#000">ナイロンウェビング。端はホットカッターで切る。片端はナスカンを通して折り返し縫い、他端はコキ→ナスカン→コキで長さ調節</text>
+<text x="138.000" y="663.500" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">角</text>
+<text x="328.000" y="663.500" font-family="sans-serif" font-size="2.5" text-anchor="middle" fill="#000">角</text>
+<text x="18.000" y="674.000" font-family="sans-serif" font-size="3" text-anchor="start" fill="#000">前ポーチ マチ（上・右・下）  表革 ×1</text>
+<text x="18.000" y="678.200" font-family="sans-serif" font-size="2.5" text-anchor="start" fill="#000">仕上がり 430×8 / 裁断 430×8 mm</text>
+<text x="18.000" y="682.400" font-family="sans-serif" font-size="2.5" text-anchor="start" fill="#000">上辺120＋右辺190＋下辺120。両縁を外表に縫う（コバ仕上げ）</text>
 </g>
 </g>
 <g id="P17_前ポーチ_ファスナーマチ_左">
 <g id="P17_裁断線">
-<path d="M18.000,710.000 L208.000,710.000 L208.000,721.500 L18.000,721.500 Z" fill="none" stroke="#000000" stroke-width="0.35" stroke-linejoin="miter"/>
+<path d="M466.000,661.000 L656.000,661.000 L656.000,669.000 L466.000,669.000 Z" fill="none" stroke="#000000" stroke-width="0.35" stroke-linejoin="miter"/>
 </g>
 <g id="P17_文字">
-<text x="18.000" y="726.500" font-family="sans-serif" font-size="3" text-anchor="start" fill="#000">前ポーチ ファスナーマチ（左）  表革 ×2</text>
-<text x="18.000" y="730.700" font-family="sans-serif" font-size="2.5" text-anchor="start" fill="#000">仕上がり 190×11.5 / 裁断 190×11.5 mm</text>
-<text x="18.000" y="734.900" font-family="sans-serif" font-size="2.5" text-anchor="start" fill="#000">2枚でサイドファスナー（務歯175mm）を挟む</text>
+<text x="466.000" y="674.000" font-family="sans-serif" font-size="3" text-anchor="start" fill="#000">前ポーチ ファスナーマチ（左）  表革 ×2</text>
+<text x="466.000" y="678.200" font-family="sans-serif" font-size="2.5" text-anchor="start" fill="#000">仕上がり 190×8 / 裁断 190×8 mm</text>
+<text x="466.000" y="682.400" font-family="sans-serif" font-size="2.5" text-anchor="start" fill="#000">2枚でサイドファスナー（務歯175mm）を挟む</text>
 </g>
 </g>
 </svg>

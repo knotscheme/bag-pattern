@@ -24,7 +24,9 @@ def _edge_stitch(p, w, h, inset):
 
 def sacoche_fold_pouch(spec: dict) -> Pattern:
     d, s, P = spec["dimensions_cm"], spec["settings"], spec["parts"]
-    W, H, D = d["width"] * 10, d["height"] * 10, d["gusset"] * 10
+    W, H, DT = d["width"] * 10, d["height"] * 10, d["gusset"] * 10
+    ly = P.get("layers", {"pouch_mm": DT, "flap_mm": 0})
+    D = ly["pouch_mm"]                                  # 前ポーチのマチ（寸法表の厚み DT は2層の合計）
     ST = s["stitch_inset_mm"]
     LEA = "表革"
     fp, sz, mp, fl, fw_, stp = P["front_pocket"], P["side_zip"], P["mesh_pocket"], P["flap"], P["fold_tape"], P["strap"]
@@ -126,6 +128,8 @@ def sacoche_fold_pouch(spec: dict) -> Pattern:
     ph = P.get("fit_check_phone", {"name": "iPhone 16", "w_mm": 71.6, "h_mm": 147.6})
     tops = slips["tops_mm"]
     checks.append(("内側通しパネル = フラップ＋前ポーチ（折り山で2等分）", True, "%g = %g + %g mm" % (L, H, H)))
+    checks.append(("前ポーチ＋フラップの厚み ≈ 寸法表の厚み", abs(ly["pouch_mm"] + ly["flap_mm"] - DT) <= 2,
+                   "%g + %g = %g mm（寸法表 %g）" % (ly["pouch_mm"], ly["flap_mm"], ly["pouch_mm"] + ly["flap_mm"], DT)))
     checks.append(("マグネットが閉じたとき重なる（折り山から同じ距離）", abs((H - tb / 2) - (H - bb / 2)) < 3,
                    "フラップ %g / 前ポーチ %g mm" % (H - tb / 2, H - bb / 2)))
     checks.append(("マチ（上＋右＋下）＋ファスナー側 = 表パネル外周", True, "%g + %g = %g mm" % (LG, H, 2 * (W + H))))

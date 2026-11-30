@@ -3,7 +3,7 @@
 (function () {
   const { THREE, OrbitControls, GLTFExporter, RoomEnvironment, RoundedBoxGeometry } = window.T3;
   const S = window.SPEC3D;
-  const W = S.W, H = S.H, D = S.D, FT = 8, GAP = 1;   // FT：フラップの厚み、GAP：閉じたときの隙間
+  const W = S.W, H = S.H, D = S.D, FT = S.FT || 6, GAP = 0.6;   // FT：フラップの厚み、GAP：閉じたときの隙間
 
   // ---------- シーン ----------
   const wrap = document.getElementById('view');
@@ -124,7 +124,7 @@
   }
   // ふっくらした板（革を外表に縫った袋）：上下の面を中央でふくらませる
   function slab(parent, name, w, len, t, zc, puffTop, puffBot, mat) {
-    const g = new RoundedBoxGeometry(w, t, len, 5, Math.min(4, t / 2 - 0.2));
+    const g = new RoundedBoxGeometry(w, t, len, 6, t / 2 - 0.3);          // 縁は厚みの半分で丸める（ふっくらした布・革の袋）
     const p = g.attributes.position;
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
@@ -135,7 +135,7 @@
     const m = add(parent, new THREE.Mesh(g, mat), name); m.position.set(0, t / 2, zc);
     return m;
   }
-  const PF = 1.8, PI_ = 1.2;                                        // ふくらみ（表・内側）
+  const PF = 1.0, PI_ = 0.6;                                        // ふくらみ（表・内側）
   const puffAt = (x, z, zc, len, amp) => amp * Math.max(0, 1 - Math.pow(x / (W / 2), 2)) * Math.max(0, 1 - Math.pow((z - zc) / (len / 2), 2));
 
   // ---------------- 前ポーチ（z ∈ [-H, 0]） ----------------
@@ -147,7 +147,7 @@
   const fz = -S.fpTop, fw = S.fpW;
   rbox(pouch, '前ポケットの窓', fw, 0.8, 4, M.teeth, 0.4).position.set(0, outerY(0, fz) + 0.2, fz);
   stitch(pouch, [V(-fw / 2 - 2, outerY(0, fz), fz - 4), V(fw / 2 + 2, outerY(0, fz), fz - 4), V(fw / 2 + 2, outerY(0, fz), fz + 4), V(-fw / 2 - 2, outerY(0, fz), fz + 4), V(-fw / 2 - 2, outerY(0, fz), fz - 4)]);
-  puller(pouch, V(-fw / 2 + 3, outerY(0, fz) - 1.6, fz), V(0.15, 0, -1).normalize().multiplyScalar(-1).setY(0), '前ポケット');
+  puller(pouch, V(-fw / 2 + 3, outerY(0, fz) - 0.6, fz), V(0.15, 0, -1).normalize().multiplyScalar(-1).setY(0), '前ポケット');
   { const lx = W / 2 - 15 - S.logoW / 2, lz = -H + S.logoBottom + S.logoH / 2;
     rbox(pouch, 'ロゴ（型押し）', S.logoW, 0.6, S.logoH, M.label, 0.3).position.set(lx, outerY(lx, lz) + 0.1, lz); }
   for (const y of [-0.2, D + 0.2]) stitch(pouch, [V(-W / 2 + 3, y, -3), V(W / 2 - 3, y, -3), V(W / 2 - 3, y, -H + 3), V(-W / 2 + 3, y, -H + 3)]);
@@ -182,9 +182,9 @@
   const A0 = (D + FT + GAP) / 2;                                    // 閉じたときにフラップの内側が前ポーチの内側に重なる軸の高さ
   const pivot = grp('フラップ（回転軸）', bag); pivot.position.set(0, A0, 0);
   const flap = grp('フラップ', pivot); flap.position.set(0, -A0, 0);
-  slab(flap, 'フラップ本体', W, H, FT, H / 2, 0.6, 0.8, M.fabric);
-  const fIn = (x, z) => FT + puffAt(x, z, H / 2, H, 0.6) + 0.3;
-  const fOut = (x, z) => -puffAt(x, z, H / 2, H, 0.8) - 0.3;
+  slab(flap, 'フラップ本体', W, H, FT, H / 2, 0.4, 0.6, M.fabric);
+  const fIn = (x, z) => FT + puffAt(x, z, H / 2, H, 0.4) + 0.3;
+  const fOut = (x, z) => -puffAt(x, z, H / 2, H, 0.6) - 0.3;
   for (const y of [-0.2, FT + 0.2]) stitch(flap, [V(-W / 2 + 3, y, 3), V(-W / 2 + 3, y, H - 3), V(W / 2 - 3, y, H - 3), V(W / 2 - 3, y, 3)]);
   // 内側：折り山側の押さえ → メッシュポケット → ファスナー → 先端バンド（マグネット）
   const tb = S.topBand, hb = S.hingeBand, mz0 = hb, mz1 = H - tb;

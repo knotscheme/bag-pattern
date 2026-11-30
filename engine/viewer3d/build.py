@@ -14,7 +14,8 @@ def spec3d(spec: dict) -> dict:
     if spec.get("template") == "sacoche_fold_pouch":
         fl = P["flap"]
         return {"kind": "pouch", "id": spec["id"], "name": spec["name"],
-                "W": d["width"] * 10, "H": d["height"] * 10, "D": d["gusset"] * 10,
+                "W": d["width"] * 10, "H": d["height"] * 10, "D": P.get("layers", {}).get("pouch_mm", d["gusset"] * 10),
+                "FT": P.get("layers", {}).get("flap_mm", 6), "DT": d["gusset"] * 10,
                 "color": spec.get("look3d", {}).get("color", "#202124"),
                 "fpTop": P["front_pocket"]["from_top_mm"], "fpW": P["front_pocket"]["opening_mm"],
                 "slipTops": P["slip_pockets"]["tops_mm"], "band": P["slip_pockets"]["band_mm"], "magnet": P["magnet"]["d_mm"],
