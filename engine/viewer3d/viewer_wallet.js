@@ -263,12 +263,12 @@
   // ---------- カードポケット（リーフの内側、上辺に V の切り欠き） ----------
   {
     const ph = S.pocketH, nw = S.notchW, nd = S.notchD, sh = new THREE.Shape();
-    sh.moveTo(0.6, 0); sh.lineTo(LW - 0.6, 0); sh.lineTo(LW - 0.6, ph); sh.lineTo(LW / 2 + nw / 2, ph);
-    sh.quadraticCurveTo(LW / 2 + 4, ph - nd, LW / 2, ph - nd); sh.quadraticCurveTo(LW / 2 - 4, ph - nd, LW / 2 - nw / 2, ph); sh.lineTo(0.6, ph); sh.closePath();
+    const ph2 = Math.min(ph, H - 0.6); sh.moveTo(0.6, 0.3); sh.lineTo(LW - 0.6, 0.3); sh.lineTo(LW - 0.6, ph2); sh.lineTo(LW / 2 + nw / 2, ph2);
+    sh.quadraticCurveTo(LW / 2 + 6, ph2 - nd, LW / 2, ph2 - nd); sh.quadraticCurveTo(LW / 2 - 6, ph2 - nd, LW / 2 - nw / 2, ph2); sh.lineTo(0.6, ph2); sh.closePath();
     const g = new THREE.ExtrudeGeometry(sh, { depth: 1.0, bevelEnabled: true, bevelThickness: 0.2, bevelSize: 0.2, bevelSegments: 1 });
     g.translate(0, 0, -t / 2 - 2.45);
     add(leafG, new THREE.Mesh(g, [innerMat, edgeMat]), 'カードポケット 前');
-    const bg = new THREE.BoxGeometry(LW - 1.2, ph + 10, 1.0); bg.translate(LW / 2, (ph + 10) / 2, -t / 2 - 0.75);
+    const bhh = Math.min(H - 0.6, ph + 10), bg = new THREE.BoxGeometry(LW - 1.2, bhh, 1.0); bg.translate(LW / 2, bhh / 2 + 0.3, -t / 2 - 0.75);
     add(leafG, new THREE.Mesh(bg, innerMat), 'カードポケット 台（札押さえ）');
     // 刻印（ロゴ）：浅いへこみの色
     const lg = new THREE.PlaneGeometry(16, 6); lg.rotateY(Math.PI); lg.translate(17, 12, -t / 2 - 2.67);
@@ -347,7 +347,7 @@
 
   // ---------------- カメラ・操作 ----------------
   let openT = 0, openTarget = 0, coinT = 0, coinTarget = 0;
-  const views = { '斜め': [-170, 120, 250], '正面': [0, 50, 340], '背面': [0, 50, -340], '左（小銭入れの口）': [-340, 50, 0], '右（フラップ）': [340, 50, 0], '上から': [0, 340, 1], '小銭入れを開く': [-210, 95, 70], '開いた内側': [-30, 300, 230] };
+  const views = { '斜め': [-170, 120, 250], '正面': [0, 50, 340], '背面': [0, 50, -340], '左（小銭入れの口）': [-340, 50, 0], '右（フラップ）': [340, 50, 0], '上から': [0, 340, 1], '小銭入れを開く': [-210, 95, 70], '開いた内側': [-40, 400, 330] };
   let lastView = '斜め';
   function setView(k) {
     lastView = k; openTarget = k === '開いた内側' ? 1 : 0; coinTarget = k === '小銭入れを開く' ? 1 : 0;

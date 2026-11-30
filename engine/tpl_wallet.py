@@ -51,21 +51,21 @@ def card_wallet_spring(spec: dict) -> Pattern:
     TB = CH                                                # 口の折り返し（板バネのトンネル）
     HP = H - 2                                             # 小銭入れの高さ（蝶番の分だけ低く）
     outer.stitches.append([(5, (H - HP) / 2 + 4), (5, H - (H - HP) / 2 - 4)])                 # 小銭入れの袋をリーフに留める縫い目（袋の折り山から 1 mm）
-    outer.stitches.append([(LW - 8, H - ST), (ST, H - ST), (ST, H - cp["height_mm"] - 10)])   # カードポケットの台をリーフに留める（自由端の側と下辺。折りの側は札の口として開ける）
+    outer.stitches.append([(LW - 8, H - ST), (ST, H - ST), (ST, max(ST, H - cp["height_mm"] - 10))])   # カードポケットの台をリーフに留める（自由端の側と下辺。折りの側は札の口として開ける）
     outer.places.append((rect(4, (H - HP) / 2, LW, H - (H - HP) / 2), "小銭入れの袋（外面）"))
     outer.notes.append("内側から見た図（開いた状態で上を向く面）。裁ち切り・コバ仕上げ。折りは左 %g mm（リーフと背面）、右 %g mm（フラップ、閉じた厚み）。フラップの自由端の角 R%g、リーフの自由端の角 R%g" % (FL, FR, RF, RC))
     pieces.append(outer)
 
     # ---- カードポケット（前・台の 2 枚。リーフの内側に直接付ける） --------------
     ph, nw, nd = cp["height_mm"], cp["notch_w_mm"], cp["notch_d_mm"]
-    bh = ph + 10                                            # 台の高さ（前より少し高い）
+    bh = min(H, ph + 10)                                    # 台の高さ（前より少し高い。最大で本体の高さ）
     y0 = H - ph
     cpk = Piece("card_pocket", "カードポケット 前（V の切り欠き）", THIN, 1,
                 finished=[(0, y0), (LW / 2 - nw / 2, y0), (LW / 2, y0 + nd), (LW / 2 + nw / 2, y0), (LW, y0), (LW, H), (0, H)],
                 cut=[(0, y0), (LW / 2 - nw / 2, y0), (LW / 2, y0 + nd), (LW / 2 + nw / 2, y0), (LW, y0), (LW, H), (0, H)])
     cpk.stitches += [[(ST, y0), (ST, H - ST), (LW - ST, H - ST), (LW - ST, y0)]]
     cpk.places.append((rect(LW - 26, H - 16, LW - 8, H - 8), "刻印"))
-    cpk.notes.append("台に重ね、左右と下の 3 辺を縫う（カードは前と台の間、上の V から出し入れ）。上辺は先にコバ仕上げ。カード（縦 54×85.6）が上へ %g mm 出る" % round(85.6 - ph, 1))
+    cpk.notes.append("台に重ね、左右と下の 3 辺を縫う（カードは前と台の間、上の V から出し入れ）。上辺は先にコバ仕上げ。カード（縦 54×85.6）の頭は V の底から %g mm 下にあり、V から親指で押し上げて出す" % round(ph - nd - 85.6, 1) if ph - nd > 85.6 else "台に重ね、左右と下の 3 辺を縫う。カードの頭が V の切り欠きに %g mm のぞく" % round(85.6 - (ph - nd), 1))
     pieces.append(cpk)
     cbs = Piece("card_base", "カードポケット 台（札押さえ）", THIN, 1, finished=rect(0, H - bh, LW, H), cut=rect(0, H - bh, LW, H))
     cbs.stitches += [[(ST, H - bh), (ST, H - ST), (LW - 8, H - ST)]]
@@ -94,7 +94,8 @@ def card_wallet_spring(spec: dict) -> Pattern:
     # ---- 整合チェック ---------------------------------------------------------
     inner_w = LW - 2 * ST - 1                              # カードポケットの内寸（ステッチの内側）
     checks.append(("カード（幅 54）がポケットに入る", inner_w >= 55, "内寸 %g mm（リーフ %g − ステッチ）" % (inner_w, LW)))
-    checks.append(("カードの頭が本体からはみ出さない", 85.6 + 1 <= H, "カード 85.6 mm ≤ 高さ %g mm、ポケットから %g mm 出る" % (H, round(85.6 - ph, 1))))
+    checks.append(("カードの頭が V の切り欠きから押し出せる（V の底 ≤ カードの高さ）", ph - nd <= 85.6 + 2, "V の底 %g mm ≤ カード 85.6 mm＋2" % (ph - nd)))
+    checks.append(("カードの頭が本体からはみ出さない", 85.6 + 1 <= H, "カード 85.6 mm ≤ 高さ %g mm（ポケットの上辺 %g mm・V の底 %g mm）" % (H, ph, ph - nd)))
     checks.append(("札押さえの深さ ≥ 二つ折りの札の片側の 1/2", LW - ST - 8 >= 35, "台の下 %g mm（折りの側から）" % (LW - ST - 8)))
     checks.append(("フラップがホックの位置に届く", FW > sn["from_flap_edge_mm"] + 6, "フラップ %g mm が前面を覆い、自由端から %g mm にホック" % (FW, sn["from_flap_edge_mm"])))
     checks.append(("右の折り ≥ 閉じた厚み", FR >= T - 0.5, "%g ≥ %g mm" % (FR, T)))

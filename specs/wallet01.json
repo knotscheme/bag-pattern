@@ -109,9 +109,9 @@
       "flap_corner_mm": 8
     },
     "card_pocket": {
-      "height_mm": 68,
-      "notch_w_mm": 30,
-      "notch_d_mm": 10
+      "height_mm": 100,
+      "notch_w_mm": 36,
+      "notch_d_mm": 18
     },
     "coin_pocket": {
       "channel_mm": 14,
