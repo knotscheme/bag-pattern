@@ -225,7 +225,8 @@
   let coinK = 0;                                                      // 小銭入れの口を押して開いた量（0〜1）。動画 0〜3 秒・ユーザーの写真
   // 板バネがしなって口がレンズ形に開く。前と後ろの両方の口が離れる（前 0.6・後ろ 0.4 の割合）。口から約 22 mm までがしなる
   const yn = (y) => clamp((y - 1) / (H - 2), 0, 1);                  // 袋の上下の脇（縫い目）で 0
-  function bowAt(s, y) { return coinK * 32 * Math.pow(Math.sin(Math.PI * yn(y)), 0.5) * (1 - sstep(3, 32, s)); }   // 両端は脇の縫い目で閉じ、真ん中は丸く大きく開く
+  const FLAPEDGE = W - FW;                                            // フラップの縁（口から）。ここから先はフラップとホックで押さえられ、ふくらまない
+  function bowAt(s, y) { return coinK * 30 * Math.pow(Math.sin(Math.PI * yn(y)), 0.5) * (1 - sstep(2, FLAPEDGE - 1, s)); }   // 両端は脇の縫い目で閉じ、真ん中は丸く大きく開く
   const BACKSHARE = 0.12;                                             // 後ろの口はリーフを押して少しだけ内側へ（最大 約 4 mm。リーフの内側にはカードと札がある）
   const gapAt = (s, y) => (1.6 + (BUL - 1.6) * sstep(CH - 2, CH + 8, s) * (1 - sstep(LW - 18, LW - 6, s))) * Math.pow(Math.sin(Math.PI * yn(y)), 0.35);   // 上下の脇では前と後ろが合わさる
   const TBK = (s) => 1 - sstep(CH - 2.5, CH - 1, s);                  // 口の折り返し（トンネル）の範囲は 2 枚重ね
@@ -322,15 +323,7 @@
   { const inn = (s, y) => V(s, y, -t / 2 - 2.7);
     stitchMesh(leafG, [inn(LW - ST, S.pocketH), inn(LW - ST, ST), inn(ST, ST), inn(ST, S.pocketH)], 'ステッチ（カードポケット）');
   }
-  // 中の硬貨（写真のように、開くと見える）
-  const coinMat = new THREE.MeshStandardMaterial({ name: '硬貨', color: 0xc9cbcf, roughness: 0.35, metalness: 0.9 });
-  const coins = [[24, 34, 11.5], [30, 58, 12.5], [42, 44, 11], [36, 72, 10.5]].map(([cs, cy, r], i) => {
-    const g = new THREE.CylinderGeometry(r, r, 1.7, 32); g.rotateX(Math.PI / 2);
-    const m = add(leafG, new THREE.Mesh(g, coinMat), '硬貨'); m.userData = { s: cs, y: cy, k: i }; return m;
-  });
-  function placeCoins() { coins.forEach(m => { const { s: cs, y: cy, k } = m.userData; m.position.set(cs, cy, backH(cs, cy) + thk(cs) / 2 + 0.95 + (k % 2) * coinK * 2.5); m.rotation.y = coinK * 0.35 * (k % 2 ? 1 : -1); }); }
-  placeCoins();
-  function applyCoin(k) { coinK = k; updateStrip(); updateLip(); placeCoins(); updateLipStitches(); gengo.forEach(m => m.position.z = lipH(m.userData.s, m.userData.y) + t / 2 + 0.7); }
+  function applyCoin(k) { coinK = k; updateStrip(); updateLip(); updateLipStitches(); gengo.forEach(m => m.position.z = lipH(m.userData.s, m.userData.y) + t / 2 + 0.7); }
 
   // ---------- 開閉 ----------
   let openK = 0;
