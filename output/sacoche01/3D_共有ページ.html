@@ -4137,26 +4137,28 @@ three/build/three.module.js:
     const c = ribbon(strapUp, [hooksUp[0], V(hooksUp[0].x + 5, H + drop * 0.45, z), V(-W * 0.25, H + drop, z), V(W * 0.25, H + drop, z), V(hooksUp[1].x - 5, H + drop * 0.45, z), hooksUp[1]], sw, V(0, 0, 1), 'ショルダー');
     rbox(strapUp, 'コキ', sw + 4, 6, 4, M.plastic, 1.2).position.copy(c.getPointAt(0.82)); }
   // 平置き（写真7）：右のDカンから斜め下へ、左は少しだけ
-  { const y = 0.6;
-    const flat = (ring, dir, pts) => {                             // Dカン → ナスカン → ウェビング を一続きに
-      const d = dir.clone().normalize(), base = V(ring.x, 2.5, ring.z);
+  { // 平置き：両端のナスカンはDカンに掛けたまま、ウェビングは前ポーチ側（-z）へ1本の輪になって机に置かれる
+    const y = 0.6, R = ringPos[1], L = ringPos[0];
+    const hookEnd = (ring, s) => {
+      const d = V(s * 0.35, 0, -1).normalize(), base = V(ring.x, 2.5, ring.z);
       const h = rbox(strapFlat, 'ナスカン', 6, 4, 26, M.plastic, 2); h.position.copy(base.clone().addScaledVector(d, 15)); h.lookAt(h.position.clone().add(d));
-      const st = base.clone().addScaledVector(d, 28); st.y = y;
-      ribbon(strapFlat, [st, ...pts.map(([dx, dz]) => V(st.x + dx, y, st.z + dz))], sw, V(0, 1, 0), 'ショルダー');
+      const e = base.clone().addScaledVector(d, 28); e.y = y; return e;
     };
-    flat(ringPos[1], V(0.45, 0, -1), [[12, -30], [40, -120], [80, -260]]);         // 写真7：片側は斜め下へ長く
-    flat(ringPos[0], V(-0.8, 0, -0.6), [[-25, -15], [-70, -25]]); }
+    const r0 = hookEnd(R, 1), l0 = hookEnd(L, -1), ext = H + 170;
+    const c = ribbon(strapFlat, [r0, V(R.x + 22, y, -90), V(R.x + 30, y, -ext + 40), V(R.x - 10, y, -ext - 20), V(0, y, -ext - 35),
+      V(L.x + 10, y, -ext - 20), V(L.x - 30, y, -ext + 40), V(L.x - 22, y, -90), l0], sw, V(0, 1, 0), 'ショルダー');
+    const k = rbox(strapFlat, 'コキ', sw + 4, 4, 6, M.plastic, 1.2); k.position.copy(c.getPointAt(0.2)); k.position.y = 2.5; }
   applyOpen(0);
 
   // ---------------- カメラ・操作 ----------------
   const cy = (H + 330) * 0.45;
-  const views = { '斜め': [-330, 240, 430], '正面': [0, cy, 1150], '背面': [0, cy, -1150], '側面（ファスナー）': [-1150, cy, 0], '開いた内側': [0, 1000, -200] };
+  const views = { '斜め': [-330, 240, 430], '正面': [0, cy, 1150], '背面': [0, cy, -1150], '側面（ファスナー）': [-1150, cy, 0], '開いた内側': [0, 1100, -260] };
   let lastView = '斜め';
   function setView(k) {
     lastView = k;
     const open = k === '開いた内側';
     openTarget = open ? 1 : 0;                                     // 開いた内側だけ開く。他の視点では閉じる
-    const tg = V(0, open ? 0 : (k === '斜め' ? H * 0.62 : cy), 0), f = Math.max(1, 1.05 / camera.aspect);   // 縦長の画面では引く
+    const tg = V(0, open ? 0 : (k === '斜め' ? H * 0.62 : cy), open ? -90 : 0), f = Math.max(1, 1.05 / camera.aspect);   // 縦長の画面では引く
     camera.position.copy(tg.clone().add(V(...views[k]).sub(tg).multiplyScalar(f))); controls.target.copy(tg); controls.update();
   }
   const bar = document.getElementById('views');

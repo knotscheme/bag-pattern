@@ -136,6 +136,7 @@ def write_portal(pattern: Pattern, out_dir: Path, docs_dir: Path, repo_url: str 
     html = PAGE.format(
         name=e(spec["name"]), chips=chips, parts=parts, hw=hw, areas=areas, checks=checks, steps=steps, obs=obs, notes=notes,
         research=research, downloads=downloads, settings=settings, compare=compare_html, manual=manual_html,
+        ver=__import__("hashlib").md5((HERE / "viewer3d" / ("viewer_pouch.js" if spec.get("template") == "sacoche_fold_pouch" else "viewer.js")).read_bytes()).hexdigest()[:8],
         viewerjs=("viewer_pouch.js" if spec.get("template") == "sacoche_fold_pouch" else "viewer.js"),
         weight=("%s ＝ <b>約 %.0f g</b>" % (e(wtxt), total)) + ("（公称 %g g、差 %+.0f g）" % (d["weight_g"], total - d["weight_g"]) if d.get("weight_g") else ""),
         spec3d=json.dumps(spec3d(spec), ensure_ascii=False),
@@ -280,8 +281,8 @@ footer {{ font-size:12px; color:var(--muted); }}
 <footer>{repo}</footer>
 </div>
 <script>window.SPEC3D = {spec3d};</script>
-<script src="../assets/three_bundle.js"></script>
-<script src="../assets/{viewerjs}"></script>
+<script src="../assets/three_bundle.js?v={ver}"></script>
+<script src="../assets/{viewerjs}?v={ver}"></script>
 <script>
 (function () {{
   var z = document.getElementById('z'), zo = document.getElementById('zo'), img = document.getElementById('svg');
