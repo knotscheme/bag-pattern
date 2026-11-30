@@ -161,7 +161,7 @@ PAGE = """<!doctype html>
   --f-num:"IBM Plex Mono",ui-monospace,Menlo,monospace;
 }}
 @media (prefers-color-scheme: dark) {{ :root {{
-  --bg:#17191c; --panel:#202327; --stage:#2a2d33; --ink:#eceef1; --muted:#a3aab4; --line:#353a41;
+  --bg:#17191c; --panel:#202327; --stage:#c9cdd2; --ink:#eceef1; --muted:#a3aab4; --line:#353a41;
   --accent:#d39a73; --ok:#7fd1a0; --ok-bg:#1f3428; --ng:#f0a37f; --ng-bg:#3a261d; --chip:#2a2e34; color-scheme:dark; }} }}
 * {{ box-sizing:border-box; }}
 html {{ -webkit-text-size-adjust:100%; }}

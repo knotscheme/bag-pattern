@@ -58,7 +58,7 @@ PAGE = """<!doctype html>
   * { box-sizing:border-box; }
   html,body { margin:0; height:100%%; background:var(--bg); color:var(--fg);
     font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; }
-  #view { position:fixed; inset:0; }
+  #view { position:fixed; inset:0; background:#dfe2e6; }  /* 3D は暗い色の鞄が見えるよう、ダーク表示でも明るい背景 */
   header { position:fixed; left:16px; top:14px; right:16px; pointer-events:none; }
   h1 { font-size:16px; margin:0 0 2px; font-weight:600; }
   .dim { font-size:12px; color:var(--muted); }
@@ -90,7 +90,7 @@ ARTIFACT_PAGE = """<title>%(title)s 3D</title>
   :root[data-theme="dark"] { --bg:#2a2d33; --fg:#eef0f3; --muted:#a7adb7; --btn:#363a41; --btn-fg:#eef0f3; --line:#4a4f58; --on:#eef0f3; --on-fg:#1d2127; color-scheme: dark }
   html, body { height:100%%; }
   body { background:var(--bg); color:var(--fg); font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; }
-  #view { position:fixed; inset:0; }
+  #view { position:fixed; inset:0; background:#dfe2e6; }  /* 3D は暗い色の鞄が見えるよう、ダーク表示でも明るい背景 */
   #view canvas { display:block; touch-action:none; }
   header { position:fixed; top:calc(env(safe-area-inset-top, 0px) + 14px);
     left:max(16px, env(safe-area-inset-left, 0px)); right:max(16px, env(safe-area-inset-right, 0px)); pointer-events:none; }
