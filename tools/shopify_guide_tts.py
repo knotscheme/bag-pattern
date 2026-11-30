@@ -14,7 +14,7 @@ RULES = [
  ('起（始まり）→承（展開）→転（山場）→結（締め）','き、始まり。しょう、展開。てん、山場。けつ、締め'),
  # 記号
  ('〇〇なら△△する','まるまるなら、さんかくさんかくする'),('〇個買うと△が','決まった数を買うと、対象の商品が'),('〇円','まるえん'),
- ('9:16','きゅうたいじゅうろく'),('1:1','いちたいいち'),('4:5','よんたいご'),('No.1','ナンバーワン'),
+ ('縦9:16','縦、キュウタイジュウロク'),('9:16','キュウタイジュウロク'),('1:1','イチタイイチ'),('4:5','ヨンタイゴ'),('「必ず」「No.1」','必ず、ナンバーワン'),('No.1','ナンバーワン'),
  ('ドラッグ＆ドロップ','ドラッグアンドドロップ'),
  ('「マーケティング」→「オートメーション」','「マーケティング」の中の「オートメーション」'),
  # 英語・略語
@@ -26,22 +26,24 @@ RULES = [
  ('SKU','エスケーユー'),('UTM','ユーティーエム'),('CTR','シーティーアール'),('CTA','シーティーエー'),('URL','ユーアールエル'),
  ('AI','エーアイ'),('AB','エービー'),('LP','エルピー'),
  # 誤読しやすい漢字
- ('主にやる事','おもにやること'),('物撮り','ぶつどり'),('短尺','たんじゃく'),('一目で','ひとめで'),
- ('推す','おす'),('推して','おして'),('他の','ほかの'),('他との','ほかとの'),('空いた','あいた'),('空のまま','からのまま'),
+ ('主にやる事','主にやること'),('11の作業','じゅういちの作業'),('そのまま検索','そのまま、検索'),('そのまま投稿','そのまま、投稿'),('物撮り','ぶつどり'),('短尺','たんじゃく'),('一目で','ひとめで'),
+ ('推す','おす'),('推して','おして'),('他の','ほかの'),('他との','ほかとの'),('空いた','あいた'),('空のまま','空欄のまま'),
  ('表で正確','ひょうで正確'),('1文で','ひとつの文で'),('補足の一文','補足のひとこと'),('後の ','あとの '),
  ('何の','なんの'),('後で','あとで'),('後から','あとから'),('良い方','よいほう'),('もらう方が','もらうほうが'),('等の','などの'),('1か所','いっかしょ'),('旧','きゅう'),
  # 送り仮名で読みが変わる動詞・位置の言葉はひらがなで書く
  ('お手入れ','おていれ'),('入れ','いれ'),('入っ','はいっ'),('目に入る','目にとまる'),('開く','ひらく'),('開いて','ひらいて'),('開かれ','ひらかれ'),
  ('来る','くる'),('来た','きた'),('行う','おこなう'),('上がって','あがって'),('上から','うえから'),('上の','うえの'),
  ('一番上','いちばんうえ'),('の下に','のしたに'),('1本','いっぽん'),
- ('色味','いろみ'),('自然光','しぜんこう'),('きた人か','きたひとか'),
+ ('きた人か','きたひとか'),
  # 区切り記号
- ('→','、'),('｜','、'),('／','、'),('/','、'),('（','、'),('）','、'),(' ：','、'),('：','、'),
+ ('→','、'),('｜','、'),('／','、'),('/','、'),('（','、'),('）',''),(' ：','、'),('：','、'),
 ]
 def yomi(t):
     for a,b in RULES: t=t.replace(a,b)
     t=t.replace('以うえ','以上')  # 「上の」の置換から「以上の」を戻す
     t=re.sub(r'^(\d+)[.。]\s*',r'\1、',t)        # 手順番号
+    t=re.sub('[「」]','',t)                     # カギ括弧のあとの助詞が浮いて読まれるのを防ぐ
+    t=re.sub(r'(?<=[一-龥ァ-ヴーに])し、','して、',t)   # 「設定し、」の「し」だけが浮くのを防ぐ
     t=re.sub(r'\s+','',t)
     t=re.sub(r'、[・、]+','、',t); t=re.sub(r'、([。？！」])',r'\1',t); t=re.sub(r'([「])、',r'\1',t); t=re.sub(r'^、','',t)
     return t
@@ -87,7 +89,22 @@ SPEAKER = 30            # VOICEVOX No.7（アナウンス）
 CREDIT = 'VOICEVOX:No.7'
 ENGINE = 'http://localhost:50021'
 PAUSE = 0.45            # 文と文の間（秒）
-TONE = {}               # 口調の調整（intonationScale・speedScale など VOICEVOX の値）
+TONE = {'intonationScale': 0.85, 'speedScale': 0.95, 'volumeScale': 0.9, 'pitchScale': -0.01}  # 少しやわらかく
+USER_DICT = [  # (表記, 読み, アクセント核の位置) 区切りやアクセントが崩れる語を1語として登録
+    ('エスエヌエス', 'エスエヌエス', 4), ('エスイーオー', 'エスイーオー', 4), ('エルピー', 'エルピー', 3),
+    ('シーアールエム', 'シーアールエム', 5), ('エムエー', 'エムエー', 2), ('ブイアイピー', 'ブイアイピー', 4),
+    ('エスケーユー', 'エスケーユー', 4), ('ユーティーエム', 'ユーティーエム', 4), ('シーティーアール', 'シーティーアール', 4),
+    ('シーティーエー', 'シーティーエー', 4), ('ユーアールエル', 'ユーアールエル', 5), ('エーアイ', 'エーアイ', 2),
+    ('キュウタイジュウロク', 'キュウタイジュウロク', 5), ('イチタイイチ', 'イチタイイチ', 3), ('ヨンタイゴ', 'ヨンタイゴ', 3),
+    ('ショッピファイ', 'ショッピファイ', 3),
+    ('色味', 'イロミ', 1), ('自然光', 'シゼンコウ', 0),
+]
+def ensure_dict():
+    have = {w['surface'] for w in json.loads(urllib.request.urlopen(f'{ENGINE}/user_dict').read()).values()}
+    for surf, pron, acc in USER_DICT:
+        if surf in have: continue
+        u = f'{ENGINE}/user_dict_word?' + urllib.parse.urlencode({'surface': surf, 'pronunciation': pron, 'accent_type': acc, 'word_type': 'PROPER_NOUN', 'priority': 8})
+        urllib.request.urlopen(urllib.request.Request(u, method='POST')).read()
 def vv(path, speaker, text=None, body=None):
     url = f'{ENGINE}/{path}?speaker={speaker}' + (f'&text={urllib.parse.quote(text)}' if text else '')
     req = urllib.request.Request(url, data=body, method='POST', headers={'Content-Type': 'application/json'})
@@ -126,7 +143,9 @@ def build(path, show=False, voice=False, kana=False):
     rel = os.path.relpath(os.path.dirname(path), ROOT)
     slug = 'index' if rel == '.' else rel
     base = './' if rel == '.' else '../'
-    audio = [f'audio/{slug}/{gi}-' + hashlib.sha1((str(SPEAKER) + json.dumps(TONE, sort_keys=True) + '|'.join(g)).encode()).hexdigest()[:8] + '.mp3' for gi, g in enumerate(groups)]
+    audio = [f'audio/{slug}/{gi}-' + hashlib.sha1((str(SPEAKER) + json.dumps(TONE, sort_keys=True) + json.dumps(USER_DICT, ensure_ascii=False) + '|'.join(g)).encode()).hexdigest()[:8] + '.mp3' for gi, g in enumerate(groups)]
+    if voice or kana:
+        ensure_dict()
     if voice:
         for g, a in zip(groups, audio):
             if not os.path.exists(os.path.join(ROOT, a)): synth(g, os.path.join(ROOT, a)); print('作成', a, flush=True)
