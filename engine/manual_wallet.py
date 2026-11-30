@@ -50,15 +50,16 @@ def overview(W, H, G):
 
 
 def sec_channel(CH, SW):
-    """口の断面：前革とリーフの内側に通しを縫い、板バネを通す。"""
-    b = ['<path d="M30,40 H230" stroke="%s" stroke-width="4"/>' % LEATHER, '<path d="M30,96 H230" stroke="%s" stroke-width="4"/>' % LEATHER,
-         '<path d="M30,50 H110" stroke="#8fa86c" stroke-width="3"/>', '<path d="M30,86 H110" stroke="#8fa86c" stroke-width="3"/>',
-         '<rect x="44" y="44" width="56" height="4" fill="#9aa0a6"/>', '<rect x="44" y="88" width="56" height="4" fill="#9aa0a6"/>']
-    for x in (36, 104):
-        b.append('<path d="M%d,32 V58 M%d,78 V104" stroke="%s" stroke-width="1.6" stroke-dasharray="3 2"/>' % (x, x, STITCH))
-    b += [_t(240, 44, "前革"), _t(240, 100, "リーフ"), _t(118, 62, "通し（%g mm）" % CH, 9), _t(72, 76, "板バネ %g" % SW, 9, "middle"),
-          _t(20, 70, "口", 10, "end"), _t(140, 126, "左が口。通しの両縁を縫い、板バネを差して蝶番をピンで留める", anchor="middle")]
-    return _svg(280, 158, "".join(b), "小銭入れの口の断面")
+    """口の断面：前革は口の縁を折り返してトンネル、リーフ側は通しを縫い付け。左が口。"""
+    b = ['<path d="M230,40 H40 A10,10 0 0 0 40,60 H112" fill="none" stroke="%s" stroke-width="4"/>' % LEATHER,   # 前革（折り返し）
+         '<path d="M230,104 H34" stroke="%s" stroke-width="4"/>' % LEATHER,                                             # リーフ
+         '<path d="M34,94 H110" stroke="#8fa86c" stroke-width="3"/>',                                                    # 通し
+         '<rect x="46" y="47" width="54" height="5" fill="#9aa0a6"/>', '<rect x="46" y="97" width="54" height="4" fill="#9aa0a6"/>',
+         '<path d="M106,30 V70 M38,86 V112 M106,86 V112" stroke="%s" stroke-width="1.6" stroke-dasharray="3 2"/>' % STITCH]
+    b += [_t(240, 44, "前革"), _t(240, 108, "リーフ（外面）"), _t(120, 66, "折り返し %g mm" % CH, 9), _t(120, 90, "通し", 9),
+          _t(73, 80, "板バネ %g" % SW, 9, "middle"), _t(22, 54, "口", 10, "end"),
+          _t(150, 128, "前革の口は折り山（丸い縁）", anchor="middle"), _t(150, 142, "2 本の板バネを差し、上下の蝶番をピンで留める", anchor="middle")]
+    return _svg(300, 172, "".join(b), "小銭入れの口の断面")
 
 
 def sec_snap():
@@ -91,11 +92,13 @@ def build_steps(pattern):
                    "型紙は内側（開いた状態で上を向く面）から見た図。ホック・ステッチの位置を銀ペンで写す。"],
              figs=[piece_svg(pc["outer"], hl=[([(LW, 0), (LW, H)], A, "折"), ([(LW + FL + W + FR, 0), (LW + FL + W + FR, H)], B, "折")], max_w=330, max_h=170)],
              check=["外装の長さ %g mm（リーフ %g＋左の折り %g＋背面 %g＋右の折り %g＋フラップ %g）、高さ %g mm" % (lt, LW, FL, W, FR, FW, H)]),
-        dict(title="板バネの通しを縫う", parts=["channel", "outer", "coin_front"],
-             text=["%s を、リーフの外面（口＝左の折りの側）と %s の内面（口の側）に 1 枚ずつ貼る。" % (ref("channel"), ref("coin_front")),
-                   "通しの両縁（口から 2 mm と %g mm）を縫う。間に板バネ（幅 %g）が通ること。" % (cn["channel_mm"] - 2, spr["width_mm"])],
-             figs=[sec_channel(cn["channel_mm"], spr["width_mm"]), piece_svg(pc["coin_front"], max_w=150, max_h=170)],
-             check=["板バネが通しに引っかからずに入る（仮に差して確かめる）"]),
+        dict(title="板バネのトンネルを作る", parts=["coin_front", "channel", "outer"],
+             text=["%s の口側 %g mm（折り返し線から先）を 0.8 mm に漉き、床面側へ折り返して貼る。口の縁は丸い折り山になる（切り目にしない）。" % (ref("coin_front"), cn["channel_mm"]),
+                   "折り返しの縁から 2 mm（口から %g mm）を縫う。これが表から見える縦のステッチになる。" % (cn["channel_mm"] - 2),
+                   "%s を、リーフの外面の口側（左の折りのきわ）に貼り、両縁を縫う。こちらは小銭入れの中に隠れる。" % ref("channel"),
+                   "どちらにも板バネ（幅 %g）がすっと通ること。" % spr["width_mm"]],
+             figs=[sec_channel(cn["channel_mm"], spr["width_mm"]), piece_svg(pc["coin_front"], max_w=170, max_h=170)],
+             check=["板バネが両方のトンネルに引っかからずに入る（仮に差して確かめる）"]),
         dict(title="ホックを打つ", parts=["outer", "coin_front", "snap_pad"],
              text=["フラップの自由端から %g mm・上下から %g mm に、ホックの頭（バネ側）を打つ。" % (sn["from_flap_edge_mm"], sn["from_top_mm"]),
                    "%s の同じ位置（口から %g mm）に、内側へ %s を当ててゲンコを打つ。" % (ref("coin_front"), W - FW + sn["from_flap_edge_mm"], ref("snap_pad")),

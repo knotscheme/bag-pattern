@@ -107,7 +107,7 @@
   const LW = S.leaf, FL = S.foldL, FR = S.foldR, FW = S.flap, RC = S.rc, RF = S.rf, ST = S.st;
   const RCORN = 1.6;                                                   // 折りの角の丸み（箱形の背）
   const edgeMat = new THREE.MeshStandardMaterial({ name: 'コバ', color: col.clone().multiplyScalar(0.45), roughness: 0.4 });
-  const innerMat = leather('床面側', 1.08);
+  const innerMat = leather('床面側', 0.96);
   const metal = new THREE.MeshStandardMaterial({ name: '金具', color: 0x9fa2a7, roughness: 0.3, metalness: 1, envMapIntensity: 0.7 });
   const zb = -D / 2 + t / 2;                                           // 背面の中心面
 
@@ -221,14 +221,24 @@
 
   // ---------- 小銭入れ 前革（リーフの外側。口は s=0 側、板バネで平らに閉じる） ----------
   const CH = S.channel, BUL = S.bulge;
-  const gapAt = (s, y) => 1.6 + (BUL - 1.6) * sstep(CH - 2, CH + 8, s) * (1 - sstep(LW - 14, LW - 2, s)) * sstep(0, 9, y) * sstep(0, 9, H - y);
-  const lipH = (s, y) => t / 2 + gapAt(s, y) + t / 2;                 // 前革の中心面の高さ（リーフの中心面から外へ）
-  const lip = thickSheet('小銭入れ 前革', 70, 30, [M.fabric, innerMat, edgeMat]);
+  let coinK = 0;                                                      // 小銭入れの口を押して開いた量（0〜1）。動画 0〜3 秒
+  const gapAt = (s, y) => 1.6 + (BUL - 1.6) * sstep(CH - 2, CH + 8, s) * (1 - sstep(LW - 14, LW - 2, s)) * sstep(0, 9, y) * sstep(0, 9, H - y)
+    + coinK * 13 * Math.pow(Math.sin(Math.PI * clamp(y / H, 0, 1)), 0.8) * (1 - sstep(2, 22, s));      // フラップの手前（口から約 20 mm）だけがしなる     // 板バネがしなって口がレンズ形に開く
+  const TBK = (s) => 1 - sstep(CH - 2.5, CH - 1, s);                  // 口の折り返し（トンネル）の範囲は 2 枚重ね
+  const lipH = (s, y) => t / 2 + gapAt(s, y) + t / 2 + 0.9 * TBK(s);  // 前革の中心面の高さ（リーフの中心面から外へ）
+  const lip = thickSheet('小銭入れ 前革', 80, 34, [M.fabric, innerMat, edgeMat]);
   leafG.add(lip);
-  lip.userData.update((i, j) => {
-    const s = 0.4 + (LW - 0.4) * i / 69, off = cornerOff(LW - s, RC), y = off + (H - 2 * off) * j / 29;
-    return { p: V(s, y, lipH(s, y)), n: V(0, 0, 1), th: t, uv: [s + 300, y] };
-  });
+  let mouthEdge = null;                                               // 口の折り山（丸い縁）
+  function updateLip() {
+    lip.userData.update((i, j) => {
+      const s = 1.6 + (LW - 1.6) * Math.pow(i / 79, 1.15), off = cornerOff(LW - s, RC), y = off + (H - 2 * off) * j / 33;
+      return { p: V(s, y, lipH(s, y)), n: V(0, 0, 1), th: t + 1.8 * TBK(s), uv: [s + 300, y] };
+    });
+    const pts = []; for (let j = 0; j <= 40; j++) { const y = H * j / 40; pts.push(V(1.6, y, lipH(1.6, y))); }
+    const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, (t + 1.8) / 2, 10, false);
+    if (mouthEdge) { mouthEdge.geometry.dispose(); mouthEdge.geometry = g; } else mouthEdge = add(leafG, new THREE.Mesh(g, M.fabric), '小銭入れの口（折り山）');
+  }
+  updateLip();
 
   // ---------- カードポケット（リーフの内側、上辺に V の切り欠き） ----------
   {
@@ -252,7 +262,7 @@
   }
 
   // ---------- ホック：フラップに頭、前革にゲンコ ----------
-  const capR = S.snapCap / 2;
+  const capR = S.snapCap / 2, gengo = [];
   for (const yy of [S.snapTop, H - S.snapTop]) {
     const cg = new THREE.SphereGeometry(capR, 28, 12, 0, Math.PI * 2, 0, 0.75); cg.scale(1, 1, 0.55); cg.rotateX(Math.PI / 2);
     cg.translate(FW - S.snapEdge, yy, t / 2 - capR * 0.55 * Math.cos(0.75) + 0.1);
@@ -260,8 +270,8 @@
     const sg = new THREE.CylinderGeometry(4.6, 4.6, 1.2, 24); sg.rotateX(Math.PI / 2); sg.translate(FW - S.snapEdge, yy, -t / 2 - 0.6);
     add(flapG, new THREE.Mesh(sg, metal), 'ホック 受け');
     const sx = (W - FW) + S.snapEdge - 0.0;                          // 口からの距離（閉じたときフラップの頭の真下）
-    const gg = new THREE.CylinderGeometry(3.4, 3.4, 1.4, 20); gg.rotateX(Math.PI / 2); gg.translate(sx, yy, lipH(sx, yy) + t / 2 + 0.7);
-    add(leafG, new THREE.Mesh(gg, metal), 'ホック ゲンコ');
+    const gg = new THREE.CylinderGeometry(3.4, 3.4, 1.4, 20); gg.rotateX(Math.PI / 2);
+    const gm = add(leafG, new THREE.Mesh(gg, metal), 'ホック ゲンコ'); gm.position.set(sx, yy, lipH(sx, yy) + t / 2 + 0.7); gm.userData = { s: sx, y: yy }; gengo.push(gm);
   }
 
   // ---------- ステッチ（区間の座標系に置く） ----------
@@ -276,14 +286,20 @@
     items.forEach((it, i) => { o.position.copy(it.p); o.quaternion.setFromUnitVectors(V(1, 0, 0), it.d); o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
     m.name = name; m.castShadow = false; parent.add(m); return m;
   }
-  const onLip = (s, y) => V(s, y, lipH(s, y) + t / 2 + 0.15);
-  { const G = S.openEnds, line = [];
+  const onLip = (s, y) => V(s, y, lipH(s, y) + (t + 1.8 * TBK(s)) / 2 + 0.15);
+  let lipStitches = [];
+  function updateLipStitches() {
+    lipStitches.forEach(m => { leafG.remove(m); m.dispose(); });
+    const G = S.openEnds, line = [];
     for (let s = G; s <= LW - ST; s += 2) line.push(onLip(s, ST)); for (let y = ST; y <= H - ST; y += 2) line.push(onLip(LW - ST, y)); for (let s = LW - ST; s >= G; s -= 2) line.push(onLip(s, H - ST));
-    stitchMesh(leafG, line, 'ステッチ（前革の周囲）');
-    for (const s of [2, CH - 2]) { const l = []; for (let y = 1; y <= H - 1; y += 2) l.push(onLip(s, y)); stitchMesh(leafG, l, 'ステッチ（板バネの通し）'); }
-    const inn = (s, y) => V(s, y, -t / 2 - 1.5), l2 = [inn(LW - ST, S.pocketH), inn(LW - ST, ST), inn(G, ST)];
+    const tl = []; for (let y = 1; y <= H - 1; y += 2) tl.push(onLip(CH - 2, y));
+    lipStitches = [stitchMesh(leafG, line, 'ステッチ（前革の周囲）'), stitchMesh(leafG, tl, 'ステッチ（板バネのトンネル）')];
+  }
+  updateLipStitches();
+  { const G = S.openEnds, inn = (s, y) => V(s, y, -t / 2 - 1.5), l2 = [inn(LW - ST, S.pocketH), inn(LW - ST, ST), inn(G, ST)];
     stitchMesh(leafG, l2, 'ステッチ（カードポケット）'); stitchMesh(leafG, [inn(LW - 2, S.pocketH), inn(LW - 2, ST)], 'ステッチ（カードポケット）');
   }
+  function applyCoin(k) { coinK = k; updateLip(); updateLipStitches(); gengo.forEach(m => m.position.z = lipH(m.userData.s, m.userData.y) + t / 2 + 0.7); }
 
   // ---------- 開閉 ----------
   let openK = 0;
@@ -299,11 +315,11 @@
   }
 
   // ---------------- カメラ・操作 ----------------
-  let openT = 0, openTarget = 0;
-  const views = { '斜め': [-170, 120, 250], '正面': [0, 50, 340], '背面': [0, 50, -340], '左（小銭入れの口）': [-340, 50, 0], '右（フラップ）': [340, 50, 0], '上から': [0, 340, 1], '開いた内側': [-30, 300, 230] };
+  let openT = 0, openTarget = 0, coinT = 0, coinTarget = 0;
+  const views = { '斜め': [-170, 120, 250], '正面': [0, 50, 340], '背面': [0, 50, -340], '左（小銭入れの口）': [-340, 50, 0], '右（フラップ）': [340, 50, 0], '上から': [0, 340, 1], '小銭入れを開く': [-250, 170, 200], '開いた内側': [-30, 300, 230] };
   let lastView = '斜め';
   function setView(k) {
-    lastView = k; openTarget = k === '開いた内側' ? 1 : 0;
+    lastView = k; openTarget = k === '開いた内側' ? 1 : 0; coinTarget = k === '小銭入れを開く' ? 1 : 0;
     const tg = k === '開いた内側' ? V(0, 0, 0) : V(0, 45, 0), f = Math.max(1, 1.05 / camera.aspect);
     camera.position.copy(tg.clone().add(V(...views[k]).sub(tg).multiplyScalar(f))); controls.target.copy(tg); controls.update();
   }
@@ -311,7 +327,7 @@
   for (const k of Object.keys(views)) { const b = document.createElement('button'); b.textContent = k; b.onclick = () => setView(k); bar.appendChild(b); }
   const ob = document.createElement('button'); ob.textContent = '開く／閉じる'; ob.onclick = () => setView(openTarget ? '斜め' : '開いた内側'); bar.appendChild(ob);
   document.getElementById('toggle-rotate').onclick = (ev) => { controls.autoRotate = !controls.autoRotate; ev.target.setAttribute('aria-pressed', controls.autoRotate); };
-  window.__setOpen = (o) => { openTarget = o ? 1 : 0; openT = openTarget; applyOpen(openT); };
+  window.__setOpen = (o) => { openTarget = o === 1 || o === true ? 1 : 0; openT = openTarget; applyOpen(openT); coinTarget = coinT = o === 'coin' ? 1 : 0; applyCoin(coinT); };
   function exportGLB() { return new Promise((res, rej) => new GLTFExporter().parse(bag, res, rej, { binary: true })); }
   window.exportGLB = exportGLB;
   const saveBtn = document.getElementById('save-glb');
@@ -330,6 +346,7 @@
   window.addEventListener('resize', () => { resize(); setView(lastView); }); resize(); applyOpen(0); setView('斜め');
   renderer.setAnimationLoop(() => {
     if (openT !== openTarget) { openT += Math.sign(openTarget - openT) * 0.025; if (Math.abs(openT - openTarget) < 0.025) openT = openTarget; applyOpen(openT); }
+    if (coinT !== coinTarget) { coinT += Math.sign(coinTarget - coinT) * 0.05; if (Math.abs(coinT - coinTarget) < 0.05) coinT = coinTarget; applyCoin(coinT); }
     controls.update(); renderer.render(scene, camera);
   });
   window.__ready = true;

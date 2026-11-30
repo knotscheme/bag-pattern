@@ -65,20 +65,23 @@ def card_wallet_spring(spec: dict) -> Pattern:
     pieces.append(cpk)
 
     # ---- 小銭入れ 前革（リーフの外側） ---------------------------------------
-    cf = Piece("coin_front", "小銭入れ 前革", LEA, 1, finished=_rrect(0, 0, LW, H, RC, 0), cut=_rrect(0, 0, LW, H, RC, 0))
+    # 口の縁は内側へ折り返して板バネのトンネルにする（動画 2.5 秒：口の縁は丸い折り山。切り目ではない）
+    TB = CH
+    cf = Piece("coin_front", "小銭入れ 前革", LEA, 1, finished=_rrect(0, 0, LW + TB, H, RC, 0), cut=_rrect(0, 0, LW + TB, H, RC, 0))
+    cf.folds.append(((LW, 0), (LW, H), "折り返し（口・トンネル）"))
+    cf.skives = [rect(LW - 4, 0, LW + TB, H)]
     cf.stitches.append([(LW - GAP, ST), (ST, ST), (ST, H - ST), (LW - GAP, H - ST)])
-    cf.stitches += [[(LW - 2, 0), (LW - 2, H)], [(LW - CH + 2, 0), (LW - CH + 2, H)]]
-    cf.places.append((rect(LW - CH, 0, LW, H), "通し（前革側・内面）"))
+    cf.stitches.append([(LW - TB + 2, 0), (LW - TB + 2, H)])       # トンネルの縫い目（表から見える縦のステッチ）
     gx = LW - (sn["from_flap_edge_mm"] + (W - FW))                 # 口から（フラップの縁までの距離＋ホックの縁からの距離）
     for y in (sn["from_top_mm"], H - sn["from_top_mm"]):
         cf.holes.append(((gx, y), 1.5, "ホック ゲンコ"))
-    cf.notes.append("口（右の辺）は左の折りの側。口から %g mm の線までが板バネの通し。上下の辺は口から %g mm を縫わずに開ける" % (CH - 2, GAP))
+    cf.notes.append("右端 %g mm を床面側へ折り返し、口から %g mm を縫って板バネのトンネルにする（折り返し部は 0.8 mm に漉く）。上下の辺は口から %g mm を縫わずに開ける" % (TB, TB - 2, GAP))
     pieces.append(cf)
 
     # ---- 通し（板バネのトンネル）2 枚 -----------------------------------------
-    ch = Piece("channel", "通し（板バネのトンネル）", THIN, 2, finished=rect(0, 0, CH, H), cut=rect(0, 0, CH, H))
+    ch = Piece("channel", "通し（リーフ側の板バネのトンネル）", THIN, 1, finished=rect(0, 0, CH, H), cut=rect(0, 0, CH, H))
     ch.stitches += [[(2, 0), (2, H)], [(CH - 2, 0), (CH - 2, H)]]
-    ch.notes.append("リーフの外面と前革の内面の口側に 1 枚ずつ。両縁を縫い、間に板バネ（幅 %g）を通す" % sp["width_mm"])
+    ch.notes.append("リーフの外面の口側（左の折りのきわ）に縫う。両縁を縫い、間に板バネ（幅 %g）を通す。小銭入れの中に隠れる" % sp["width_mm"])
     pieces.append(ch)
 
     # ---- ホックの当て革 ------------------------------------------------------
@@ -107,7 +110,7 @@ def card_wallet_spring(spec: dict) -> Pattern:
     ]
     steps = [
         "裁断し、全パーツの床面とコバを磨く。カードポケットの上辺（V）は先に仕上げ、刻印を打つ",
-        "通しを、リーフの外面と前革の内面の口側にそれぞれ縫う（両縁）",
+        "前革の口側を折り返して縫い（トンネル）、リーフの外面の口側に通しを縫う",
         "ホック：フラップに頭（バネ）、前革にゲンコ（内側に当て革）を打つ",
         "前革（外）・リーフ・カードポケット（内）を重ね、口の側を残して U 字に一周縫う（上下は口から %g mm 開ける）" % GAP,
         "板バネを両側の通しに差し、上下の蝶番をピンで留める",
