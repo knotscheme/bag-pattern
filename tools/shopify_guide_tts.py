@@ -14,7 +14,7 @@ RULES = [
  ('起（始まり）→承（展開）→転（山場）→結（締め）','き、始まり。しょう、展開。てん、山場。けつ、締め'),
  # 記号
  ('〇〇なら△△する','まるまるなら、さんかくさんかくする'),('〇個買うと△が','決まった数を買うと、対象の商品が'),('〇円','まるえん'),
- ('縦9:16','縦、キュウタイジュウロク'),('9:16','キュウタイジュウロク'),('1:1','イチタイイチ'),('4:5','ヨンタイゴ'),('「必ず」「No.1」','必ず、ナンバーワン'),('No.1','ナンバーワン'),
+ ('縦9:16','縦、キュウタイジュウロク'),('9:16','キュウタイジュウロク'),('1:1','イチタイイチ'),('4:5','ヨンタイゴ'),('「必ず」「No.1」','必ず、ナンバーワン'),('「#」','ハッシュ記号'),('No.1','ナンバーワン'),
  ('ドラッグ＆ドロップ','ドラッグアンドドロップ'),
  ('「マーケティング」→「オートメーション」','「マーケティング」の中の「オートメーション」'),
  # 英語・略語
@@ -97,7 +97,9 @@ def page(path):
             elif 'formula' in cl:
                 g.append(end(c.get('aria-label') or T(c)))
             elif 'terms' in cl:
-                for d in c.find_all('div'): g+=[H(end(T(d.dt))), end(T(d.dd))]
+                for d in c.find_all('div'):
+                    for x in d.dd.select('.from'): x.decompose()  # 用語集の「出てくるページ」は読まない
+                    g+=[H(end(T(d.dt))), end(T(d.dd))]
             elif c.name in('ul','ol'):
                 g+=[end(T(li)) for li in c.find_all('li')]
             else: g.append(end(T(c)))
@@ -167,7 +169,7 @@ def build(path, show=False, voice=False, kana=False):
         src = './tts.js'
     else:
         html = html.replace('<div class="head">', f'<div class="head" data-tts="{next(n)}">', 1)
-        html = re.sub(r'<section class="blk">', lambda m: f'<section class="blk" data-tts="{next(n)}">', html)
+        html = re.sub(r'<section class="(blk[^"]*)"', lambda m: f'<section class="{m.group(1)}" data-tts="{next(n)}"', html)
         src = '../tts.js'
     assert next(n, None) is None, path
     rel = os.path.relpath(os.path.dirname(path), ROOT)

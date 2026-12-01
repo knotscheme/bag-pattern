@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EC用語集｜Shopifyで主にやる事</title>
+<meta name="description" content="このサイトに出てくるEC・Shopify運営の用語を、カテゴリごとにまとめた用語集。">
+<meta property="og:title" content="EC用語集｜Shopifyで主にやる事">
+<meta property="og:description" content="このサイトに出てくるEC・Shopify運営の用語を、カテゴリごとにまとめた用語集。">
+<meta property="og:type" content="article">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 落ち着いた社内マニュアル。説明は短く、手順は具体的に
+   IDEA: スマホで1項目ずつめくる作業ノート
+   PICTURE: 一覧は分類ごとの目次、各項目は手順とチェックリストが主役
+   COLOUR and TYPE: 白地に分類ごとの色（緑・青・オレンジ・紫）。文字は濃いグレー。Noto Sans JP
+   LAYOUT: 1カラム最大640px、上部に戻るバー、下部に前後の項目ボタン */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#141414);--ink:light-dark(#1c1c1c,#ececec);--sub:light-dark(#666,#a8a8a8);
+  --mute:light-dark(#8a8a8a,#8a8a8a);--panel:light-dark(#f4f4f4,#1f1f1f);--line:light-dark(#e3e3e3,#2e2e2e);--strong:light-dark(#1c1c1c,#ececec);
+  --accent:light-dark(#2E63A8,#7FB0EE);--tint:light-dark(#EEF3FA,#1A2433);--bad:light-dark(#C2413A,#F08A84);--badtint:light-dark(#FDF0EF,#2E1B1A)}
+.c0{--accent:light-dark(#2F7A55,#6FCB9C);--tint:light-dark(#EAF5EF,#1B2A22)}
+.c1{--accent:light-dark(#2E63A8,#7FB0EE);--tint:light-dark(#EAF1FA,#1A2433)}
+.c2{--accent:light-dark(#C0602E,#F0A070);--tint:light-dark(#FBEFE7,#2E2119)}
+.c4{--accent:light-dark(#3E5872,#9DB6D0);--tint:light-dark(#EDF1F6,#1C232C)}
+.formula{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 8px;margin:0 0 14px;padding:16px 12px;border:1.5px solid var(--accent);border-radius:12px;font-weight:700}
+.formula .fx{font-size:17px;padding:4px 10px;border-radius:8px;background:var(--tint);color:var(--accent)}
+.formula .op{font-size:18px;color:var(--sub)}
+.calc{display:grid;gap:10px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.calc label{display:grid;gap:4px;font-size:14px;font-weight:700}
+.calc input{font:inherit;font-size:17px;font-weight:400;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+.calc input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.calc .res{display:grid;gap:2px;margin-top:4px;padding:12px 14px;border-left:3px solid var(--accent);background:var(--tint);border-radius:0 10px 10px 0;font-size:14px;color:var(--sub)}
+.calc .res strong{font-size:26px;line-height:1.3;color:var(--accent);font-variant-numeric:tabular-nums}
+.cmpwrap{overflow-x:auto;margin:0 0 4px}
+table.cmp{width:100%;border-collapse:collapse;font-size:14.5px;line-height:1.6}
+table.cmp caption{text-align:left;font-weight:700;font-size:15px;padding:16px 0 8px}
+table.cmp th,table.cmp td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.cmp thead th{font-size:14px;color:var(--accent);border-bottom:2px solid var(--accent)}
+table.cmp tbody th{font-weight:700;white-space:nowrap;color:var(--ink);font-size:13.5px}
+table.cmp.num td{font-variant-numeric:tabular-nums;font-weight:700}
+.src{margin:14px 0 0;font-size:12.5px;color:var(--mute)}
+.glnav{position:sticky;top:57px;z-index:4;margin:16px -20px 0;padding:12px 20px 10px;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.gs input{font:inherit;font-size:16px;width:100%;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink)}
+.gs input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.cnt{margin:6px 2px 6px;font-size:12.5px;color:var(--sub)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips a{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:999px;text-decoration:none;font-size:13.5px;white-space:nowrap}
+.chips a small{font-size:11.5px;color:var(--accent);font-weight:700}
+.chips a:focus-visible{outline:2px solid var(--strong);outline-offset:2px}
+section.gl{scroll-margin-top:170px}
+.gl dd .from{display:block;margin-top:4px;font-size:12.5px;color:var(--mute)}
+.gl dd .from a{color:var(--accent)}
+.gl [hidden]{display:none}
+.none{margin:24px 0;padding:16px;border-radius:12px;background:var(--panel);color:var(--sub);font-size:14.5px}
+.c3{--accent:light-dark(#7A55B0,#B79BEA);--tint:light-dark(#F2EDFA,#251F31)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+a{color:inherit}
+.wrap{max-width:640px;margin:0 auto;padding:0 20px}
+.bar{position:sticky;top:0;z-index:5;border-top:3px solid var(--accent);background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;height:56px;gap:12px}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 4px;text-decoration:none;font-weight:500;font-size:15px}
+.back svg{width:18px;height:18px}
+.pos{font-size:13px;color:var(--sub);white-space:nowrap}
+.brand{font-weight:700;font-size:15px}
+
+/* 一覧 */
+.hero{padding:40px 0 28px;border-bottom:1px solid var(--line)}
+.stripe{display:flex;gap:6px;margin:0 0 20px}.stripe i{height:6px;flex:1;border-radius:3px;background:var(--accent)}
+.hero h1{font-size:clamp(32px,9vw,44px);line-height:1.2;margin:0 0 16px;letter-spacing:.01em;text-wrap:balance}
+.hero p{margin:0;color:var(--sub);font-size:15.5px}
+.cat{padding:28px 0 8px}
+.cat h2{display:inline-block;font-size:13px;font-weight:700;color:var(--accent);background:var(--tint);padding:4px 12px;border-radius:999px;margin:0 0 6px;letter-spacing:.04em}
+.cat ul{list-style:none;margin:0;padding:0}
+.cat li a{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 2px;border-bottom:1px solid var(--line);text-decoration:none;min-height:60px}
+.cat li a:focus-visible,.nav a:focus-visible,.back:focus-visible{outline:2px solid var(--strong);outline-offset:2px;border-radius:6px}
+.cat .t{font-weight:700;font-size:17px;line-height:1.45}
+.cat .s{display:block;font-weight:400;font-size:13.5px;color:var(--sub);line-height:1.6;margin-top:2px}
+.cat svg{flex:none;width:18px;height:18px;color:var(--accent)}
+.cat li a{border-left:3px solid var(--accent);padding-left:14px;margin:8px 0;border-bottom:0;background:linear-gradient(90deg,var(--tint),transparent 70%);border-radius:0 10px 10px 0}
+.note{margin:28px 0 48px;padding:16px 18px;background:var(--panel);border-radius:12px;font-size:13.5px;color:var(--sub)}
+
+/* 項目ページ */
+.head{margin-top:16px;padding:24px 20px 22px;background:var(--tint);border-radius:16px}
+.kicker{display:inline-block;font-size:12.5px;color:#fff;background:var(--accent);font-weight:700;padding:3px 12px;border-radius:999px}
+:root[data-theme=dark] .kicker{color:#141414}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .kicker{color:#141414}}
+.head h1{font-size:clamp(28px,8vw,38px);line-height:1.3;margin:6px 0 4px;text-wrap:balance}
+.head .tool{font-size:14px;color:var(--sub);margin:0 0 16px}
+.lead{font-size:17px;line-height:1.85;margin:0}
+section.blk{padding:28px 0 4px}
+section.blk h2{font-size:20px;line-height:1.4;margin:0 0 14px;padding-left:12px;border-left:4px solid var(--accent)}
+.why{font-size:16px;margin:0}
+ul.dots{margin:0;padding:0;list-style:none}
+ul.dots li{position:relative;padding:8px 0 8px 18px;border-bottom:1px dashed var(--line)}
+ul.dots li:last-child{border-bottom:0}
+ul.dots li::before{content:"";position:absolute;left:2px;top:19px;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+ul.dots b{font-weight:700}
+ol.steps{counter-reset:s;margin:0;padding:0;list-style:none}
+ol.steps li{counter-increment:s;position:relative;padding:0 0 18px 44px}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border:1.5px solid var(--accent);color:var(--accent);background:var(--tint);border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700;line-height:1}
+ol.steps li::after{content:"";position:absolute;left:14.5px;top:34px;bottom:4px;width:1px;background:var(--line)}
+ol.steps li:last-child::after{display:none}
+ol.steps b{display:block;font-weight:700;line-height:1.5;padding-top:3px}
+ol.steps span{display:block;color:var(--sub);font-size:15px;margin-top:2px}
+.flow{display:grid;gap:8px}
+.flow div{background:var(--tint);border-radius:10px;padding:12px 14px;border-left:3px solid var(--accent)}
+.flow small{display:block;font-size:12.5px;color:var(--accent);font-weight:700}
+.flow .arw{background:none;border:0;padding:0;text-align:center;color:var(--accent);line-height:1}
+.checks{list-style:none;margin:0;padding:0}
+.checks label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer;min-height:44px}
+.checks input{appearance:none;flex:none;width:22px;height:22px;margin:3px 0 0;border:1.5px solid var(--accent);border-radius:5px;display:grid;place-items:center;cursor:pointer;background:var(--bg)}
+.checks input:checked{background:var(--accent)}
+.checks input:checked::after{content:"";width:6px;height:11px;border:solid var(--bg);border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+.checks input:focus-visible{outline:2px solid var(--strong);outline-offset:2px}
+.checks input:checked+span{color:var(--mute);text-decoration:line-through}
+.ng{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.ng li{background:var(--badtint);border-radius:10px;padding:12px 14px 12px 40px;position:relative;font-size:15px}
+.ng li::before{content:"";position:absolute;left:15px;top:20px;width:12px;height:2px;background:var(--bad);transform:rotate(45deg)}
+.ng li::after{content:"";position:absolute;left:15px;top:20px;width:12px;height:2px;background:var(--bad);transform:rotate(-45deg)}
+.memo{margin-top:14px;padding:12px 14px;border:1px solid var(--accent);background:var(--tint);border-radius:10px;font-size:14.5px;color:var(--sub)}
+.memo b{color:var(--ink)}
+dl.terms{margin:0;background:var(--tint);border-radius:12px;padding:6px 16px}
+dl.terms div{padding:12px 0;border-bottom:1px solid var(--line)}
+dl.terms div:last-child{border-bottom:0}
+dl.terms dt{font-weight:700;font-size:15px;color:var(--accent)}
+dl.terms dd{margin:2px 0 0;font-size:14.5px;color:var(--sub)}
+.nav{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding:36px 0 16px}
+.nav a{display:block;border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-decoration:none;min-height:64px}
+.nav a.next{text-align:right}
+.nav small{display:block;font-size:12px;color:var(--accent);font-weight:500}
+.nav span{display:block;font-weight:700;font-size:14.5px;line-height:1.45}
+.nav .empty{border:0}
+.foot{padding:8px 0 48px;text-align:center}
+.foot a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid var(--accent);color:var(--accent);font-weight:500;border-radius:999px;text-decoration:none;font-size:14px}
+.urlhint{font-size:12.5px;color:var(--mute);text-align:center;margin:0 0 8px}
+@media (prefers-reduced-motion:no-preference){main{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
+</style>
+</head>
+<body class="c4">
+<div class="bar"><div class="wrap"><a class="back" href="../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>一覧</a><span class="pos">用語集</span></div></div>
+<main class="wrap"><div class="head" data-tts="0"><div class="kicker">用語集</div><h1>EC用語集</h1><p class="tool" data-say="収録は、">全70語・8カテゴリ</p><p class="lead">このサイトに出てくる用語を、カテゴリごとにまとめました。用語の下のリンクから、その言葉が出てくるページに移動できます。</p></div><div class="noread glnav"><label class="gs"><span class="vh">用語を探す</span><input type="search" id="q" placeholder="用語を探す（例：CVR、割引）" autocomplete="off"></label><p class="cnt" id="cnt" aria-live="polite">全70語</p><nav class="chips" aria-label="カテゴリ"><a href="#ecbase">ECと売上の基本<small>13</small></a><a href="#store">商品登録・ストアづくり<small>8</small></a><a href="#page">LP・ページづくり<small>7</small></a><a href="#promo">割引・販促<small>5</small></a><a href="#crm">顧客管理・自動化<small>9</small></a><a href="#visual">撮影・画像・デザイン<small>9</small></a><a href="#ads">広告<small>5</small></a><a href="#sns">SNS<small>14</small></a></nav></div><section class="blk gl" data-tts="1" id="ecbase"><h2>ECと売上の基本</h2><dl class="terms"><div data-q="ecインターネットで物やサービスを売り買いすること。ネットショップ"><dt>EC</dt><dd>インターネットで物やサービスを売り買いすること。ネットショップ<span class="from">出てくるページ：<a href="../ec-basics/">ECの基礎</a></span></dd></div><div data-q="ec化率物の買い物全体のうち、ネットで買われた割合"><dt>EC化率</dt><dd>物の買い物全体のうち、ネットで買われた割合<span class="from">出てくるページ：<a href="../ec-basics/">ECの基礎</a></span></dd></div><div data-q="モール型楽天市場やamazonなど、多くのお店が集まる場所に出店する形"><dt>モール型</dt><dd>楽天市場やAmazonなど、多くのお店が集まる場所に出店する形<span class="from">出てくるページ：<a href="../ec-basics/">ECの基礎</a></span></dd></div><div data-q="自社型shopifyなどで自分のお店を作って売る形。d2cとも呼ばれる"><dt>自社型</dt><dd>Shopifyなどで自分のお店を作って売る形。D2Cとも呼ばれる<span class="from">出てくるページ：<a href="../ec-basics/">ECの基礎</a></span></dd></div><div data-q="d2cメーカーやブランドが、モールやお店を通さずに自社のお店で直接お客様に売る形"><dt>D2C</dt><dd>メーカーやブランドが、モールやお店を通さずに自社のお店で直接お客様に売る形<span class="from">出てくるページ：<a href="../ec-basics/">ECの基礎</a></span></dd></div><div data-q="ソーシャルコマースsnsの中で商品を見つけて、そのまま買えるしくみ"><dt>ソーシャルコマース</dt><dd>SNSの中で商品を見つけて、そのまま買えるしくみ<span class="from">出てくるページ：<a href="../ec-basics/">ECの基礎</a></span></dd></div><div data-q="セッションお店への訪問の回数。同じ人が2回来ると2セッション"><dt>セッション</dt><dd>お店への訪問の回数。同じ人が2回来ると2セッション<span class="from">出てくるページ：<a href="../ec-basics/">ECの基礎</a></span></dd></div><div data-q="cvrコンバージョン率。訪れた人のうち、買った人の割合"><dt>CVR</dt><dd>コンバージョン率。訪れた人のうち、買った人の割合<span class="from">出てくるページ：<a href="../ec-basics/">ECの基礎</a></span></dd></div><div data-q="客単価1回の注文あたりの平均金額"><dt>客単価</dt><dd>1回の注文あたりの平均金額<span class="from">出てくるページ：<a href="../ec-basics/">ECの基礎</a>・<a href="../discounts/">イベント企画設計・ディスカウント設定</a></span></dd></div><div data-q="cpa注文1件をとるのにかかった広告費"><dt>CPA</dt><dd>注文1件をとるのにかかった広告費<span class="from">出てくるページ：<a href="../ec-basics/">ECの基礎</a></span></dd></div><div data-q="roas広告費に対して、広告から生まれた売上の割合"><dt>ROAS</dt><dd>広告費に対して、広告から生まれた売上の割合<span class="from">出てくるページ：<a href="../ec-basics/">ECの基礎</a></span></dd></div><div data-q="ltv顧客生涯価値。1人のお客様が長い目で見て使ってくれる金額"><dt>LTV</dt><dd>顧客生涯価値。1人のお客様が長い目で見て使ってくれる金額<span class="from">出てくるページ：<a href="../ec-basics/">ECの基礎</a></span></dd></div><div data-q="リピート率買った人のうち、2回以上買った人の割合"><dt>リピート率</dt><dd>買った人のうち、2回以上買った人の割合<span class="from">出てくるページ：<a href="../ec-basics/">ECの基礎</a></span></dd></div></dl></section><section class="blk gl" data-tts="2" id="store"><h2>商品登録・ストアづくり</h2><dl class="terms"><div data-q="販売チャネルオンラインストア・instagram・googleなど、商品を売る場所"><dt>販売チャネル</dt><dd>オンラインストア・Instagram・Googleなど、商品を売る場所<span class="from">出てくるページ：<a href="../product-listing/">商品登録</a></span></dd></div><div data-q="sku在庫を管理するために商品ごとに付けるコード"><dt>SKU</dt><dd>在庫を管理するために商品ごとに付けるコード<span class="from">出てくるページ：<a href="../product-listing/">商品登録</a></span></dd></div><div data-q="バリエーション色やサイズなど、同じ商品の種類違い"><dt>バリエーション</dt><dd>色やサイズなど、同じ商品の種類違い<span class="from">出てくるページ：<a href="../product-listing/">商品登録</a></span></dd></div><div data-q="コレクション商品をテーマごとにまとめたグループ（例：新商品、ギフト）"><dt>コレクション</dt><dd>商品をテーマごとにまとめたグループ（例：新商品、ギフト）<span class="from">出てくるページ：<a href="../product-listing/">商品登録</a></span></dd></div><div data-q="タグ顧客や商品に付ける目印ラベル。絞り込みや配信先の指定に使う"><dt>タグ</dt><dd>顧客や商品に付ける目印ラベル。絞り込みや配信先の指定に使う<span class="from">出てくるページ：<a href="../flow/">Flow</a></span></dd></div><div data-q="代替テキスト画像の内容を説明する文字。検索対策や読み上げ機能に使われる"><dt>代替テキスト</dt><dd>画像の内容を説明する文字。検索対策や読み上げ機能に使われる<span class="from">出てくるページ：<a href="../product-listing/">商品登録</a></span></dd></div><div data-q="seogoogleなどの検索結果で上位に表示されるための対策"><dt>SEO</dt><dd>Googleなどの検索結果で上位に表示されるための対策<span class="from">出てくるページ：<a href="../product-listing/">商品登録</a></span></dd></div><div data-q="メタディスクリプション検索結果でページタイトルの下に表示される説明文"><dt>メタディスクリプション</dt><dd>検索結果でページタイトルの下に表示される説明文<span class="from">出てくるページ：<a href="../product-listing/">商品登録</a></span></dd></div></dl></section><section class="blk gl" data-tts="3" id="page"><h2>LP・ページづくり</h2><dl class="terms"><div data-q="lpランディングページ。広告やsnsから来た人に1つの商品を売り込む縦長ページ"><dt>LP</dt><dd>ランディングページ。広告やSNSから来た人に1つの商品を売り込む縦長ページ<span class="from">出てくるページ：<a href="../landing-page/">LP製作</a></span></dd></div><div data-q="pageflyshopify上でドラッグ＆ドロップでページを作れるアプリ"><dt>PageFly</dt><dd>Shopify上でドラッグ＆ドロップでページを作れるアプリ<span class="from">出てくるページ：<a href="../landing-page/">LP製作</a></span></dd></div><div data-q="ヒーローセクションlpの一番上にある、大きな写真とキャッチコピーの部分"><dt>ヒーローセクション</dt><dd>LPの一番上にある、大きな写真とキャッチコピーの部分<span class="from">出てくるページ：<a href="../landing-page/">LP製作</a></span></dd></div><div data-q="ファーストビューページを開いて、スクロールせずに最初に見える範囲"><dt>ファーストビュー</dt><dd>ページを開いて、スクロールせずに最初に見える範囲<span class="from">出てくるページ：<a href="../landing-page/">LP製作</a></span></dd></div><div data-q="起承転結話の組み立て方。起（始まり）→承（展開）→転（山場）→結（締め）"><dt>起承転結</dt><dd>話の組み立て方。起（始まり）→承（展開）→転（山場）→結（締め）<span class="from">出てくるページ：<a href="../landing-page/">LP製作</a></span></dd></div><div data-q="cta「購入する」など、行動を促すボタンや文言"><dt>CTA</dt><dd>「購入する」など、行動を促すボタンや文言<span class="from">出てくるページ：<a href="../landing-page/">LP製作</a></span></dd></div><div data-q="訴求商品の魅力を伝え、「欲しい」と思ってもらえるよう働きかけること"><dt>訴求</dt><dd>商品の魅力を伝え、「欲しい」と思ってもらえるよう働きかけること<span class="from">出てくるページ：<a href="../product-images/">商品画像制作</a></span></dd></div></dl></section><section class="blk gl" data-tts="4" id="promo"><h2>割引・販促</h2><dl class="terms"><div data-q="自動割引クーポンコードの入力なしで、条件を満たすと自動で適用される割引"><dt>自動割引</dt><dd>クーポンコードの入力なしで、条件を満たすと自動で適用される割引<span class="from">出てくるページ：<a href="../discounts/">イベント企画設計・ディスカウント設定</a></span></dd></div><div data-q="割引コードお客様が購入時に入力して使うクーポン"><dt>割引コード</dt><dd>お客様が購入時に入力して使うクーポン<span class="from">出てくるページ：<a href="../discounts/">イベント企画設計・ディスカウント設定</a></span></dd></div><div data-q="buy x get y「〇個買うと△が割引・無料」という形の割引"><dt>Buy X Get Y</dt><dd>「〇個買うと△が割引・無料」という形の割引<span class="from">出てくるページ：<a href="../discounts/">イベント企画設計・ディスカウント設定</a></span></dd></div><div data-q="セット割2点以上まとめて買うと割引になる企画"><dt>セット割</dt><dd>2点以上まとめて買うと割引になる企画<span class="from">出てくるページ：<a href="../discounts/">イベント企画設計・ディスカウント設定</a></span></dd></div><div data-q="ノベルティ購入特典として付けるおまけの品"><dt>ノベルティ</dt><dd>購入特典として付けるおまけの品<span class="from">出てくるページ：<a href="../discounts/">イベント企画設計・ディスカウント設定</a></span></dd></div></dl></section><section class="blk gl" data-tts="5" id="crm"><h2>顧客管理・自動化</h2><dl class="terms"><div data-q="crm顧客関係管理。購入履歴などをもとに、お客様との関係を深める取り組み"><dt>CRM</dt><dd>顧客関係管理。購入履歴などをもとに、お客様との関係を深める取り組み<span class="from">出てくるページ：<a href="../crm-ma/">CRM・MA施策</a></span></dd></div><div data-q="maマーケティングオートメーション。条件に合わせて配信などを自動で行う仕組み"><dt>MA</dt><dd>マーケティングオートメーション。条件に合わせて配信などを自動で行う仕組み<span class="from">出てくるページ：<a href="../crm-ma/">CRM・MA施策</a></span></dd></div><div data-q="カゴ落ちカートに商品を入れたまま、購入せずに離脱してしまうこと"><dt>カゴ落ち</dt><dd>カートに商品を入れたまま、購入せずに離脱してしまうこと<span class="from">出てくるページ：<a href="../crm-ma/">CRM・MA施策</a></span></dd></div><div data-q="セグメント購入回数や金額などの条件で分けた顧客のグループ"><dt>セグメント</dt><dd>購入回数や金額などの条件で分けた顧客のグループ<span class="from">出てくるページ：<a href="../crm-ma/">CRM・MA施策</a></span></dd></div><div data-q="開封率送ったメールのうち、開かれた割合"><dt>開封率</dt><dd>送ったメールのうち、開かれた割合<span class="from">出てくるページ：<a href="../crm-ma/">CRM・MA施策</a></span></dd></div><div data-q="flow「もし〇〇なら△△する」というルールで作業を自動化するshopify公式アプリ"><dt>Flow</dt><dd>「もし〇〇なら△△する」というルールで作業を自動化するShopify公式アプリ<span class="from">出てくるページ：<a href="../flow/">Flow</a></span></dd></div><div data-q="ワークフローflowで作る、きっかけ・条件・動作をひとまとめにした自動化のルール"><dt>ワークフロー</dt><dd>Flowで作る、きっかけ・条件・動作をひとまとめにした自動化のルール<span class="from">出てくるページ：<a href="../flow/">Flow</a></span></dd></div><div data-q="トリガー自動化が動き始めるきっかけ（注文作成、在庫変更など）"><dt>トリガー</dt><dd>自動化が動き始めるきっかけ（注文作成、在庫変更など）<span class="from">出てくるページ：<a href="../flow/">Flow</a></span></dd></div><div data-q="アクション条件を満たしたときに実行される動作"><dt>アクション</dt><dd>条件を満たしたときに実行される動作<span class="from">出てくるページ：<a href="../flow/">Flow</a></span></dd></div></dl></section><section class="blk gl" data-tts="6" id="visual"><h2>撮影・画像・デザイン</h2><dl class="terms"><div data-q="物撮り商品だけをシンプルな背景で撮影した写真"><dt>物撮り</dt><dd>商品だけをシンプルな背景で撮影した写真<span class="from">出てくるページ：<a href="../photography/">撮影</a></span></dd></div><div data-q="カット表撮影する写真の一覧。撮り漏れを防ぐ"><dt>カット表</dt><dd>撮影する写真の一覧。撮り漏れを防ぐ<span class="from">出てくるページ：<a href="../photography/">撮影</a></span></dd></div><div data-q="ホワイトバランス色味の基準。ずれると実物と違う色に写る"><dt>ホワイトバランス</dt><dd>色味の基準。ずれると実物と違う色に写る<span class="from">出てくるページ：<a href="../photography/">撮影</a></span></dd></div><div data-q="アスペクト比画像の縦と横の比率（例：1:1、4:5）"><dt>アスペクト比</dt><dd>画像の縦と横の比率（例：1:1、4:5）<span class="from">出てくるページ：<a href="../product-images/">商品画像制作</a></span></dd></div><div data-q="キービジュアルストアの顔となる、メインの印象を決める画像"><dt>キービジュアル</dt><dd>ストアの顔となる、メインの印象を決める画像<span class="from">出てくるページ：<a href="../store-banners/">ストア内バナー・キービジュアル制作</a></span></dd></div><div data-q="アイキャッチ見る人の目を引くために、冒頭やサムネイルに置く画像"><dt>アイキャッチ</dt><dd>見る人の目を引くために、冒頭やサムネイルに置く画像<span class="from">出てくるページ：<a href="../store-banners/">ストア内バナー・キービジュアル制作</a></span></dd></div><div data-q="スライダー複数の画像が自動で切り替わる表示枠"><dt>スライダー</dt><dd>複数の画像が自動で切り替わる表示枠<span class="from">出てくるページ：<a href="../store-banners/">ストア内バナー・キービジュアル制作</a></span></dd></div><div data-q="特集バナー新商品やギフト特集などのページへ案内する画像"><dt>特集バナー</dt><dd>新商品やギフト特集などのページへ案内する画像<span class="from">出てくるページ：<a href="../store-banners/">ストア内バナー・キービジュアル制作</a></span></dd></div><div data-q="お知らせバー画面の上部に出る細い帯。送料無料の条件などを知らせる"><dt>お知らせバー</dt><dd>画面の上部に出る細い帯。送料無料の条件などを知らせる<span class="from">出てくるページ：<a href="../store-banners/">ストア内バナー・キービジュアル制作</a></span></dd></div></dl></section><section class="blk gl" data-tts="7" id="ads"><h2>広告</h2><dl class="terms"><div data-q="クリエイティブ広告に使う画像や動画などの素材のこと"><dt>クリエイティブ</dt><dd>広告に使う画像や動画などの素材のこと<span class="from">出てくるページ：<a href="../ad-creatives/">広告クリエイティブ・動画</a></span></dd></div><div data-q="meta広告facebookやinstagramに出せる広告"><dt>Meta広告</dt><dd>FacebookやInstagramに出せる広告<span class="from">出てくるページ：<a href="../ad-creatives/">広告クリエイティブ・動画</a></span></dd></div><div data-q="フック冒頭で注意を引き、続きを見てもらうための仕掛け"><dt>フック</dt><dd>冒頭で注意を引き、続きを見てもらうための仕掛け<span class="from">出てくるページ：<a href="../ad-creatives/">広告クリエイティブ・動画</a></span></dd></div><div data-q="abテスト2つ以上のパターンを配信して、反応の良い方を選ぶ方法"><dt>ABテスト</dt><dd>2つ以上のパターンを配信して、反応の良い方を選ぶ方法<span class="from">出てくるページ：<a href="../ad-creatives/">広告クリエイティブ・動画</a></span></dd></div><div data-q="クリック率（ctr）広告を見た人のうち、クリックした人の割合"><dt>クリック率（CTR）</dt><dd>広告を見た人のうち、クリックした人の割合<span class="from">出てくるページ：<a href="../ad-creatives/">広告クリエイティブ・動画</a></span></dd></div></dl></section><section class="blk gl" data-tts="8" id="sns"><h2>SNS</h2><dl class="terms"><div data-q="縦型ショート動画リール・tiktok・youtubeショート向けの縦長（9:16）の短い動画"><dt>縦型ショート動画</dt><dd>リール・TikTok・YouTubeショート向けの縦長（9:16）の短い動画<span class="from">出てくるページ：<a href="../photography/">撮影</a></span></dd></div><div data-q="フィード / リールフィードは通常の投稿、リールはinstagramの縦型短尺動画"><dt>フィード / リール</dt><dd>フィードは通常の投稿、リールはInstagramの縦型短尺動画<span class="from">出てくるページ：<a href="../buffer/">Buffer投稿</a></span></dd></div><div data-q="ストーリーズinstagramの、24時間で消える縦型の投稿"><dt>ストーリーズ</dt><dd>Instagramの、24時間で消える縦型の投稿<span class="from">出てくるページ：<a href="../ad-creatives/">広告クリエイティブ・動画</a>・<a href="../buffer/">Buffer投稿</a></span></dd></div><div data-q="キャプション投稿に添える文章"><dt>キャプション</dt><dd>投稿に添える文章<span class="from">出てくるページ：<a href="../buffer/">Buffer投稿</a></span></dd></div><div data-q="ハッシュタグ「#」を付けた言葉。同じ話題の投稿をまとめて探せる"><dt>ハッシュタグ</dt><dd>「#」を付けた言葉。同じ話題の投稿をまとめて探せる<span class="from">出てくるページ：<a href="../buffer/">Buffer投稿</a></span></dd></div><div data-q="buffer複数のsns投稿をまとめて管理し、予約投稿できるツール"><dt>Buffer</dt><dd>複数のSNS投稿をまとめて管理し、予約投稿できるツール<span class="from">出てくるページ：<a href="../buffer/">Buffer投稿</a></span></dd></div><div data-q="予約投稿日時を決めておき、その時間に自動で投稿されるようにすること"><dt>予約投稿</dt><dd>日時を決めておき、その時間に自動で投稿されるようにすること<span class="from">出てくるページ：<a href="../buffer/">Buffer投稿</a></span></dd></div><div data-q="インサイトsnsが提供する、投稿ごとの反応を数値で見られる分析データ"><dt>インサイト</dt><dd>SNSが提供する、投稿ごとの反応を数値で見られる分析データ<span class="from">出てくるページ：<a href="../sns-insights/">SNSインサイト分析</a></span></dd></div><div data-q="リーチ投稿を見た人の数"><dt>リーチ</dt><dd>投稿を見た人の数<span class="from">出てくるページ：<a href="../sns-insights/">SNSインサイト分析</a></span></dd></div><div data-q="保存数「後で見返したい」と保存された数。関心の強さの目安になる"><dt>保存数</dt><dd>「後で見返したい」と保存された数。関心の強さの目安になる<span class="from">出てくるページ：<a href="../sns-insights/">SNSインサイト分析</a></span></dd></div><div data-q="シェア数投稿が人に送られたり共有されたりした数"><dt>シェア数</dt><dd>投稿が人に送られたり共有されたりした数<span class="from">出てくるページ：<a href="../sns-insights/">SNSインサイト分析</a></span></dd></div><div data-q="サイト遷移数投稿からストアのサイトへ移動した人の数"><dt>サイト遷移数</dt><dd>投稿からストアのサイトへ移動した人の数<span class="from">出てくるページ：<a href="../sns-insights/">SNSインサイト分析</a></span></dd></div><div data-q="視聴維持率動画が平均してどこまで見られたかの割合"><dt>視聴維持率</dt><dd>動画が平均してどこまで見られたかの割合<span class="from">出てくるページ：<a href="../sns-insights/">SNSインサイト分析</a></span></dd></div><div data-q="utmリンクに付ける目印。どこから来た人かを分析で見分けられる"><dt>UTM</dt><dd>リンクに付ける目印。どこから来た人かを分析で見分けられる<span class="from">出てくるページ：<a href="../sns-insights/">SNSインサイト分析</a></span></dd></div></dl></section><p class="none noread" id="none" hidden>見つかりませんでした。別の言葉で探してみてください。</p><nav class="nav" aria-label="前後の項目"><a href="../sns-insights/"><small>前の項目</small><span>SNSインサイト分析</span></a><span class="empty"></span></nav><div class="foot"><a href="../">一覧に戻る</a></div></main>
+<script>
+{
+const q = document.getElementById("q"), cnt = document.getElementById("cnt"), none = document.getElementById("none");
+const items = [...document.querySelectorAll(".gl dl > div")], secs = [...document.querySelectorAll("section.gl")];
+const norm = t => t.toLowerCase().normalize("NFKC");
+const run = () => {
+  const w = norm(q.value.trim()); let n = 0;
+  items.forEach(d => { const hit = !w || norm(d.dataset.q).includes(w); d.hidden = !hit; if (hit) n++; });
+  secs.forEach(s => { s.hidden = !s.querySelector("dl > div:not([hidden])"); });
+  cnt.textContent = w ? n + "語が見つかりました" : "全" + items.length + "語";
+  none.hidden = n > 0;
+};
+q.addEventListener("input", run);
+}
+</script>
+<!-- tts -->
+<script type="application/json" id="tts-data">{"g": [["イーシー用語集。", "収録は、全70語・8カテゴリ。", "このサイトに出てくる用語を、カテゴリごとにまとめました。", "用語の下のリンクから、その言葉が出てくるページに移動できます。"], ["イーシーと売上の基本。", "イーシー。", "インターネットで物やサービスを売り買いすること。", "ネットショップ。", "イーシー化率。", "物の買い物全体のうち、ネットで買われた割合。", "モール型。", "楽天市場やアマゾンなど、多くのお店が集まる場所に出店する形。", "自社型。", "ショッピファイなどで自分のお店を作って売る形。", "ディーツーシーとも呼ばれる。", "ディーツーシー。", "メーカーやブランドが、モールやお店を通さずに自社のお店で直接お客様に売る形。", "ソーシャルコマース。", "エスエヌエスの中で商品を見つけて、そのまま買えるしくみ。", "セッション。", "お店への訪問の回数。", "同じ人が2回くると2セッション。", "シーブイアール。", "コンバージョン率。", "訪れた人のうち、買った人の割合。", "客単価。", "1回の注文あたりの平均金額。", "シーピーエー。", "注文1件をとるのにかかった広告費。", "ロアス。", "広告費に対して、広告から生まれた売上の割合。", "エルティーブイ。", "顧客生涯価値。", "1人のお客様が長い目で見て使ってくれる金額。", "リピート率。", "買った人のうち、2回以上買った人の割合。"], ["商品登録・ストアづくり。", "販売チャネル。", "オンラインストア・インスタグラム・グーグルなど、商品を売る場所。", "エスケーユー。", "在庫を管理するために商品ごとに付けるコード。", "バリエーション。", "色やサイズなど、同じ商品の種類違い。", "コレクション。", "商品をテーマごとにまとめたグループ、例、新商品、ギフト。", "タグ。", "顧客や商品に付ける目印ラベル。", "絞り込みや配信先の指定に使う。", "代替テキスト。", "画像の内容を説明する文字。", "検索対策や読み上げ機能に使われる。", "エスイーオー。", "グーグルなどの検索結果で上位に表示されるための対策。", "メタディスクリプション。", "検索結果でページタイトルのしたに表示される説明文。"], ["エルピー・ページづくり。", "エルピー。", "ランディングページ。", "広告やエスエヌエスからきた人に1つの商品を売り込む縦長ページ。", "ページフライ。", "ショッピファイじょうでドラッグアンドドロップでページを作れるアプリ。", "ヒーローセクション。", "エルピーのいちばんうえにある、大きな写真とキャッチコピーの部分。", "ファーストビュー。", "ページをひらいて、スクロールせずに最初に見える範囲。", "起承転結。", "話の組み立て方。", "き、始まり。", "しょう、展開。", "てん、山場。", "けつ、締め。", "シーティーエー。", "購入するなど、行動を促すボタンや文言。", "訴求。", "商品の魅力を伝え、欲しいと思ってもらえるよう働きかけること。"], ["割引・販促。", "自動割引。", "クーポンコードの入力なしで、条件を満たすと自動で適用される割引。", "割引コード。", "お客様が購入時に入力して使うクーポン。", "バイ・エックス・ゲット・ワイ。", "決まった数を買うと、対象の商品が割引・無料という形の割引。", "セット割。", "2点以上まとめて買うと割引になる企画。", "ノベルティ。", "購入特典として付けるおまけの品。"], ["顧客管理・自動化。", "シーアールエム。", "顧客関係管理。", "購入履歴などをもとに、お客様との関係を深める取り組み。", "エムエー。", "マーケティングオートメーション。", "条件に合わせて配信などを自動でおこなう仕組み。", "カゴ落ち。", "カートに商品をいれたまま、購入せずに離脱してしまうこと。", "セグメント。", "購入回数や金額などの条件で分けた顧客のグループ。", "開封率。", "送ったメールのうち、ひらかれた割合。", "フロー。", "もしまるまるなら、さんかくさんかくするというルールで作業を自動化するショッピファイ公式アプリ。", "ワークフロー。", "フローで作る、きっかけ・条件・動作をひとまとめにした自動化のルール。", "トリガー。", "自動化が動き始めるきっかけ、注文作成、在庫変更など。", "アクション。", "条件を満たしたときに実行される動作。"], ["撮影・画像・デザイン。", "ぶつどり。", "商品だけをシンプルな背景で撮影した写真。", "カット表。", "撮影する写真の一覧。", "撮り漏れを防ぐ。", "ホワイトバランス。", "色味の基準。", "ずれると実物と違う色に写る。", "アスペクト比。", "画像の縦と横の比率、例、イチタイイチ、ヨンタイゴ。", "キービジュアル。", "ストアの顔となる、メインの印象を決める画像。", "アイキャッチ。", "見る人の目を引くために、冒頭やサムネイルに置く画像。", "スライダー。", "複数の画像が自動で切り替わる表示枠。", "特集バナー。", "新商品やギフト特集などのページへ案内する画像。", "お知らせバー。", "画面の上部に出る細い帯。", "送料無料の条件などを知らせる。"], ["広告。", "クリエイティブ。", "広告に使う画像や動画などの素材のこと。", "メタ広告。", "フェイスブックやインスタグラムに出せる広告。", "フック。", "冒頭で注意を引き、続きを見てもらうための仕掛け。", "エービーテスト。", "2つ以上のパターンを配信して、反応のよいほうを選ぶ方法。", "クリック率、シーティーアール。", "広告を見た人のうち、クリックした人の割合。"], ["エスエヌエス。", "縦型ショート動画。", "リール・ティックトック・ユーチューブショート向けの縦長、キュウタイジュウロクの短い動画。", "フィード、リール。", "フィードは通常の投稿、リールはインスタグラムの縦型たんじゃく動画。", "ストーリーズ。", "インスタグラムの、24時間で消える縦型の投稿。", "キャプション。", "投稿に添える文章。", "ハッシュタグ。", "ハッシュ記号を付けた言葉。", "同じ話題の投稿をまとめて探せる。", "バッファー。", "複数のエスエヌエス投稿をまとめて管理して、予約投稿できるツール。", "予約投稿。", "日時を決めておき、その時間に自動で投稿されるようにすること。", "インサイト。", "エスエヌエスが提供する、投稿ごとの反応を数値で見られる分析データ。", "リーチ。", "投稿を見た人の数。", "保存数。", "あとで見返したいと保存された数。", "関心の強さの目安になる。", "シェア数。", "投稿が人に送られたり共有されたりした数。", "サイト遷移数。", "投稿からストアのサイトへ移動した人の数。", "視聴維持率。", "動画が平均してどこまで見られたかの割合。", "ユーティーエム。", "リンクに付ける目印。", "どこからきたひとかを分析で見分けられる。"]], "a": ["../audio/glossary/0-8f701c82.mp3", "../audio/glossary/1-7bd2baf8.mp3", "../audio/glossary/2-b08e2165.mp3", "../audio/glossary/3-6b8059ad.mp3", "../audio/glossary/4-d79e5820.mp3", "../audio/glossary/5-ac24c900.mp3", "../audio/glossary/6-a43750ee.mp3", "../audio/glossary/7-4bebd388.mp3", "../audio/glossary/8-1e6e6864.mp3"], "credit": "VOICEVOX:No.7"}</script>
+<script src="../tts.js" defer></script>
+<!-- /tts -->
+</body>
+</html>
