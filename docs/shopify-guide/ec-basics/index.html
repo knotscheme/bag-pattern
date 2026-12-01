@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECの基礎｜Shopifyで主にやる事</title>
+<meta name="description" content="ネットショップの売上がどう決まるかを数字でつかみ、売り場の選び方と、2026年までのECの変化、これからの流れを知る。">
+<meta property="og:title" content="ECの基礎｜Shopifyで主にやる事">
+<meta property="og:description" content="ネットショップの売上がどう決まるかを数字でつかみ、売り場の選び方と、2026年までのECの変化、これからの流れを知る。">
+<meta property="og:type" content="article">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 落ち着いた社内マニュアル。説明は短く、手順は具体的に
+   IDEA: スマホで1項目ずつめくる作業ノート
+   PICTURE: 一覧は分類ごとの目次、各項目は手順とチェックリストが主役
+   COLOUR and TYPE: 白地に分類ごとの色（緑・青・オレンジ・紫）。文字は濃いグレー。Noto Sans JP
+   LAYOUT: 1カラム最大640px、上部に戻るバー、下部に前後の項目ボタン */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#141414);--ink:light-dark(#1c1c1c,#ececec);--sub:light-dark(#666,#a8a8a8);
+  --mute:light-dark(#8a8a8a,#8a8a8a);--panel:light-dark(#f4f4f4,#1f1f1f);--line:light-dark(#e3e3e3,#2e2e2e);--strong:light-dark(#1c1c1c,#ececec);
+  --accent:light-dark(#2E63A8,#7FB0EE);--tint:light-dark(#EEF3FA,#1A2433);--bad:light-dark(#C2413A,#F08A84);--badtint:light-dark(#FDF0EF,#2E1B1A)}
+.c0{--accent:light-dark(#2F7A55,#6FCB9C);--tint:light-dark(#EAF5EF,#1B2A22)}
+.c1{--accent:light-dark(#2E63A8,#7FB0EE);--tint:light-dark(#EAF1FA,#1A2433)}
+.c2{--accent:light-dark(#C0602E,#F0A070);--tint:light-dark(#FBEFE7,#2E2119)}
+.c4{--accent:light-dark(#3E5872,#9DB6D0);--tint:light-dark(#EDF1F6,#1C232C)}
+.formula{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 8px;margin:0 0 14px;padding:16px 12px;border:1.5px solid var(--accent);border-radius:12px;font-weight:700}
+.formula .fx{font-size:17px;padding:4px 10px;border-radius:8px;background:var(--tint);color:var(--accent)}
+.formula .op{font-size:18px;color:var(--sub)}
+.calc{display:grid;gap:10px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.calc label{display:grid;gap:4px;font-size:14px;font-weight:700}
+.calc input{font:inherit;font-size:17px;font-weight:400;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+.calc input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.calc .res{display:grid;gap:2px;margin-top:4px;padding:12px 14px;border-left:3px solid var(--accent);background:var(--tint);border-radius:0 10px 10px 0;font-size:14px;color:var(--sub)}
+.calc .res strong{font-size:26px;line-height:1.3;color:var(--accent);font-variant-numeric:tabular-nums}
+.cmpwrap{overflow-x:auto;margin:0 0 4px}
+table.cmp{width:100%;border-collapse:collapse;font-size:14.5px;line-height:1.6}
+table.cmp caption{text-align:left;font-weight:700;font-size:15px;padding:16px 0 8px}
+table.cmp th,table.cmp td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.cmp thead th{font-size:14px;color:var(--accent);border-bottom:2px solid var(--accent)}
+table.cmp tbody th{font-weight:700;white-space:nowrap;color:var(--ink);font-size:13.5px}
+table.cmp.num td{font-variant-numeric:tabular-nums;font-weight:700}
+.src{margin:14px 0 0;font-size:12.5px;color:var(--mute)}
+.c3{--accent:light-dark(#7A55B0,#B79BEA);--tint:light-dark(#F2EDFA,#251F31)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+a{color:inherit}
+.wrap{max-width:640px;margin:0 auto;padding:0 20px}
+.bar{position:sticky;top:0;z-index:5;border-top:3px solid var(--accent);background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;height:56px;gap:12px}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 4px;text-decoration:none;font-weight:500;font-size:15px}
+.back svg{width:18px;height:18px}
+.pos{font-size:13px;color:var(--sub);white-space:nowrap}
+.brand{font-weight:700;font-size:15px}
+
+/* 一覧 */
+.hero{padding:40px 0 28px;border-bottom:1px solid var(--line)}
+.stripe{display:flex;gap:6px;margin:0 0 20px}.stripe i{height:6px;flex:1;border-radius:3px;background:var(--accent)}
+.hero h1{font-size:clamp(32px,9vw,44px);line-height:1.2;margin:0 0 16px;letter-spacing:.01em;text-wrap:balance}
+.hero p{margin:0;color:var(--sub);font-size:15.5px}
+.cat{padding:28px 0 8px}
+.cat h2{display:inline-block;font-size:13px;font-weight:700;color:var(--accent);background:var(--tint);padding:4px 12px;border-radius:999px;margin:0 0 6px;letter-spacing:.04em}
+.cat ul{list-style:none;margin:0;padding:0}
+.cat li a{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 2px;border-bottom:1px solid var(--line);text-decoration:none;min-height:60px}
+.cat li a:focus-visible,.nav a:focus-visible,.back:focus-visible{outline:2px solid var(--strong);outline-offset:2px;border-radius:6px}
+.cat .t{font-weight:700;font-size:17px;line-height:1.45}
+.cat .s{display:block;font-weight:400;font-size:13.5px;color:var(--sub);line-height:1.6;margin-top:2px}
+.cat svg{flex:none;width:18px;height:18px;color:var(--accent)}
+.cat li a{border-left:3px solid var(--accent);padding-left:14px;margin:8px 0;border-bottom:0;background:linear-gradient(90deg,var(--tint),transparent 70%);border-radius:0 10px 10px 0}
+.note{margin:28px 0 48px;padding:16px 18px;background:var(--panel);border-radius:12px;font-size:13.5px;color:var(--sub)}
+
+/* 項目ページ */
+.head{margin-top:16px;padding:24px 20px 22px;background:var(--tint);border-radius:16px}
+.kicker{display:inline-block;font-size:12.5px;color:#fff;background:var(--accent);font-weight:700;padding:3px 12px;border-radius:999px}
+:root[data-theme=dark] .kicker{color:#141414}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .kicker{color:#141414}}
+.head h1{font-size:clamp(28px,8vw,38px);line-height:1.3;margin:6px 0 4px;text-wrap:balance}
+.head .tool{font-size:14px;color:var(--sub);margin:0 0 16px}
+.lead{font-size:17px;line-height:1.85;margin:0}
+section.blk{padding:28px 0 4px}
+section.blk h2{font-size:20px;line-height:1.4;margin:0 0 14px;padding-left:12px;border-left:4px solid var(--accent)}
+.why{font-size:16px;margin:0}
+ul.dots{margin:0;padding:0;list-style:none}
+ul.dots li{position:relative;padding:8px 0 8px 18px;border-bottom:1px dashed var(--line)}
+ul.dots li:last-child{border-bottom:0}
+ul.dots li::before{content:"";position:absolute;left:2px;top:19px;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+ul.dots b{font-weight:700}
+ol.steps{counter-reset:s;margin:0;padding:0;list-style:none}
+ol.steps li{counter-increment:s;position:relative;padding:0 0 18px 44px}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border:1.5px solid var(--accent);color:var(--accent);background:var(--tint);border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700;line-height:1}
+ol.steps li::after{content:"";position:absolute;left:14.5px;top:34px;bottom:4px;width:1px;background:var(--line)}
+ol.steps li:last-child::after{display:none}
+ol.steps b{display:block;font-weight:700;line-height:1.5;padding-top:3px}
+ol.steps span{display:block;color:var(--sub);font-size:15px;margin-top:2px}
+.flow{display:grid;gap:8px}
+.flow div{background:var(--tint);border-radius:10px;padding:12px 14px;border-left:3px solid var(--accent)}
+.flow small{display:block;font-size:12.5px;color:var(--accent);font-weight:700}
+.flow .arw{background:none;border:0;padding:0;text-align:center;color:var(--accent);line-height:1}
+.checks{list-style:none;margin:0;padding:0}
+.checks label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer;min-height:44px}
+.checks input{appearance:none;flex:none;width:22px;height:22px;margin:3px 0 0;border:1.5px solid var(--accent);border-radius:5px;display:grid;place-items:center;cursor:pointer;background:var(--bg)}
+.checks input:checked{background:var(--accent)}
+.checks input:checked::after{content:"";width:6px;height:11px;border:solid var(--bg);border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+.checks input:focus-visible{outline:2px solid var(--strong);outline-offset:2px}
+.checks input:checked+span{color:var(--mute);text-decoration:line-through}
+.ng{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.ng li{background:var(--badtint);border-radius:10px;padding:12px 14px 12px 40px;position:relative;font-size:15px}
+.ng li::before{content:"";position:absolute;left:15px;top:20px;width:12px;height:2px;background:var(--bad);transform:rotate(45deg)}
+.ng li::after{content:"";position:absolute;left:15px;top:20px;width:12px;height:2px;background:var(--bad);transform:rotate(-45deg)}
+.memo{margin-top:14px;padding:12px 14px;border:1px solid var(--accent);background:var(--tint);border-radius:10px;font-size:14.5px;color:var(--sub)}
+.memo b{color:var(--ink)}
+dl.terms{margin:0;background:var(--tint);border-radius:12px;padding:6px 16px}
+dl.terms div{padding:12px 0;border-bottom:1px solid var(--line)}
+dl.terms div:last-child{border-bottom:0}
+dl.terms dt{font-weight:700;font-size:15px;color:var(--accent)}
+dl.terms dd{margin:2px 0 0;font-size:14.5px;color:var(--sub)}
+.nav{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding:36px 0 16px}
+.nav a{display:block;border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-decoration:none;min-height:64px}
+.nav a.next{text-align:right}
+.nav small{display:block;font-size:12px;color:var(--accent);font-weight:500}
+.nav span{display:block;font-weight:700;font-size:14.5px;line-height:1.45}
+.nav .empty{border:0}
+.foot{padding:8px 0 48px;text-align:center}
+.foot a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid var(--accent);color:var(--accent);font-weight:500;border-radius:999px;text-decoration:none;font-size:14px}
+.urlhint{font-size:12.5px;color:var(--mute);text-align:center;margin:0 0 8px}
+@media (prefers-reduced-motion:no-preference){main{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
+</style>
+</head>
+<body class="c4">
+<div class="bar"><div class="wrap"><a class="back" href="../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>一覧</a><span class="pos">1 / 12</span></div></div>
+<main class="wrap"><div class="head" data-tts="0"><div class="kicker">はじめに</div><h1>ECの基礎</h1><p class="tool" data-say="このページの内容は、">売上の計算・モール型と自社型・ECの流れ</p><p class="lead">ネットショップの売上がどう決まるかを数字でつかみ、売り場の選び方と、2026年までのECの変化、これからの流れを知る。</p></div><section class="blk" data-tts="1"><h2>なぜ大事？</h2><p class="why">ほかの11の作業は、すべて売上の式のどこかを伸ばすための仕事です。式と数字を知っておくと、今どこに力を入れるべきかを自分で判断できるようになります。</p></section><section class="blk" data-tts="2"><h2>売上の基本式</h2><p class="why" style="margin-bottom:14px">ネットショップの売上は、3つの数字のかけ算で決まります。</p><div class="formula" aria-label="売上 ＝ アクセス数 × コンバージョン率 × 客単価"><span class="fx">売上</span><span class="op">＝</span><span class="fx">アクセス数</span><span class="op">×</span><span class="fx">CVR</span><span class="op">×</span><span class="fx">客単価</span></div><div class="flow"><div><small>アクセス数</small><b>お店に来た人の数</b><br>ストアが見られた回数（セッション数）。Shopifyの管理画面の「ストア分析」で確認できる。</div><div><small>コンバージョン率（CVR）</small><b>訪れた人のうち、買った人の割合</b><br>注文数 ÷ アクセス数 × 100。ECでは1〜3％程度がひとつの目安で、商品や価格帯で大きく変わる。</div><div><small>客単価</small><b>1回の注文の平均金額</b><br>売上 ÷ 注文数。</div></div><p class="memo"><b>例</b>：アクセス数1万 × CVR 2％ × 客単価5,000円 ＝ 売上100万円（注文200件）。<br>どれか1つを2割伸ばすと、売上も2割伸びて120万円になります。</p></section><section class="blk" data-tts="3"><h2>売上を計算してみる</h2><p class="why" style="margin-bottom:14px">自分のお店の数字を入れると、売上と注文数がわかります。</p><div class="calc" id="calc"><label>アクセス数（月）<input type="number" inputmode="numeric" min="0" step="100" value="10000" data-f="a"></label><label>CVR（％）<input type="number" inputmode="decimal" min="0" step="0.1" value="2" data-f="c"></label><label>客単価（円）<input type="number" inputmode="numeric" min="0" step="100" value="5000" data-f="p"></label><output class="res" aria-live="polite"><span>売上（月）</span><strong data-o="s">1,000,000円</strong><span data-o="n">注文 200件</span></output></div></section><section class="blk" data-tts="4"><h2>あわせて覚えたい計算</h2><ul class="dots"><li><b>利益</b>：売上 − 原価 − 送料 − 決済手数料 − 広告費。売上が伸びても、利益が残っているかを必ず見る。</li><li><b>CPA</b>：広告費 ÷ 広告からの注文数。1件の注文をとるのにかかった広告費。</li><li><b>ROAS</b>：広告からの売上 ÷ 広告費 × 100。広告費1円あたり何円売れたか。</li><li><b>LTV</b>：客単価 × 1人あたりの平均購入回数。1人のお客様が長い目で見て使ってくれる金額。</li><li><b>リピート率</b>：2回以上買った人 ÷ 買った人全体 × 100。</li></ul></section><section class="blk" data-tts="5"><h2>売上を伸ばす3つの方法</h2><ul class="dots"><li><b>アクセス数を増やす</b>：広告、SNS投稿、検索対策、メール・LINE配信。</li><li><b>CVRを上げる</b>：商品ページ、商品画像、LP、レビュー、送料や配送日のわかりやすさ。</li><li><b>客単価を上げる</b>：セット割、〇円以上で送料無料、関連商品のおすすめ。</li></ul><p class="memo"><b>ポイント</b>：アクセス数だけを増やしてもCVRが低いままだと、広告費ばかりかかります。まずCVRと客単価を整えてから、アクセス数を増やすのが基本です。</p></section><section class="blk" data-tts="6"><h2>モール型と自社型</h2><p class="why" style="margin-bottom:14px">ネットショップには、大きく分けて2つの売り場があります。</p><div class="cmpwrap"><table class="cmp"><thead><tr><th scope="col"></th><th scope="col">モール型</th><th scope="col">自社型</th></tr></thead><tbody><tr><th scope="row">例</th><td>楽天市場、Amazon、Yahoo!ショッピング</td><td>Shopifyなどで作る自分のお店</td></tr><tr><th scope="row">集客</th><td>モールに買い物客が集まっている</td><td>自分で集める（広告・SNS・検索）</td></tr><tr><th scope="row">費用</th><td>出店料や売上に応じた手数料がかかる</td><td>月額料金と決済手数料が中心</td></tr><tr><th scope="row">お客様の情報</th><td>モールのルールの範囲で使える</td><td>自分で持てるので、メールやLINEに活かせる</td></tr><tr><th scope="row">デザイン</th><td>モールの型に沿う</td><td>ブランドに合わせて自由に作れる</td></tr><tr><th scope="row">向いていること</th><td>今すぐ売る、検索で見つけてもらう</td><td>ファンを育てる、利益率を高める</td></tr></tbody></table></div><p class="memo"><b>ポイント</b>：どちらか1つではなく、モールで新しいお客様と出会い、自社のお店でファンになってもらうのが、よくある使い分けです。モールはほかのお店と並べて比べられるため、値下げ競争になりやすい点に注意します。</p></section><section class="blk" data-tts="7"><h2>2026年までのEC</h2><ol class="steps"><li><b>1990年代後半〜2000年：モールの誕生</b><span>楽天市場（1997年）、Yahoo!ショッピング（1999年）、Amazon.co.jp（2000年）が始まり、ネットで買い物をする習慣が広がる。</span></li><li><b>2010年代：スマホと自社ECの広がり</b><span>スマホとSNSが普及。Shopifyなどのサービスで、自分のお店を手軽に作れるようになる。</span></li><li><b>2020〜2021年：コロナ禍で急拡大</b><span>外出を控える中でECの利用が一気に増える。物販のEC化率は2019年の6.76％から2021年には8.78％に。</span></li><li><b>2022〜2024年：伸びが落ち着き、スマホが中心に</b><span>物流の「2024年問題」で送料や配送の見直しが進む。2024年は物販のEC売上の61.7％がスマホ経由。</span></li><li><b>2025〜2026年：SNSとAIの中で買う時代へ</b><span>TikTok Shopが日本で始まり（2025年6月）、動画を見ながらそのまま買えるように。2026年には、Shopifyのお店の商品をChatGPTなどのAIとの会話の中で買える仕組みも始まった。</span></li></ol><div class="cmpwrap"><table class="cmp num"><caption>数字で見る2025年のEC（日本・消費者向け）</caption><tbody><tr><th scope="row">EC全体の市場規模</th><td>27.6兆円（前年比5.5％増）</td></tr><tr><th scope="row">うち物販</th><td>15.8兆円（前年比4.0％増）</td></tr><tr><th scope="row">物販のEC化率</th><td>9.8％</td></tr><tr><th scope="row">フリマなど個人間の取引</th><td>2.7兆円（前年比6.3％増）</td></tr></tbody></table></div><p class="memo"><b>EC化率</b>は、物の買い物全体のうちネットで買われた割合です。9.8％ということは、まだ9割以上はお店で買われているということで、伸びる余地が大きいと言えます。</p></section><section class="blk" data-tts="8"><h2>これからのEC</h2><ul class="dots"><li><b>SNSの中で買う</b>：動画やライブ配信を見て、アプリを離れずに買う流れが広がる。撮影やショート動画の重要度が上がる。</li><li><b>AIが商品を探して選ぶ</b>：AIに「こういう物が欲しい」と相談して買う人が増えると考えられている。AIが正しく紹介できるよう、商品名・説明・サイズ・素材などの商品情報を正確に詳しく登録しておくことが大切になる。</li><li><b>新規よりファンづくり</b>：広告費が上がり続けているため、一度買ってくれた人に何度も買ってもらうこと（LTV・CRM）がより大切になる。</li><li><b>お店とネットの境目がなくなる</b>：店舗で見てネットで買う、ネットで見て店舗で受け取るなど、両方をつなげた売り方が当たり前に。</li><li><b>送料と配送の工夫</b>：物流のコストは上がる傾向にあるため、送料無料の条件やまとめ買いの設計で利益を守る。</li></ul></section><section class="blk" data-tts="9"><h2>チェックリスト</h2><ul class="checks"><li><label><input type="checkbox" id="ck-0" data-k="0"><span>自分のお店の月のアクセス数・CVR・客単価を知っている</span></label></li><li><label><input type="checkbox" id="ck-1" data-k="1"><span>売上だけでなく、広告費や手数料を引いた利益も計算している</span></label></li><li><label><input type="checkbox" id="ck-2" data-k="2"><span>今いちばん伸ばすべき数字（アクセス数・CVR・客単価）を決めた</span></label></li><li><label><input type="checkbox" id="ck-3" data-k="3"><span>モールと自社のお店、それぞれの役割を決めた</span></label></li><li><label><input type="checkbox" id="ck-4" data-k="4"><span>商品情報を、AIや検索にも伝わるよう詳しく書いている</span></label></li></ul></section><section class="blk" data-tts="10"><h2>よくある失敗</h2><ul class="ng"><li>アクセス数ばかり増やして、CVRが低いままで広告費がかさむ</li><li>売上は伸びたのに、手数料や広告費を引くと利益が残っていない</li><li>モールで値下げ競争に巻き込まれ、利益が出なくなる</li><li>自社のお店を作っただけで、集客をしていない</li></ul></section><section class="blk" data-tts="11"><h2>用語解説</h2><dl class="terms"><div><dt>EC</dt><dd>インターネットで物やサービスを売り買いすること。ネットショップ</dd></div><div><dt>EC化率</dt><dd>物の買い物全体のうち、ネットで買われた割合</dd></div><div><dt>セッション</dt><dd>お店への訪問の回数。同じ人が2回来ると2セッション</dd></div><div><dt>CVR</dt><dd>コンバージョン率。訪れた人のうち、買った人の割合</dd></div><div><dt>客単価</dt><dd>1回の注文あたりの平均金額</dd></div><div><dt>CPA</dt><dd>注文1件をとるのにかかった広告費</dd></div><div><dt>ROAS</dt><dd>広告費に対して、広告から生まれた売上の割合</dd></div><div><dt>LTV</dt><dd>顧客生涯価値。1人のお客様が長い目で見て使ってくれる金額</dd></div><div><dt>モール型</dt><dd>楽天市場やAmazonなど、多くのお店が集まる場所に出店する形</dd></div><div><dt>自社型</dt><dd>Shopifyなどで自分のお店を作って売る形。D2Cとも呼ばれる</dd></div><div><dt>ソーシャルコマース</dt><dd>SNSの中で商品を見つけて、そのまま買えるしくみ</dd></div></dl><p class="src">市場の数字の出典：経済産業省「電子商取引に関する市場調査」（2025年分は2026年10月公表）</p></section><nav class="nav" aria-label="前後の項目"><span class="empty"></span><a class="next" href="../product-listing/"><small>次の項目</small><span>商品登録</span></a></nav><div class="foot"><a href="../">一覧に戻る</a></div></main>
+<script>
+{
+const KEY = "shopify-guide-checks", ID = "ec-basics";
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { return {}; } };
+const boxes = [...document.querySelectorAll(".checks input")];
+const done = load()[ID] || [];
+boxes.forEach(b => { if (done.includes(+b.dataset.k)) b.checked = true; b.addEventListener("change", () => {
+  const s = load(); s[ID] = boxes.filter(x => x.checked).map(x => +x.dataset.k);
+  try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+}); });
+}
+</script>
+<script>
+{
+const box = document.getElementById("calc");
+const v = f => Math.max(0, parseFloat(box.querySelector('[data-f="' + f + '"]').value) || 0);
+const upd = () => {
+  const n = v("a") * v("c") / 100, s = n * v("p");
+  box.querySelector('[data-o="s"]').textContent = Math.round(s).toLocaleString("ja-JP") + "円";
+  box.querySelector('[data-o="n"]').textContent = "注文 " + (Math.round(n * 10) / 10).toLocaleString("ja-JP") + "件";
+};
+box.addEventListener("input", upd); upd();
+}
+</script>
+<!-- tts -->
+<script type="application/json" id="tts-data">{"g": [["イーシーの基礎。", "このページの内容は、売上の計算・モール型と自社型・イーシーの流れ。", "ネットショップの売上がどう決まるかを数字でつかみ、売り場の選び方と、2026年までのイーシーの変化、これからの流れを知る。"], ["なぜ大事？", "ほかのじゅういちの作業は、すべて売上の式のどこかを伸ばすための仕事です。", "式と数字を知っておくと、今どこに力をいれるべきかを自分で判断できるようになります。"], ["売上の基本式。", "ネットショップの売上は、3つの数字のかけ算で決まります。", "売上、イコール、アクセス数かけるコンバージョン率かける客単価。", "アクセス数。", "お店にきた人の数。", "ストアが見られた回数、セッション数。", "ショッピファイの管理画面のストア分析で確認できる。", "コンバージョン率、シーブイアール。", "訪れた人のうち、買った人の割合。", "注文数わるアクセス数かける100。", "イーシーでは1から3％程度がひとつの目安で、商品や価格帯で大きく変わる。", "客単価。", "1回の注文の平均金額。", "売上わる注文数。", "例、アクセス数1万かけるシーブイアール2％かける客単価5,000円、イコール、売上100万円、注文200件。", "どれか1つを2割伸ばすと、売上も2割伸びて120万円になります。"], ["売上を計算してみる。", "自分のお店の数字をいれると、売上と注文数がわかります。"], ["あわせて覚えたい計算。", "利益、売上ひく原価ひく送料ひく決済手数料ひく広告費。", "売上が伸びても、利益が残っているかを必ず見る。", "シーピーエー、広告費わる広告からの注文数。", "1件の注文をとるのにかかった広告費。", "ロアス、広告からの売上わる広告費かける100。", "広告費1円あたり何円売れたか。", "エルティーブイ、客単価かける1人あたりの平均購入回数。", "1人のお客様が長い目で見て使ってくれる金額。", "リピート率、2回以上買った人わる買った人全体かける100。"], ["売上を伸ばす3つの方法。", "アクセス数を増やす、広告、エスエヌエス投稿、検索対策、メール・ライン配信。", "シーブイアールを上げる、商品ページ、商品画像、エルピー、レビュー、送料や配送日のわかりやすさ。", "客単価を上げる、セット割、まるえん以上で送料無料、関連商品のおすすめ。", "ポイント、アクセス数だけを増やしてもシーブイアールが低いままだと、広告費ばかりかかります。", "まずシーブイアールと客単価を整えてから、アクセス数を増やすのが基本です。"], ["モール型と自社型。", "ネットショップには、大きく分けて2つの売り場があります。", "例。", "モール型は、楽天市場、アマゾン、ヤフーショッピング。", "自社型は、ショッピファイなどで作る自分のお店。", "集客。", "モール型は、モールに買い物客が集まっている。", "自社型は、自分で集める、広告・エスエヌエス・検索。", "費用。", "モール型は、出店料や売上に応じた手数料がかかる。", "自社型は、月額料金と決済手数料が中心。", "お客様の情報。", "モール型は、モールのルールの範囲で使える。", "自社型は、自分で持てるので、メールやラインに活かせる。", "デザイン。", "モール型は、モールの型に沿う。", "自社型は、ブランドに合わせて自由に作れる。", "向いていること。", "モール型は、今すぐ売る、検索で見つけてもらう。", "自社型は、ファンを育てる、利益率を高める。", "ポイント、どちらか1つではなく、モールで新しいお客様と出会い、自社のお店でファンになってもらうのが、よくある使い分けです。", "モールはほかのお店と並べて比べられるため、値下げ競争になりやすい点に注意します。"], ["2026年までのイーシー。", "1、1990年代後半から2000年、モールの誕生。", "楽天市場、1997年、ヤフーショッピング、1999年、アマゾン、2000年が始まり、ネットで買い物をする習慣が広がる。", "2、2010年代、スマホと自社イーシーの広がり。", "スマホとエスエヌエスが普及。", "ショッピファイなどのサービスで、自分のお店を手軽に作れるようになる。", "3、2020から2021年、コロナ禍で急拡大。", "外出を控える中でイーシーの利用が一気に増える。", "物販のイーシー化率は2019年の6.76％から2021年には8.78％に。", "4、2022から2024年、伸びが落ち着き、スマホが中心に。", "物流の2024年問題で送料や配送の見直しが進む。", "2024年は物販のイーシー売上の61.7％がスマホ経由。", "5、2025から2026年、エスエヌエスとエーアイの中で買う時代へ。", "ティックトックショップが日本で始まり、2025年6月、動画を見ながらそのまま買えるように。", "2026年には、ショッピファイのお店の商品をチャットジーピーティーなどのエーアイとの会話の中で買える仕組みも始まった。", "数字で見る2025年のイーシー、日本・消費者向け。", "イーシー全体の市場規模。", "27.6兆円、前年比5.5％増。", "うち物販。", "15.8兆円、前年比4.0％増。", "物販のイーシー化率。", "9.8％。", "フリマなど個人間の取引。", "2.7兆円、前年比6.3％増。", "イーシー化率は、物の買い物全体のうちネットで買われた割合です。", "9.8％ということは、まだ9割以上はお店で買われているということで、伸びる余地が大きいと言えます。"], ["これからのイーシー。", "エスエヌエスの中で買う、動画やライブ配信を見て、アプリを離れずに買う流れが広がる。", "撮影やショート動画の重要度が上がる。", "エーアイが商品を探して選ぶ、エーアイにこういう物が欲しいと相談して買う人が増えると考えられている。", "エーアイが正しく紹介できるよう、商品名・説明・サイズ・素材などの商品情報を正確に詳しく登録しておくことが大切になる。", "新規よりファンづくり、広告費が上がり続けているため、一度買ってくれた人に何度も買ってもらうこと、エルティーブイ・シーアールエムがより大切になる。", "お店とネットの境目がなくなる、店舗で見てネットで買う、ネットで見て店舗で受け取るなど、両方をつなげた売り方が当たり前に。", "送料と配送の工夫、物流のコストは上がる傾向にあるため、送料無料の条件やまとめ買いの設計で利益を守る。"], ["チェックリスト。", "自分のお店の月のアクセス数・シーブイアール・客単価を知っている。", "売上だけでなく、広告費や手数料を引いた利益も計算している。", "今いちばん伸ばすべき数字、アクセス数・シーブイアール・客単価を決めた。", "モールと自社のお店、それぞれの役割を決めた。", "商品情報を、エーアイや検索にも伝わるよう詳しく書いている。"], ["よくある失敗。", "アクセス数ばかり増やして、シーブイアールが低いままで広告費がかさむ。", "売上は伸びたのに、手数料や広告費を引くと利益が残っていない。", "モールで値下げ競争に巻き込まれ、利益が出なくなる。", "自社のお店を作っただけで、集客をしていない。"], ["用語解説。", "イーシー。", "インターネットで物やサービスを売り買いすること。", "ネットショップ。", "イーシー化率。", "物の買い物全体のうち、ネットで買われた割合。", "セッション。", "お店への訪問の回数。", "同じ人が2回くると2セッション。", "シーブイアール。", "コンバージョン率。", "訪れた人のうち、買った人の割合。", "客単価。", "1回の注文あたりの平均金額。", "シーピーエー。", "注文1件をとるのにかかった広告費。", "ロアス。", "広告費に対して、広告から生まれた売上の割合。", "エルティーブイ。", "顧客生涯価値。", "1人のお客様が長い目で見て使ってくれる金額。", "モール型。", "楽天市場やアマゾンなど、多くのお店が集まる場所に出店する形。", "自社型。", "ショッピファイなどで自分のお店を作って売る形。", "ディーツーシーとも呼ばれる。", "ソーシャルコマース。", "エスエヌエスの中で商品を見つけて、そのまま買えるしくみ。", "市場の数字の出典、経済産業省電子商取引に関する市場調査、2025年分は2026年10月公表。"]], "a": ["../audio/ec-basics/0-7b4d9285.mp3", "../audio/ec-basics/1-63e8c5fe.mp3", "../audio/ec-basics/2-fe9927ca.mp3", "../audio/ec-basics/3-db273a96.mp3", "../audio/ec-basics/4-40ae23c8.mp3", "../audio/ec-basics/5-f7f892fe.mp3", "../audio/ec-basics/6-bdb91a7e.mp3", "../audio/ec-basics/7-750d15b7.mp3", "../audio/ec-basics/8-3b77bcf5.mp3", "../audio/ec-basics/9-b575e9a0.mp3", "../audio/ec-basics/10-fbfa0fa6.mp3", "../audio/ec-basics/11-188a0d6d.mp3"], "credit": "VOICEVOX:No.7"}</script>
+<script src="../tts.js" defer></script>
+<!-- /tts -->
+</body>
+</html>
