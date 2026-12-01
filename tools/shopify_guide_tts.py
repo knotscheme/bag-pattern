@@ -18,7 +18,9 @@ RULES = [
  ('ドラッグ＆ドロップ','ドラッグアンドドロップ'),
  ('「マーケティング」→「オートメーション」','「マーケティング」の中の「オートメーション」'),
  # 英語・略語
- ('Buy X Get Y','バイ・エックス・ゲット・ワイ'),('Shopify Messaging','ショッピファイ・メッセージング'),('Shopify Email','ショッピファイ・イーメール'),
+ ('Buy X Get Y','バイ・エックス・ゲット・ワイ'),('Amazon.co.jp','アマゾン'),('Amazon','アマゾン'),('Yahoo!ショッピング','ヤフーショッピング'),('ChatGPT','チャットジーピーティー'),
+ ('CVR','シーブイアール'),('CPA','シーピーエー'),('ROAS','ロアス'),('LTV','エルティーブイ'),('D2C','ディーツーシー'),('EC','イーシー'),
+ ('1〜3％','1から3％'),('〜','から'),(' × ','かける'),('×','かける'),(' ÷ ','わる'),('÷','わる'),(' ＝ ','、イコール、'),('＝','、イコール、'),(' − ','ひく'),('Shopify Messaging','ショッピファイ・メッセージング'),('Shopify Email','ショッピファイ・イーメール'),
  ('Shopify上で','ショッピファイじょうで'),('Shopify','ショッピファイ'),('PageFly','ページフライ'),('Flow','フロー'),('Buffer','バッファー'),('Canva','キャンバ'),
  ('Instagram','インスタグラム'),('Facebook','フェイスブック'),('YouTube','ユーチューブ'),('TikTok','ティックトック'),
  ('Google','グーグル'),('Meta','メタ'),('LINE','ライン'),('Shop','ショップ'),('POINT','ポイント'),
@@ -40,8 +42,8 @@ RULES = [
 ]
 def yomi(t):
     for a,b in RULES: t=t.replace(a,b)
-    t=t.replace('以うえ','以上')  # 「上の」の置換から「以上の」を戻す
-    t=re.sub(r'^(\d+)[.。]\s*',r'\1、',t)        # 手順番号
+    t=re.sub(r'([一-龥])うえ(の|から)',r'\1上\2',t)  # 「以上の」「売上の」など熟語の「上」は戻す
+    t=re.sub(r'^(\d+)(?:。|\.(?!\d))\s*',r'\1、',t)  # 手順番号（「27.6兆円」の小数点は除く）        # 手順番号
     t=re.sub('[「」]','',t)                     # カギ括弧のあとの助詞が浮いて読まれるのを防ぐ
     t=re.sub(r'(?<=[一-龥ァ-ヴーに])し、','して、',t)   # 「設定し、」の「し」だけが浮くのを防ぐ
     t=re.sub(r'\s+','',t)
@@ -64,7 +66,7 @@ def page(path):
             for li in c.find_all('li'): g+= [H(end(T(li.find(class_='t')))), end(T(li.find(class_='s')))]
             segs.append(g)
         return segs
-    hd=m.find(class_='head'); segs.append([H(end(T(hd.h1))), end('使うツールは、'+T(hd.find(class_='tool'))), end(T(hd.find(class_='lead')))])
+    hd=m.find(class_='head'); segs.append([H(end(T(hd.h1))), end(hd.find(class_='tool').get('data-say','使うツールは、')+T(hd.find(class_='tool'))), end(T(hd.find(class_='lead')))])
     for sec in m.find_all('section',class_='blk'):
         g=[H(end(T(sec.h2)))]
         for c in sec.find_all(recursive=False):
@@ -81,6 +83,19 @@ def page(path):
                         if getattr(ch, 'name', None) == 'br': continue
                         x = (ch.get_text() if getattr(ch, 'name', None) else str(ch)).strip()
                         if x: g.append(H(end(x)) if getattr(ch, 'name', None) in ('small', 'b') else end(x))
+            elif 'calc' in cl:
+                continue  # 計算ツールは読まない
+            elif 'cmpwrap' in cl:
+                tb = c.find('table'); cap = tb.find('caption')
+                if cap: g.append(H(end(T(cap))))
+                heads = [T(th) for th in tb.select('thead th')][1:]
+                for tr in tb.select('tbody tr'):
+                    g.append(H(end(T(tr.th))))
+                    tds = [T(td) for td in tr.find_all('td')]
+                    if heads: g += [end(f'{h}は、{d}') for h, d in zip(heads, tds)]
+                    else: g += [end(d) for d in tds]
+            elif 'formula' in cl:
+                g.append(end(c.get('aria-label') or T(c)))
             elif 'terms' in cl:
                 for d in c.find_all('div'): g+=[H(end(T(d.dt))), end(T(d.dd))]
             elif c.name in('ul','ol'):
@@ -102,14 +117,15 @@ USER_DICT = [  # (表記, 読み, アクセント核の位置) 区切りやア�
     ('エスケーユー', 'エスケーユー', 4), ('ユーティーエム', 'ユーティーエム', 4), ('シーティーアール', 'シーティーアール', 4),
     ('シーティーエー', 'シーティーエー', 4), ('ユーアールエル', 'ユーアールエル', 5), ('エーアイ', 'エーアイ', 2),
     ('キュウタイジュウロク', 'キュウタイジュウロク', 5), ('イチタイイチ', 'イチタイイチ', 3), ('ヨンタイゴ', 'ヨンタイゴ', 3),
-    ('ショッピファイ', 'ショッピファイ', 3),
+    ('ショッピファイ', 'ショッピファイ', 3), ('チャットジーピーティー', 'チャットジーピーティー', 6), ('日本', 'ニホン', 2, 10), ('イーシー', 'イーシー', 0), ('シーブイアール', 'シーブイアール', 4),
+    ('シーピーエー', 'シーピーエー', 4), ('エルティーブイ', 'エルティーブイ', 4), ('ディーツーシー', 'ディーツーシー', 4),
     ('色味', 'イロミ', 1), ('自然光', 'シゼンコウ', 0),
 ]
 def ensure_dict():
     have = {w['surface'] for w in json.loads(urllib.request.urlopen(f'{ENGINE}/user_dict').read()).values()}
-    for surf, pron, acc in USER_DICT:
+    for surf, pron, acc, *prio in USER_DICT:  # 4つ目は優先度（標準の辞書に勝たせたい語は10）
         if surf in have: continue
-        u = f'{ENGINE}/user_dict_word?' + urllib.parse.urlencode({'surface': surf, 'pronunciation': pron, 'accent_type': acc, 'word_type': 'PROPER_NOUN', 'priority': 8})
+        u = f'{ENGINE}/user_dict_word?' + urllib.parse.urlencode({'surface': surf, 'pronunciation': pron, 'accent_type': acc, 'word_type': 'PROPER_NOUN', 'priority': (prio or [8])[0]})
         urllib.request.urlopen(urllib.request.Request(u, method='POST')).read()
 def vv(path, speaker, text=None, body=None):
     url = f'{ENGINE}/{path}?speaker={speaker}' + (f'&text={urllib.parse.quote(text)}' if text else '')
@@ -157,7 +173,7 @@ def build(path, show=False, voice=False, kana=False):
     rel = os.path.relpath(os.path.dirname(path), ROOT)
     slug = 'index' if rel == '.' else rel
     base = './' if rel == '.' else '../'
-    audio = [f'audio/{slug}/{gi}-' + hashlib.sha1((str(SPEAKER) + json.dumps([TONE, TONE_TITLE, PAUSE, PAUSE_TITLE, titles[gi]], sort_keys=True) + json.dumps(USER_DICT, ensure_ascii=False) + '|'.join(g)).encode()).hexdigest()[:8] + '.mp3' for gi, g in enumerate(groups)]
+    audio = [f'audio/{slug}/{gi}-' + hashlib.sha1((str(SPEAKER) + json.dumps([TONE, TONE_TITLE, PAUSE, PAUSE_TITLE, titles[gi]], sort_keys=True) + json.dumps([w for w in USER_DICT if w[0] in ''.join(g)], ensure_ascii=False) + '|'.join(g)).encode()).hexdigest()[:8] + '.mp3' for gi, g in enumerate(groups)]
     if voice or kana:
         ensure_dict()
     if voice:
