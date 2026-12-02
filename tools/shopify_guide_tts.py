@@ -153,6 +153,8 @@ def build(path, show=False, voice=False, kana=False):
     html = re.sub(r' data-tts="\d+"', '', html)
     html = re.sub(r'\n?<!-- tts -->.*?<!-- /tts -->', '', html, flags=re.S)
     open(path, 'w', encoding='utf-8').write(html)
+    if '<meta name="tts" content="off">' in html:  # コード表など、読み上げないページ
+        return
     groups, titles = [], []
     for g in page(path):
         ss, ts = [], []

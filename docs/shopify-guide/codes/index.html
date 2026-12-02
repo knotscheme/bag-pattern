@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="tts" content="off">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>アジアンアーツ品番コード一覧｜Shopifyで主にやる事</title>
+<meta name="description" content="アジアンアーツの品番コード（商品分類・カラー・石・ショップ）を種類ごとにまとめた一覧。">
+<meta property="og:title" content="アジアンアーツ品番コード一覧｜Shopifyで主にやる事">
+<meta property="og:description" content="アジアンアーツの品番コード（商品分類・カラー・石・ショップ）を種類ごとにまとめた一覧。">
+<meta property="og:type" content="article">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 落ち着いた社内マニュアル。説明は短く、手順は具体的に
+   IDEA: スマホで1項目ずつめくる作業ノート
+   PICTURE: 一覧は分類ごとの目次、各項目は手順とチェックリストが主役
+   COLOUR and TYPE: 白地に分類ごとの色（緑・青・オレンジ・紫）。文字は濃いグレー。Noto Sans JP
+   LAYOUT: 1カラム最大640px、上部に戻るバー、下部に前後の項目ボタン */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#141414);--ink:light-dark(#1c1c1c,#ececec);--sub:light-dark(#666,#a8a8a8);
+  --mute:light-dark(#8a8a8a,#8a8a8a);--panel:light-dark(#f4f4f4,#1f1f1f);--line:light-dark(#e3e3e3,#2e2e2e);--strong:light-dark(#1c1c1c,#ececec);
+  --accent:light-dark(#2E63A8,#7FB0EE);--tint:light-dark(#EEF3FA,#1A2433);--bad:light-dark(#C2413A,#F08A84);--badtint:light-dark(#FDF0EF,#2E1B1A)}
+.c0{--accent:light-dark(#2F7A55,#6FCB9C);--tint:light-dark(#EAF5EF,#1B2A22)}
+.c1{--accent:light-dark(#2E63A8,#7FB0EE);--tint:light-dark(#EAF1FA,#1A2433)}
+.c2{--accent:light-dark(#C0602E,#F0A070);--tint:light-dark(#FBEFE7,#2E2119)}
+.c4{--accent:light-dark(#3E5872,#9DB6D0);--tint:light-dark(#EDF1F6,#1C232C)}
+.formula{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 8px;margin:0 0 14px;padding:16px 12px;border:1.5px solid var(--accent);border-radius:12px;font-weight:700}
+.formula .fx{font-size:17px;padding:4px 10px;border-radius:8px;background:var(--tint);color:var(--accent)}
+.formula .op{font-size:18px;color:var(--sub)}
+.calc{display:grid;gap:10px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.calc label{display:grid;gap:4px;font-size:14px;font-weight:700}
+.calc input{font:inherit;font-size:17px;font-weight:400;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+.calc input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.calc .res{display:grid;gap:2px;margin-top:4px;padding:12px 14px;border-left:3px solid var(--accent);background:var(--tint);border-radius:0 10px 10px 0;font-size:14px;color:var(--sub)}
+.calc .res strong{font-size:26px;line-height:1.3;color:var(--accent);font-variant-numeric:tabular-nums}
+.cmpwrap{overflow-x:auto;margin:0 0 4px}
+table.cmp{width:100%;border-collapse:collapse;font-size:14.5px;line-height:1.6}
+table.cmp caption{text-align:left;font-weight:700;font-size:15px;padding:16px 0 8px}
+table.cmp th,table.cmp td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.cmp thead th{font-size:14px;color:var(--accent);border-bottom:2px solid var(--accent)}
+table.cmp tbody th{font-weight:700;white-space:nowrap;color:var(--ink);font-size:13.5px}
+table.cmp.num td{font-variant-numeric:tabular-nums;font-weight:700}
+.src{margin:14px 0 0;font-size:12.5px;color:var(--mute)}
+.glnav{position:sticky;top:57px;z-index:4;margin:16px -20px 0;padding:12px 20px 10px;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.gs input{font:inherit;font-size:16px;width:100%;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink)}
+.gs input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.cnt{margin:6px 2px 6px;font-size:12.5px;color:var(--sub)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips a{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:999px;text-decoration:none;font-size:13.5px;white-space:nowrap}
+.chips a small{font-size:11.5px;color:var(--accent);font-weight:700}
+.chips a:focus-visible{outline:2px solid var(--strong);outline-offset:2px}
+section.gl{scroll-margin-top:170px}
+.gl dd .from{display:block;margin-top:4px;font-size:12.5px;color:var(--mute)}
+.gl dd .from a{color:var(--accent)}
+.gl [hidden]{display:none}
+.none{margin:24px 0;padding:16px;border-radius:12px;background:var(--panel);color:var(--sub);font-size:14.5px}
+table.ct caption small{margin-left:8px;font-size:12px;font-weight:500;color:var(--sub)}
+table.ct td,table.ct th{padding:8px 6px}
+table.ct thead th{white-space:nowrap}
+table.ct .cd{font:600 14px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:2px 7px;border-radius:6px;background:var(--tint);color:var(--accent);white-space:nowrap}
+table.ct .na{color:var(--mute)}
+table.ct .chk{display:inline-block;margin-left:6px;padding:0 6px;border-radius:999px;font-size:11px;font-weight:700;color:var(--bad);background:var(--badtint);white-space:nowrap}
+table.ct tr[hidden],.cmpwrap[hidden]{display:none}
+.ds{font-size:14px;color:var(--sub);margin:0 0 4px}
+.c3{--accent:light-dark(#7A55B0,#B79BEA);--tint:light-dark(#F2EDFA,#251F31)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+a{color:inherit}
+.wrap{max-width:640px;margin:0 auto;padding:0 20px}
+.bar{position:sticky;top:0;z-index:5;border-top:3px solid var(--accent);background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;height:56px;gap:12px}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 4px;text-decoration:none;font-weight:500;font-size:15px}
+.back svg{width:18px;height:18px}
+.pos{font-size:13px;color:var(--sub);white-space:nowrap}
+.brand{font-weight:700;font-size:15px}
+
+/* 一覧 */
+.hero{padding:40px 0 28px;border-bottom:1px solid var(--line)}
+.stripe{display:flex;gap:6px;margin:0 0 20px}.stripe i{height:6px;flex:1;border-radius:3px;background:var(--accent)}
+.hero h1{font-size:clamp(32px,9vw,44px);line-height:1.2;margin:0 0 16px;letter-spacing:.01em;text-wrap:balance}
+.hero p{margin:0;color:var(--sub);font-size:15.5px}
+.cat{padding:28px 0 8px}
+.cat h2{display:inline-block;font-size:13px;font-weight:700;color:var(--accent);background:var(--tint);padding:4px 12px;border-radius:999px;margin:0 0 6px;letter-spacing:.04em}
+.cat ul{list-style:none;margin:0;padding:0}
+.cat li a{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 2px;border-bottom:1px solid var(--line);text-decoration:none;min-height:60px}
+.cat li a:focus-visible,.nav a:focus-visible,.back:focus-visible{outline:2px solid var(--strong);outline-offset:2px;border-radius:6px}
+.cat .t{font-weight:700;font-size:17px;line-height:1.45}
+.cat .s{display:block;font-weight:400;font-size:13.5px;color:var(--sub);line-height:1.6;margin-top:2px}
+.cat svg{flex:none;width:18px;height:18px;color:var(--accent)}
+.cat li a{border-left:3px solid var(--accent);padding-left:14px;margin:8px 0;border-bottom:0;background:linear-gradient(90deg,var(--tint),transparent 70%);border-radius:0 10px 10px 0}
+.note{margin:28px 0 48px;padding:16px 18px;background:var(--panel);border-radius:12px;font-size:13.5px;color:var(--sub)}
+
+/* 項目ページ */
+.head{margin-top:16px;padding:24px 20px 22px;background:var(--tint);border-radius:16px}
+.kicker{display:inline-block;font-size:12.5px;color:#fff;background:var(--accent);font-weight:700;padding:3px 12px;border-radius:999px}
+:root[data-theme=dark] .kicker{color:#141414}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .kicker{color:#141414}}
+.head h1{font-size:clamp(28px,8vw,38px);line-height:1.3;margin:6px 0 4px;text-wrap:balance}
+.head .tool{font-size:14px;color:var(--sub);margin:0 0 16px}
+.lead{font-size:17px;line-height:1.85;margin:0}
+section.blk{padding:28px 0 4px}
+section.blk h2{font-size:20px;line-height:1.4;margin:0 0 14px;padding-left:12px;border-left:4px solid var(--accent)}
+.why{font-size:16px;margin:0}
+ul.dots{margin:0;padding:0;list-style:none}
+ul.dots li{position:relative;padding:8px 0 8px 18px;border-bottom:1px dashed var(--line)}
+ul.dots li:last-child{border-bottom:0}
+ul.dots li::before{content:"";position:absolute;left:2px;top:19px;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+ul.dots b{font-weight:700}
+ol.steps{counter-reset:s;margin:0;padding:0;list-style:none}
+ol.steps li{counter-increment:s;position:relative;padding:0 0 18px 44px}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border:1.5px solid var(--accent);color:var(--accent);background:var(--tint);border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700;line-height:1}
+ol.steps li::after{content:"";position:absolute;left:14.5px;top:34px;bottom:4px;width:1px;background:var(--line)}
+ol.steps li:last-child::after{display:none}
+ol.steps b{display:block;font-weight:700;line-height:1.5;padding-top:3px}
+ol.steps span{display:block;color:var(--sub);font-size:15px;margin-top:2px}
+.flow{display:grid;gap:8px}
+.flow div{background:var(--tint);border-radius:10px;padding:12px 14px;border-left:3px solid var(--accent)}
+.flow small{display:block;font-size:12.5px;color:var(--accent);font-weight:700}
+.flow .arw{background:none;border:0;padding:0;text-align:center;color:var(--accent);line-height:1}
+.checks{list-style:none;margin:0;padding:0}
+.checks label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer;min-height:44px}
+.checks input{appearance:none;flex:none;width:22px;height:22px;margin:3px 0 0;border:1.5px solid var(--accent);border-radius:5px;display:grid;place-items:center;cursor:pointer;background:var(--bg)}
+.checks input:checked{background:var(--accent)}
+.checks input:checked::after{content:"";width:6px;height:11px;border:solid var(--bg);border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+.checks input:focus-visible{outline:2px solid var(--strong);outline-offset:2px}
+.checks input:checked+span{color:var(--mute);text-decoration:line-through}
+.ng{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.ng li{background:var(--badtint);border-radius:10px;padding:12px 14px 12px 40px;position:relative;font-size:15px}
+.ng li::before{content:"";position:absolute;left:15px;top:20px;width:12px;height:2px;background:var(--bad);transform:rotate(45deg)}
+.ng li::after{content:"";position:absolute;left:15px;top:20px;width:12px;height:2px;background:var(--bad);transform:rotate(-45deg)}
+.memo{margin-top:14px;padding:12px 14px;border:1px solid var(--accent);background:var(--tint);border-radius:10px;font-size:14.5px;color:var(--sub)}
+.memo b{color:var(--ink)}
+dl.terms{margin:0;background:var(--tint);border-radius:12px;padding:6px 16px}
+dl.terms div{padding:12px 0;border-bottom:1px solid var(--line)}
+dl.terms div:last-child{border-bottom:0}
+dl.terms dt{font-weight:700;font-size:15px;color:var(--accent)}
+dl.terms dd{margin:2px 0 0;font-size:14.5px;color:var(--sub)}
+.nav{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding:36px 0 16px}
+.nav a{display:block;border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-decoration:none;min-height:64px}
+.nav a.next{text-align:right}
+.nav small{display:block;font-size:12px;color:var(--accent);font-weight:500}
+.nav span{display:block;font-weight:700;font-size:14.5px;line-height:1.45}
+.nav .empty{border:0}
+.foot{padding:8px 0 48px;text-align:center}
+.foot a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid var(--accent);color:var(--accent);font-weight:500;border-radius:999px;text-decoration:none;font-size:14px}
+.urlhint{font-size:12.5px;color:var(--mute);text-align:center;margin:0 0 8px}
+@media (prefers-reduced-motion:no-preference){main{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
+</style>
+</head>
+<body class="c4">
+<div class="bar"><div class="wrap"><a class="back" href="../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>一覧</a><span class="pos">コード表</span></div></div>
+<main class="wrap"><div class="head"><div class="kicker">社内資料</div><h1>アジアンアーツ品番コード一覧</h1><p class="tool">全179件・4種類</p><p class="lead">商品分類・カラー・石・ショップのコードを、種類ごとにまとめました。上の検索欄で、名前・コード・英語名から探せます。</p></div><div class="noread glnav"><label class="gs"><span class="vh">コードを探す</span><input type="search" id="q" placeholder="コード・名前で探す（例：LW、ブラウン）" autocomplete="off"></label><p class="cnt" id="cnt" aria-live="polite">全179件</p><nav class="chips" aria-label="種類"><a href="#item">商品分類コード<small>62</small></a><a href="#color">カラーコード<small>32</small></a><a href="#stone">石コード<small>29</small></a><a href="#shop">ショップコード<small>56</small></a></nav></div><section class="blk gl" id="item"><h2>商品分類コード</h2><p class="why ds">改定日 2016/10/21。商品の種類を表すコードです。</p><div class="cmpwrap"><table class="cmp ct"><caption>革製品（品番由来）<small>16件</small></caption><thead><tr><th scope="col">品番由来</th><th scope="col">コード</th><th scope="col">商品分類</th></tr></thead><tbody><tr><td>アザーズ</td><td><code class="cd">OT</code></td><td>その他、雑貨</td></tr><tr><td>レザーホルダー</td><td><code class="cd">LH</code></td><td>ウォレットホルダー</td></tr><tr><td>カードケース</td><td><code class="cd">CD</code></td><td>カードケース　名刺入れ</td></tr><tr><td>キーポーチ</td><td><code class="cd">KP</code></td><td>キーケース</td></tr><tr><td>グラスケース</td><td><code class="cd">GC</code></td><td>メガネケース</td></tr><tr><td>コインポーチ</td><td><code class="cd">CP</code></td><td>コインケース</td></tr><tr><td>シガレットケース</td><td><code class="cd">SG</code></td><td>タバコ関連商品　アイコスケース</td></tr><tr><td>ウォッチ</td><td><code class="cd">WC</code></td><td>時計　時計関係</td></tr><tr><td>ノートカバー</td><td><code class="cd">NC</code></td><td>手帳　ブックカバー</td></tr><tr><td>ブレスレット</td><td><code class="cd">BR</code></td><td>革製ブレスレット</td></tr><tr><td>ベルト</td><td><code class="cd">BT</code></td><td>レザーベルト</td></tr><tr><td>ループ</td><td><code class="cd">LP</code></td><td>ベルトループ</td></tr><tr><td>レザーアザーズ</td><td><code class="cd">LO</code></td><td>モバイルケース/ホルダー</td></tr><tr><td>レザーウォレット</td><td><code class="cd">LW</code></td><td>革製品長財布　高級</td></tr><tr><td>レザーウォレット　格安</td><td><code class="cd">LWP</code></td><td>革製品財布　　安価</td></tr><tr><td>レザーバッグ</td><td><code class="cd">LB</code></td><td>レザーバッグ各種</td></tr></tbody></table></div><div class="cmpwrap"><table class="cmp ct"><caption>アクセサリー等（品名由来）<small>35件</small></caption><thead><tr><th scope="col">品番由来</th><th scope="col">コード</th><th scope="col">商品分類</th></tr></thead><tbody><tr><td>ウォレットアイテム　シルバー</td><td><code class="cd">WIS</code></td><td>シルバー製ウォレットチェーン</td></tr><tr><td>ウォレットアイテム　ブラス</td><td><code class="cd">WIB</code></td><td>ブラス製ウォレットチェーン</td></tr><tr><td>ウォレットアイテム　メタル</td><td><code class="cd">WIM</code></td><td>メタル製ウォレットチェーン</td></tr><tr><td>キーチェーン</td><td><code class="cd">KC</code></td><td>シルバー製キーチェーン</td></tr><tr><td>キーチェーン　ブラス</td><td><code class="cd">KCB</code></td><td>ブラス製キーチェーン</td></tr><tr><td>キーフック</td><td><code class="cd">KH</code></td><td>キーフック</td></tr><tr><td>キーホルダー</td><td><code class="cd">KY</code></td><td>革製品キーホルダー</td></tr><tr><td>クラフトパーツ</td><td><code class="cd">CRP</code></td><td>カニカン　マルカン　2重カン</td></tr><tr><td>コンチョ</td><td><code class="cd">CC</code></td><td>シルバー製コンチョ</td></tr><tr><td>コンチョ　カシメ</td><td><code class="cd">CCK</code></td><td>かしめコンチョ</td></tr><tr><td>コンチョ　ブラス</td><td><code class="cd">CCB</code></td><td>ブラス製コンチョ</td></tr><tr><td>コンチョ　メタル</td><td><code class="cd">CCM</code></td><td>メタル製コンチョ</td></tr><tr><td>ジッポ</td><td><code class="cd">ZP</code></td><td>ZIPPO</td></tr><tr><td>シルバーチャーム</td><td><code class="cd">SC</code></td><td>ストーンアクセのメインチャーム</td></tr><tr><td>シルバーパーツ</td><td><code class="cd">SP</code></td><td>ストーンアクセのカニカン等</td></tr><tr><td>シルバービーズ</td><td><code class="cd">SB</code></td><td>ストーンアクセのシルバービーズ</td></tr><tr><td>ステンレスネックレス</td><td><code class="cd">SN</code></td><td>ステンレス製のネックレス</td></tr><tr><td>チェーン</td><td><code class="cd">CH</code></td><td>ネックレス用チェーン</td></tr><tr><td>ドロップハンドル</td><td><code class="cd">DH</code></td><td>シルバー製　ドロップハンドル</td></tr><tr><td>ドロップハンドル　ブラス</td><td><code class="cd">DHB</code></td><td>ブラス製　ドロップハンドル</td></tr><tr><td>ドロップハンドル　メタル</td><td><code class="cd">DHM</code></td><td>メタル製　ドロップハンドル</td></tr><tr><td>ネックレス</td><td><code class="cd">NE</code></td><td>既製品ネックレス　チェーン/ヒモ付き</td></tr><tr><td>バックル</td><td><code class="cd">BK</code></td><td>バックル各種</td></tr><tr><td>ピアス</td><td><code class="cd">PI</code></td><td>シルバー製　ピアス</td></tr><tr><td>ピアス　ステンレス</td><td><code class="cd">PIS</code></td><td>ステンレス製　ピアス</td></tr><tr><td>ブラスネックレス</td><td><code class="cd">BN</code></td><td>ブラス製　ピアス<span class="chk" title="品名はネックレスだが、商品分類が「ブラス製 ピアス」">※要確認</span></td></tr><tr><td>ペン</td><td><code class="cd">PEN</code></td><td>デザインボールペン</td></tr><tr><td>ペンダント</td><td><code class="cd">PE</code></td><td>ネックレスTOP</td></tr><tr><td>マネークリップ</td><td><code class="cd">MC</code></td><td>金属　マグネット式マネークリップ</td></tr><tr><td>リング</td><td><code class="cd">RG</code></td><td>シルバー製　指輪</td></tr><tr><td>リング　ブラス</td><td><code class="cd">RGB</code></td><td>ブラス製　指輪</td></tr><tr><td>リングメタル</td><td><code class="cd">RGM</code></td><td>メタル製　指輪</td></tr><tr><td>レッドファントム　その他</td><td><code class="cd">RO</code></td><td>オリジナルストーンアンクレット</td></tr><tr><td>レッドファントム　ネックレス</td><td><code class="cd">RN</code></td><td>オリジナルストーンネックレス</td></tr><tr><td>レッドファントム　ブレス</td><td><code class="cd">RB</code></td><td>オリジナルストーンブレスレット</td></tr></tbody></table></div><div class="cmpwrap"><table class="cmp ct"><caption>中国製（チャイナ）<small>5件</small></caption><thead><tr><th scope="col">品番由来</th><th scope="col">コード</th><th scope="col">商品分類</th></tr></thead><tbody><tr><td>レザーバッグ　チャイナ</td><td><code class="cd">LBC</code></td><td>中国製　レザーバッグ</td></tr><tr><td>レザーウォレット　チャイナ</td><td><code class="cd">LWC</code></td><td>中国製　レザーウォレット</td></tr><tr><td>カードケースチャイナ</td><td><code class="cd">CDC</code></td><td>中国製　カードケース　名刺入れ</td></tr><tr><td>キールダー　チャイナ</td><td><code class="cd">KYC</code></td><td>中国製　キーホルダー<span class="chk" title="品番由来が「キールダー」（キーホルダー？）">※要確認</span></td></tr><tr><td>キーポーチ　チャイナ</td><td><code class="cd">KPC</code></td><td>中国製　キーケース</td></tr></tbody></table></div><div class="cmpwrap"><table class="cmp ct"><caption>アリババ<small>6件</small></caption><thead><tr><th scope="col">品番由来</th><th scope="col">コード</th><th scope="col">商品分類</th></tr></thead><tbody><tr><td>アリババ　レザーバッグ</td><td><code class="cd">ab-lb</code></td><td>アリババ製　レザーバッグ</td></tr><tr><td>アリババレザーウォレット</td><td><code class="cd">ab-lw</code></td><td>アリババ製　レザーウォレット</td></tr><tr><td>アリババ　カードケース</td><td><code class="cd">ab-cd</code></td><td>アリババ製　カードケース　名刺入れ</td></tr><tr><td>アリババキールダー</td><td><code class="cd">ab-ky</code></td><td>アリババ製　キーホルダー<span class="chk" title="品番由来が「キールダー」（キーホルダー？）">※要確認</span></td></tr><tr><td>アリババ　キーポーチ</td><td><code class="cd">ab-kp</code></td><td>アリババ製　キーケース</td></tr><tr><td>アリババ　ベルト</td><td><code class="cd">ab-kp</code></td><td>アリババ製　ベルト<span class="chk" title="コードが「アリババ キーポーチ」と同じ ab-kp">※要確認</span></td></tr></tbody></table></div></section><section class="blk gl" id="color"><h2>カラーコード</h2><p class="why ds">色を表すコードです。</p><div class="cmpwrap"><table class="cmp ct"><caption>カラー<small>32件</small></caption><thead><tr><th scope="col">名称</th><th scope="col">コード</th><th scope="col">英語名称</th></tr></thead><tbody><tr><td>イエロー</td><td><code class="cd">ye</code></td><td>yellow</td></tr><tr><td>ウッド</td><td><code class="cd">wd</code></td><td>wood</td></tr><tr><td>オレンジ</td><td><code class="cd">or</code></td><td>orange</td></tr><tr><td>オリーブ</td><td><code class="cd">olv</code></td><td>olive</td></tr><tr><td>キャメル</td><td><code class="cd">cml</code></td><td>camel</td></tr><tr><td>クリア</td><td><code class="cd">cl</code></td><td>clear</td></tr><tr><td>グリーン</td><td><code class="cd">gr</code></td><td>green</td></tr><tr><td>グレー</td><td><code class="cd">gy</code></td><td>gray</td></tr><tr><td>グレージュ</td><td><code class="cd">greg</code></td><td>greige</td></tr><tr><td>コーラル</td><td><code class="cd">cor</code></td><td>coral</td></tr><tr><td>ゴールド</td><td><code class="cd">gd</code></td><td>gold</td></tr><tr><td>アイボリー</td><td><code class="cd">ivo</code></td><td>ivory</td></tr><tr><td>シルバー</td><td><code class="cd">sv</code></td><td>silver</td></tr><tr><td>スカイブルー</td><td><code class="cd">sbl</code></td><td>skyblue</td></tr><tr><td>ダークブラウン</td><td><code class="cd">dbr</code></td><td>darkbrown</td></tr><tr><td>ナチュラル</td><td><code class="cd">na</code></td><td>natural</td></tr><tr><td>ネイビー</td><td><code class="cd">nv</code></td><td>navy</td></tr><tr><td>パープル</td><td><code class="cd">pu</code></td><td>purple</td></tr><tr><td>ピンク</td><td><code class="cd">pk</code></td><td>pink</td></tr><tr><td>ブラウン</td><td><code class="cd">br</code></td><td>brown</td></tr><tr><td>ブラック</td><td><code class="cd">bk</code></td><td>black</td></tr><tr><td>ブルー</td><td><code class="cd">bl</code></td><td>blue</td></tr><tr><td>ブロンズ</td><td><code class="cd">bz</code></td><td>bronze</td></tr><tr><td>ベージュ</td><td><code class="cd">be</code></td><td>beige</td></tr><tr><td>ホワイト</td><td><code class="cd">wh</code></td><td>white</td></tr><tr><td>ミスティック</td><td><code class="cd">mys</code></td><td>mystic</td></tr><tr><td>ライトブラウン</td><td><code class="cd">lbr</code></td><td>lightbrown</td></tr><tr><td>ライトブルー</td><td><code class="cd">lbl</code></td><td>lightblue</td></tr><tr><td>レインボー</td><td><code class="cd">ra</code></td><td>rainbow</td></tr><tr><td>レッド</td><td><code class="cd">rd</code></td><td>red</td></tr><tr><td>シェル</td><td><code class="cd">sh</code></td><td>shell</td></tr><tr><td>ワインレッド</td><td><code class="cd">wrd</code></td><td>wine red</td></tr></tbody></table></div></section><section class="blk gl" id="stone"><h2>石コード</h2><p class="why ds">天然石・ストーンの種類を表すコードです。</p><div class="cmpwrap"><table class="cmp ct"><caption>石<small>29件</small></caption><thead><tr><th scope="col">名称</th><th scope="col">コード</th><th scope="col">英語名称</th></tr></thead><tbody><tr><td>アパタイト</td><td><code class="cd">apa</code></td><td>apatite</td></tr><tr><td>アベンチュリン</td><td><code class="cd">av</code></td><td>aventurine</td></tr><tr><td>アメジスト</td><td><code class="cd">ame</code></td><td>amethyst</td></tr><tr><td>アンバー</td><td><code class="cd">am</code></td><td>amber</td></tr><tr><td>オニキス</td><td><code class="cd">ox</code></td><td>onyx</td></tr><tr><td>ガーネット</td><td><code class="cd">gn</code></td><td>garnet</td></tr><tr><td>カーネリアン</td><td><code class="cd">cn</code></td><td>carnelian</td></tr><tr><td>クォーツ</td><td><code class="cd">qz</code></td><td>quartz</td></tr><tr><td>クロム</td><td><code class="cd">cr</code></td><td>chrom</td></tr><tr><td>ジルコニア</td><td><code class="cd">cz</code></td><td>zirconia</td></tr><tr><td>スピネル</td><td><code class="cd">spi</code></td><td>spinel</td></tr><tr><td>スモーキークォーツ</td><td><code class="cd">smqz</code></td><td>smoky quartz</td></tr><tr><td>ソーダライト</td><td><code class="cd">sd</code></td><td>sodalite</td></tr><tr><td>ターコイズ</td><td><code class="cd">tq</code></td><td>turquoise</td></tr><tr><td>タイガーアイ</td><td><code class="cd">te</code></td><td>tigereye</td></tr><tr><td>ツリーアゲート</td><td><code class="cd">tr</code></td><td>treeagate</td></tr><tr><td>ネフライト</td><td><code class="cd">np</code></td><td>nephrite</td></tr><tr><td>ハウライト</td><td><code class="cd">hw</code></td><td>howlite</td></tr><tr><td>ブルーゴールドストーン</td><td><code class="cd">blgd</code></td><td>bluegoldstone</td></tr><tr><td>ヘマタイト</td><td><code class="cd">hm</code></td><td>hematite</td></tr><tr><td>ホワイトバッファロー</td><td><code class="cd">whbf</code></td><td>whitebuffalo</td></tr><tr><td>ムーンストーン</td><td><code class="cd">ms</code></td><td>moonstone</td></tr><tr><td>ユナカイト</td><td><code class="cd">una</code></td><td>unakite</td></tr><tr><td>ラピスラズリ</td><td><code class="cd">ll</code></td><td>lapis lazuli</td></tr><tr><td>ラブラドライト</td><td><code class="cd">lr</code></td><td>labradorite</td></tr><tr><td>ルチルクォーツ</td><td><code class="cd">rtqz</code></td><td>rutile quartz</td></tr><tr><td>レッドコーラル</td><td><code class="cd">rdcor</code></td><td>redcoral</td></tr><tr><td>レッドタイガーアイ</td><td><code class="cd">rdte</code></td><td>red tigereye</td></tr><tr><td>ローズクォーツ</td><td><code class="cd">rsqz</code></td><td>rosequartz</td></tr></tbody></table></div></section><section class="blk gl" id="shop"><h2>ショップコード</h2><p class="why ds">改定日 2022/8/18。仕入れ先のショップを表すコードです。</p><div class="cmpwrap"><table class="cmp ct"><caption>革製品<small>24件</small></caption><thead><tr><th scope="col">ショップ名</th><th scope="col">読み方</th><th scope="col">コード</th></tr></thead><tbody><tr><td>PANG　LEATHER</td><td>パンレザー</td><td><code class="cd">PANG</code></td></tr><tr><td>KOB</td><td>ケーオービー</td><td><code class="cd">KOB</code></td></tr><tr><td>TEE</td><td>ティー</td><td><code class="cd">TEE</code></td></tr><tr><td>AUM</td><td>アム</td><td><code class="cd">AUM</code></td></tr><tr><td>S-LEATHER</td><td>エスレザー</td><td><code class="cd">S</code></td></tr><tr><td>FLOWER　HILL</td><td>フラワーヒル</td><td><code class="cd">FLOWER</code></td></tr><tr><td>BABIN</td><td>バビン</td><td><code class="cd">BABIN</code></td></tr><tr><td>BY　HAND</td><td>バイハンド</td><td><code class="cd">BYHAND</code></td></tr><tr><td>DOLLER　ARTIST</td><td>ダラーアーティスト</td><td><code class="cd">DA</code></td></tr><tr><td>CM</td><td>シーエム</td><td><code class="cd">CM</code></td></tr><tr><td>PP</td><td>ピーピー</td><td><code class="cd">PP</code></td></tr><tr><td>DETAK</td><td>ディータック</td><td><code class="cd">DT</code></td></tr><tr><td>DAM</td><td>ダム</td><td><code class="cd">DAM</code></td></tr><tr><td>CS</td><td>シーエス</td><td><code class="cd">CS</code></td></tr><tr><td>KAWAII</td><td>カワイイ</td><td><code class="cd">KAWAII</code></td></tr><tr><td>PK</td><td>ピーケー</td><td><code class="cd">PK</code></td></tr><tr><td>HANDSHOP</td><td>ハンドショップ</td><td><code class="cd">HAND</code></td></tr><tr><td>CHINA-A</td><td>チャイナタウンA店</td><td><code class="cd">CH-A</code></td></tr><tr><td>CHINA-B</td><td>チャイナタウンB店</td><td><code class="cd">CH-B</code></td></tr><tr><td>CHINA-C</td><td>チャイナタウンC店</td><td><code class="cd">CH-C</code></td></tr><tr><td>CHINA-D</td><td>チャイナタウンD店</td><td><code class="cd">CH-D</code></td></tr><tr><td>CHINA-E</td><td>チャイナタウンE店</td><td><code class="cd">CH-E</code></td></tr><tr><td>TAE</td><td>テー</td><td><code class="cd">TAE</code></td></tr><tr><td>アリババ</td><td><span class="na">－</span></td><td><code class="cd">中国</code></td></tr></tbody></table></div><div class="cmpwrap"><table class="cmp ct"><caption>シルバー<small>32件</small></caption><thead><tr><th scope="col">ショップ名</th><th scope="col">読み方</th><th scope="col">コード</th></tr></thead><tbody><tr><td>DOLLER　ARTIST</td><td>ダラーアーティスト</td><td><code class="cd">DA</code></td></tr><tr><td>PANG　LEATHER</td><td>パンレザー</td><td><code class="cd">PANG</code></td></tr><tr><td>KOB</td><td>ケーオービー</td><td><code class="cd">KOB</code></td></tr><tr><td>K-SILVER</td><td>ケーシルバー</td><td><code class="cd">KS</code></td></tr><tr><td>PK</td><td>ピーケー</td><td><code class="cd">PK</code></td></tr><tr><td>BU-BOOM SILVER</td><td>ブーンブーンシルバー</td><td><code class="cd">BS</code></td></tr><tr><td>NAVAJO</td><td>ナバホ</td><td><code class="cd">NV</code></td></tr><tr><td>WONGCHAN SILVER</td><td>ウォンチャンシルバー</td><td><code class="cd">WS</code></td></tr><tr><td>DEBUT　SILVER</td><td>デビューシルバー</td><td><code class="cd">DS</code></td></tr><tr><td>BAIMON925</td><td>バイモン</td><td><code class="cd">BM</code></td></tr><tr><td>KUNPANG</td><td>クンパン</td><td><code class="cd">KP</code></td></tr><tr><td>ASIANARTS</td><td>アジアンアーツ</td><td><code class="cd">AA</code></td></tr><tr><td>NADESHIKO</td><td>ナデシコ</td><td><code class="cd">ND</code></td></tr><tr><td>NOA</td><td>ノアジュエリー</td><td><code class="cd">NA</code></td></tr><tr><td>RADA SILVER</td><td>ラダシルバー</td><td><code class="cd">RD</code></td></tr><tr><td>KAREN　SILVER</td><td>カレンシルバー</td><td><code class="cd">KR</code></td></tr><tr><td>GITTER ARTS</td><td>ギターアーツ</td><td><code class="cd">GA</code></td></tr><tr><td>GO SILVER</td><td>ゴーシルバー</td><td><code class="cd">GO</code></td></tr><tr><td>BACK HEEP</td><td>バックヒープ</td><td><code class="cd">BH</code></td></tr><tr><td>MANAN ARTS</td><td>マナーアーツ</td><td><code class="cd">MA</code></td></tr><tr><td>MERCURIO</td><td>メルクリオ/マーキュリー</td><td><code class="cd">MER</code></td></tr><tr><td>JOY</td><td>ジョイ</td><td><code class="cd">JOY</code></td></tr><tr><td>HIGH CLASS</td><td>ハイクラス</td><td><code class="cd">HC</code></td></tr><tr><td>NADIA　COLLECTION</td><td>ナディアコレクション</td><td><code class="cd">NC</code></td></tr><tr><td>ALISZ ACCESSORIE</td><td>アリーズアクセサリー</td><td><code class="cd">AL</code></td></tr><tr><td>ANGEL</td><td>エンジェル</td><td><code class="cd">AG</code></td></tr><tr><td>LOERLY&#x27;S COLLECTION</td><td>ラブリーコレクション</td><td><code class="cd">LC</code></td></tr><tr><td>M2G SILBER</td><td>エムツージー</td><td><code class="cd">M2G</code></td></tr><tr><td>NANTANA SILVER</td><td>ナンタナシルバー</td><td><code class="cd">NS</code></td></tr><tr><td>MI-MI SILVER</td><td>ミミシルバー</td><td><code class="cd">MM</code></td></tr><tr><td>A&amp;M</td><td>エーアンドエム</td><td><code class="cd">A&amp;M</code></td></tr><tr><td>BABIN</td><td>バビン</td><td><code class="cd">BABIN</code></td></tr></tbody></table></div></section><p class="none" id="none" hidden>見つかりませんでした。別の言葉で探してみてください。</p><section class="blk" id="memo"><h2>確認が必要なところ</h2><p class="why ds">元の資料の表記をそのまま載せています。次の点は誤記の可能性があるため、表の中に「※要確認」の印を付けています。</p><ul class="dots"><li><b>キールダー</b>：中国製（KYC）とアリババ（ab-ky）の品番由来が「キールダー」。商品分類はキーホルダーなので「キーホルダー」の誤記かもしれません。</li><li><b>ab-kp が2つ</b>：アリババの「キーポーチ」と「ベルト」が同じ ab-kp。ベルトは別のコード（例：ab-bt）の可能性があります。</li><li><b>BN（ブラスネックレス）</b>：品名はネックレスですが、商品分類が「ブラス製 ピアス」になっています。</li><li><b>中国製の表の見出し</b>：元の資料では『アクセサリー等』品名由来となっていましたが、中身が中国製の革製品なので、このページでは「中国製（チャイナ）」としています。</li></ul></section><nav class="nav" aria-label="前後の項目"><a href="../glossary/"><small>前の項目</small><span>EC用語集</span></a><span class="empty"></span></nav><div class="foot"><a href="../">一覧に戻る</a></div></main>
+<script>
+{
+const q = document.getElementById("q"), cnt = document.getElementById("cnt"), none = document.getElementById("none");
+const rows = [...document.querySelectorAll("table.ct tbody tr")], secs = [...document.querySelectorAll("section.gl")];
+const norm = t => t.toLowerCase().normalize("NFKC").replace(/\s+/g, "");
+rows.forEach(r => r.dataset.n = [...r.cells].map(c => norm(c.textContent)).join("|"));  // セルをまたいで一致しないように
+const run = () => {
+  const w = norm(q.value); let n = 0;
+  rows.forEach(r => { const hit = !w || r.dataset.n.includes(w); r.hidden = !hit; if (hit) n++; });
+  document.querySelectorAll("section.gl .cmpwrap").forEach(t => { t.hidden = !t.querySelector("tbody tr:not([hidden])"); });
+  secs.forEach(s => { s.hidden = !s.querySelector("tbody tr:not([hidden])"); });
+  cnt.textContent = w ? n + "件見つかりました" : "全" + rows.length + "件";
+  none.hidden = n > 0;
+};
+q.addEventListener("input", run);
+}
+</script>
+</body>
+</html>
